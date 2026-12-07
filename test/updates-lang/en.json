@@ -5,14 +5,14 @@
   "intro": "You can now share any ayah, memorise adhkar, open the hadith a remembrance comes from, and report a mistake to us right away.",
   "cards": [
    {
+    "title": "Tajweed",
+    "text": "A new “Tajweed” section: lessons by levels, from letters and reading from scratch to the rules, with explanations, exercises and letter tracing. Open it through the side tab.",
+    "tip": "Tab at the right edge → Tajweed."
+   },
+   {
     "title": "Share an ayah",
     "text": "Send an ayah you like as a picture (Arabic as in the mushaf, with the translation) or as the translation only.",
     "tip": "Ayah window (the ⓘ icon, long press in the mushaf) → Share."
-   },
-   {
-    "title": "Tajweed",
-    "text": "A new “Tajweed” section: lessons by levels, from letters and reading from scratch to the rules, with explanations, exercises and letter tracing.",
-    "tip": "Side tab → Tajweed."
    },
    {
     "title": "Report a mistake",
@@ -21,8 +21,8 @@
    },
    {
     "title": "Where a remembrance comes from",
-    "text": "The source can be shown under each remembrance. Tap it to open the hadith itself, and go on to the hadith section from there.",
-    "tip": "Adhkar → gear → Hadith source."
+    "text": "You can see the source under each remembrance. Tap it to open the hadith itself, and go on to the hadith section from there.",
+    "tip": "Adhkar → tap the source under a remembrance. Hide it with the gear."
    },
    {
     "title": "Memorising adhkar",

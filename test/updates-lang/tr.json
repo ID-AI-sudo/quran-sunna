@@ -5,14 +5,14 @@
   "intro": "Artık istediğiniz ayeti paylaşabilir, zikirleri ezberleyebilir, bir zikrin geçtiği hadisi açabilir ve hatayı bize hemen bildirebilirsiniz.",
   "cards": [
    {
+    "title": "Tecvid",
+    "text": "Yeni «Tecvid» bölümü: harflerden ve sıfırdan okumadan kurallara kadar kademeli dersler; açıklamalar, alıştırmalar ve harf yazımı. Kenardaki sekmeden açılır.",
+    "tip": "Sağ kenardaki sekme → Tecvid."
+   },
+   {
     "title": "Ayet paylaşma",
     "text": "Beğendiğiniz ayeti resim olarak (mushaftaki Arapça metin ve meali) veya yalnızca meal olarak gönderin.",
     "tip": "Ayet penceresi (ⓘ simgesi, mushafta uzun basma) → Paylaş."
-   },
-   {
-    "title": "Tecvid",
-    "text": "Yeni «Tecvid» bölümü: harflerden ve sıfırdan okumadan kurallara kadar kademeli dersler; açıklamalar, alıştırmalar ve harf yazımı.",
-    "tip": "Kenardaki sekme → Tecvid."
    },
    {
     "title": "Hata bildirin",
@@ -21,8 +21,8 @@
    },
    {
     "title": "Bu zikir nereden",
-    "text": "Zikrin altında kaynağı gösterilebilir. Dokununca hadisin kendisi açılır; oradan hadis bölümüne geçebilirsiniz.",
-    "tip": "Zikirler → dişli → Hadis kaynağı."
+    "text": "Zikrin altında kaynağını görebilirsiniz. Dokununca hadisin kendisi açılır; oradan hadis bölümüne geçebilirsiniz.",
+    "tip": "Zikirler → zikrin altındaki kaynağa dokunun. Dişliden gizlenebilir."
    },
    {
     "title": "Zikir ezberleme",
