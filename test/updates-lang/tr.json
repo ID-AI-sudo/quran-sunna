@@ -1,4 +1,46 @@
 {
+ "2026-12-07-1": {
+  "date": "7 Aralık 2026",
+  "title": "Uygulama güncellemesi",
+  "intro": "Artık istediğiniz ayeti paylaşabilir, zikirleri ezberleyebilir, bir zikrin geçtiği hadisi açabilir ve hatayı bize hemen bildirebilirsiniz.",
+  "cards": [
+   {
+    "title": "Ayet paylaşma",
+    "text": "Beğendiğiniz ayeti resim olarak (mushaftaki Arapça metin ve meali) veya yalnızca meal olarak gönderin.",
+    "tip": "Ayet penceresi (ⓘ simgesi, mushafta uzun basma) → Paylaş."
+   },
+   {
+    "title": "Tecvid",
+    "text": "Yeni «Tecvid» bölümü: harflerden ve sıfırdan okumadan kurallara kadar kademeli dersler; açıklamalar, alıştırmalar ve harf yazımı.",
+    "tip": "Kenardaki sekme → Tecvid."
+   },
+   {
+    "title": "Hata bildirin",
+    "text": "Bir hata gördüyseniz veya öneriniz varsa Telegram topluluğumuza yazın. Düğme yan panelde her zaman elinizin altında.",
+    "tip": "Kenardaki sekme → Hata bildir. Ayarlarda da var."
+   },
+   {
+    "title": "Bu zikir nereden",
+    "text": "Zikrin altında kaynağı gösterilebilir. Dokununca hadisin kendisi açılır; oradan hadis bölümüne geçebilirsiniz.",
+    "tip": "Zikirler → dişli → Hadis kaynağı."
+   },
+   {
+    "title": "Zikir ezberleme",
+    "text": "Ezber bölümüne «Zikirler» sekmesi eklendi: temel dualar, hadis ve surelerle aynı tekrar aralıkları ve kendi günlük planı.",
+    "tip": "Ezber → Zikirler."
+   },
+   {
+    "title": "Ravilerin hocaları ve talebeleri",
+    "text": "Ravi kartında artık kimden hadis naklettiği ve kimlerin ondan naklettiği görülüyor.",
+    "tip": "Hadis → Sened → isme dokunun."
+   }
+  ],
+  "fixes": [
+   "Kâri aynı ayette hemen değişiyor",
+   "Ayet vurgusu artık yumuşak",
+   "Resim artık uygulamadan gönderilebiliyor"
+  ]
+ },
  "2026-11-20-1": {
   "date": "20 Kasım 2026", "title": "Uygulama güncellemesi",
   "intro": "Sahîh-i Buhârî’nin yeni bir çevirisi, düzenli hadis sayfaları, kelime ezberi ve daha isabetli okuyucu sesleri.",

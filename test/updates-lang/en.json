@@ -1,4 +1,46 @@
 {
+ "2026-12-07-1": {
+  "date": "7 December 2026",
+  "title": "App update",
+  "intro": "You can now share any ayah, memorise adhkar, open the hadith a remembrance comes from, and report a mistake to us right away.",
+  "cards": [
+   {
+    "title": "Share an ayah",
+    "text": "Send an ayah you like as a picture (Arabic as in the mushaf, with the translation) or as the translation only.",
+    "tip": "Ayah window (the ⓘ icon, long press in the mushaf) → Share."
+   },
+   {
+    "title": "Tajweed",
+    "text": "A new “Tajweed” section: lessons by levels, from letters and reading from scratch to the rules, with explanations, exercises and letter tracing.",
+    "tip": "Side tab → Tajweed."
+   },
+   {
+    "title": "Report a mistake",
+    "text": "Spotted a mistake or have a wish? Write in our Telegram community. The button is always at hand in the side panel.",
+    "tip": "Tab at the edge → Report a mistake. Also in Settings."
+   },
+   {
+    "title": "Where a remembrance comes from",
+    "text": "The source can be shown under each remembrance. Tap it to open the hadith itself, and go on to the hadith section from there.",
+    "tip": "Adhkar → gear → Hadith source."
+   },
+   {
+    "title": "Memorising adhkar",
+    "text": "Memorisation now has an “Adhkar” tab: the main supplications with the same review intervals as hadiths and surahs, and its own daily plan.",
+    "tip": "Memorisation → Adhkar."
+   },
+   {
+    "title": "Teachers and students of narrators",
+    "text": "A narrator’s card now shows whom they narrated hadiths from and who narrated from them.",
+    "tip": "Hadith → Chain → tap a name."
+   }
+  ],
+  "fixes": [
+   "The reciter changes at once, on the same ayah",
+   "Ayah highlighting is smooth now",
+   "The picture can now be sent from the app"
+  ]
+ },
  "2026-11-20-1": {
   "date": "20 November 2026", "title": "App update",
   "intro": "A new translation of Sahih al-Bukhari, tidier hadith pages, word memorisation and more accurately timed reciters.",
