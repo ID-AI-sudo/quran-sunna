@@ -1,5 +1,7 @@
 // Загрузка подготовленных данных из public/data (см. scripts/fetch-data.mjs)
+import { Capacitor } from '@capacitor/core'
 import { cachedJson, dataKey } from './net'
+import { currentLang } from '../i18n'
 import type { Surah, Ayah, MushafWord, MushafPage, GlossaryItem, SajdaData } from '../types/quran'
 export type { Surah, Ayah, MushafWord, MushafPage, GlossaryItem, SajdaData }
 import type { AsbabPart, AsbabOpinion, AsbabStory, AsbabBook, AsbabIndex } from '../types/asbab'
@@ -11,24 +13,73 @@ export const TOTAL_PAGES = 604
 export const DATA_BASE = import.meta.env.BASE_URL + 'data/'
 const cache = new Map<string, Promise<unknown>>()
 
+// Материалы на других языках (переводы, тафсиры, хадисы, азкары, имена) в приложение из магазина не кладём, чтобы оно
+// не было тяжёлым (scripts/strip-lang-data.mjs): телефон скачивает их с сайта при первом открытии и хранит у себя.
+const REMOTE_DATA = 'https://id-ai-sudo.github.io/quran-sunna/data/'
+const LANG_PATH = /^(translations|tafsirs|hadith-lang|surah-names|names-lang|wbw-lang|hifz-lang)\/|^azkar-[a-z]{2}\.json/
+/** Адрес файла данных: языковые файлы на телефоне — с сайта, остальное — из самого приложения */
+export const dataUrl = (path: string) => (Capacitor.isNativePlatform() && LANG_PATH.test(path) ? REMOTE_DATA : DATA_BASE) + path
+
 // Данные берутся с телефона, если уже скачаны; иначе из сети (и сохраняются на телефоне)
 function load<T>(path: string): Promise<T> {
   if (!cache.has(path)) {
-    const p = cachedJson<T>(dataKey(path), DATA_BASE + path)
+    const p = cachedJson<T>(dataKey(path), dataUrl(path))
     p.catch(() => cache.delete(path)) // при ошибке сети — попробуем снова в следующий раз
     cache.set(path, p)
   }
   return cache.get(path) as Promise<T>
 }
 
+/** Любой файл данных из public/data (с кэшем и сохранением на телефоне) */
+export const loadData = <T>(path: string) => load<T>(path)
+
 const pad = (n: number) => String(n).padStart(3, '0')
 
-export const loadSurahs = () => load<Surah[]>('surahs.json')
-export const loadSurah = (id: number) => load<{ id: number; ayahs: Ayah[] }>(`quran/${pad(id)}.json`).then((d) => d.ayahs)
-export const loadTafsir = (id: number) => load<Record<string, string>>(`tafsir/${pad(id)}.json`)
+/** Список сур. На другом языке интерфейса — названия и значения из surah-names/<язык>.json (нет файла — русские) */
+export const loadSurahs = () => {
+  const lang = currentLang()
+  if (lang === 'ru') return load<Surah[]>('surahs.json')
+  if (!cache.has('surahs:' + lang)) {
+    const p = Promise.all([load<Surah[]>('surahs.json'), load<[string, string][]>(`surah-names/${lang}.json`).catch(() => null)])
+      .then(([list, names]) => (names?.length === 114 ? list.map((s, i) => ({ ...s, name: names[i][0], meaning: names[i][1] })) : list))
+    cache.set('surahs:' + lang, p)
+  }
+  return cache.get('surahs:' + lang) as Promise<Surah[]>
+}
+// Выбранные перевод и тафсир (их передаёт сюда store/settings). Смена перевода перезапускает приложение
+let activeTr = 'ku'
+let activeTf = 'ru_saadi'
+export function setActiveSources(tr: string, tf: string) { activeTr = tr || 'ku'; activeTf = tf || 'ru_saadi' }
+export const activeTranslation = () => activeTr
+export const activeTafsir = () => activeTf
+
+/** Аяты суры; в поле tr — текст выбранного перевода (нет файла перевода — Кулиев) */
+export const loadSurah = (id: number): Promise<Ayah[]> => {
+  const tr = activeTr
+  const key = `surah:${id}:${tr}`
+  if (!cache.has(key)) {
+    const p = load<{ id: number; ayahs: Ayah[] }>(`quran/${pad(id)}.json`).then(async (d) => {
+      if (tr === 'ku' || tr === 'aa') return d.ayahs.map((a) => ({ ...a, tr: a[tr] }))
+      const texts = await load<string[]>(`translations/${tr}/${pad(id)}.json`).catch(() => null)
+      return d.ayahs.map((a, i) => ({ ...a, tr: texts?.[i] || a.ku }))
+    })
+    p.catch(() => cache.delete(key))
+    cache.set(key, p)
+  }
+  return cache.get(key) as Promise<Ayah[]>
+}
+/** Тафсир суры: { аят: текст } — выбранный в настройках */
+export const loadTafsir = (id: number) => load<Record<string, string>>(activeTf === 'ru_saadi' ? `tafsir/${pad(id)}.json` : `tafsirs/${activeTf}/${pad(id)}.json`)
 export const loadMushafPage = (p: number) => load<MushafPage>(`mushaf/${pad(p)}.json`)
 /** Пословный перевод: по аятам — подписи к словам (пустая — слово переведено вместе с соседним) */
-export const loadWbw = (id: number) => load<string[][]>(`wbw/${pad(id)}.json`)
+// пословный перевод: en, tr — с Quran.com (scripts/fetch-wbw-lang.mjs); в арабском интерфейсе его нет; остальные языки — русский
+const WBW_LANG: Partial<Record<string, string>> = { en: 'en', tr: 'tr' }
+/** Пословный перевод есть в этом языке интерфейса (в арабском он не нужен — арабский текст и есть смысл) */
+export const wbwAvailable = () => currentLang() !== 'ar'
+export const loadWbw = (id: number) => {
+  const l = WBW_LANG[currentLang()]
+  return l ? load<string[][]>(`wbw-lang/${l}/${pad(id)}.json`).catch(() => load<string[][]>(`wbw/${pad(id)}.json`)) : load<string[][]>(`wbw/${pad(id)}.json`)
+}
 export const loadMeta = () => load<{ juzPages: number[] }>('meta.json')
 
 // Пока перевод пополняется, файлы не кэшируем на телефоне. Нет файлов (публикация без них) — раздела просто нет.

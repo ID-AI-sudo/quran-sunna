@@ -16,4 +16,6 @@ export function arForFont(text: string, font: string): string {
     .replace(/\s+([ۖ-ۜ])/g, '$1') // знаки остановки — к предыдущему слову
     .replace(/ْ/g, 'ۡ')
     .replace(/۟/g, 'ْ')
+    .replace(/ۣ/g, 'ۜ') // малый низкий син: шрифт рисует пунктирным кружком
+    .replace(/۫/g, '۬') // ишмам: тот же кружок — вместо него точка
 }

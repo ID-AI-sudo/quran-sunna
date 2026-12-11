@@ -3,7 +3,8 @@ import type { SetId } from './hifz'
 
 export type ReadMode = 'mushaf' | 'page' | 'sura'
 
-export type Translation = 'ku' | 'aa'
+/** id перевода из lib/translations (ku, aa — русские в файлах сур) */
+export type Translation = string
 
 export type ThemePref = 'auto' | 'light' | 'dark'
 
@@ -17,6 +18,8 @@ export interface Settings {
   tours: string[]
   mode: ReadMode
   translation: Translation
+  /** id тафсира из lib/translations (ru_saadi — русский ас-Саади) */
+  tafsir: string
   reciter: string
   /** закладки в «Историях»: отрывки «сура:первый аят» */
   storyMarks: string[]
@@ -32,6 +35,7 @@ export interface Settings {
   azShowAr: boolean
   azShowTr: boolean
   azShowRef: boolean
+  azRefOn: boolean
   azAuto: boolean // после последнего повтора — сама к следующей карточке
   azFont: 'sch' | 'hafs' | 'amiri' // шрифт арабского текста азкаров
   // хадисы
@@ -49,6 +53,7 @@ export interface Settings {
   hdBukhari: 'main' | 'sharkasi' // чья версия «Сахиха» аль-Бухари в разделе «Хадисы»: основная (isnad.link) или перевод аш-Шаркаси
   hzDrills: boolean // упражнения при заучивании: общий выключатель
   hzDrillSet: string[] // какие упражнения проходить: gap3 — каждое третье слово, gap2 — половина слов, gap1 — все слова, build — сборка из кусочков
+  azPerDay: number // новых азкаров в день (вкладка «Азкары» в заучивании)
   hzAr: boolean // показывать арабский текст при чтении
   hzVoicePass: number // проверка голосом: сколько % считать «выучено»
   hzVoiceLang: 'ru' | 'ar' // проверка голосом: рассказывать хадис по-русски (перевод) или по-арабски

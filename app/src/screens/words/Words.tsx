@@ -5,11 +5,12 @@ import { FreqTab } from './FreqTab'
 import { GrammarTab } from './GrammarTab'
 import { ConceptsTab } from './ConceptsTab'
 import { TopicsTab } from './TopicsTab'
+import { t } from '../../i18n'
 
 type Tab = 'freq' | 'grammar' | 'concepts' | 'topics'
 const SECTIONS = {
-  words: { title: 'Слова Корана', sub: 'Частота и грамматика', tabs: [['freq', 'Частые слова'], ['grammar', 'Грамматика']] as [Tab, string][] },
-  meaning: { title: 'Смысл Корана', sub: 'Понятия и темы', tabs: [['topics', 'Темы'], ['concepts', 'Понятия']] as [Tab, string][] },
+  words: { title: t('Слова Корана'), sub: t('Частота и грамматика'), tabs: [['freq', t('Частые слова')], ['grammar', t('Грамматика')]] as [Tab, string][] },
+  meaning: { title: t('Смысл Корана'), sub: t('Понятия и темы'), tabs: [['topics', t('Темы')], ['concepts', t('Понятия')]] as [Tab, string][] },
 }
 
 /** «Слова Корана» (частые слова, грамматика) и «Смысл Корана» (темы, понятия) — на данных Quranic Arabic Corpus и QUL */
@@ -25,9 +26,9 @@ export default function Words({ section }: { section: 'words' | 'meaning' }) {
     <div className="screen words">
       <div className="words-head">
         <div className="topbar">
-          <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
+          <button className="icon-btn" onClick={() => nav(-1)} aria-label={t('Назад')}><Icon id="back" /></button>
           <div className="ttl"><b>{sec.title}</b><span>{sec.sub}</span></div>
-          <button className={'icon-btn fold' + (fold ? ' on' : '')} onClick={() => setFold(!fold)} aria-label={fold ? 'Показать разделы' : 'Свернуть разделы'} aria-expanded={!fold}><Icon id="down" /></button>
+          <button className={'icon-btn fold' + (fold ? ' on' : '')} onClick={() => setFold(!fold)} aria-label={fold ? t('Показать разделы') : t('Свернуть разделы')} aria-expanded={!fold}><Icon id="down" /></button>
         </div>
         {!fold && (
           <div className="wd-tabs">

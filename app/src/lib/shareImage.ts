@@ -1,10 +1,16 @@
 // «Поделиться картинкой»: карточка «Аят дня» / «Хадис дня» рисуется на canvas в том же виде, что и на главной.
 // Шрифты страниц мусхафа подключены через FontFace — canvas берёт их напрямую, поэтому html-to-image не нужен.
 
+import { Directory, Filesystem } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 import { loadPageFont, pageFontFamily } from './fonts'
+import { inTelegram, isNative } from './telegram'
+import { t as tx } from '../i18n'
 
 export interface ShareCard {
   kind: 'ayah' | 'hadith'
+  /** надпись над карточкой; по умолчанию «Аят дня» / «Хадис дня» */
+  label?: string
   /** Страница мусхафа: на цветных фонах арабский рисуется обычным (одноцветным) шрифтом этой страницы */
   page?: number
   /** Арабский текст аята глифами страницы мусхафа (только для аята) */
@@ -178,7 +184,7 @@ export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob>
   ctx.fillStyle = accent
   ctx.font = `800 28px ${sans}`
   ;(ctx as unknown as { letterSpacing: string }).letterSpacing = '5px'
-  ctx.fillText(c.kind === 'ayah' ? '۞  АЯТ ДНЯ  ۞' : '۞  ХАДИС ДНЯ  ۞', W / 2, y)
+  ctx.fillText(c.label ?? (c.kind === 'ayah' ? tx('۞  АЯТ ДНЯ  ۞') : tx('۞  ХАДИС ДНЯ  ۞')), W / 2, y)
   ;(ctx as unknown as { letterSpacing: string }).letterSpacing = '0px'
   y += 40
 
@@ -203,22 +209,42 @@ export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob>
 
   ctx.fillStyle = text2; ctx.globalAlpha = 0.6; ctx.font = `700 24px ${sans}`
   ;(ctx as unknown as { letterSpacing: string }).letterSpacing = '4px'
-  ctx.fillText('КОРАН И СУННА', W / 2, H - 78)
+  ctx.fillText(tx('КОРАН И СУННА'), W / 2, H - 78)
   ctx.globalAlpha = 1
 
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'))
 }
 
-/** Отправить картинку: системное меню «Поделиться» (с файлом), иначе скачать */
-export async function shareCardImage(c: ShareCard, caption: string, styleIdx = 0) {
-  const blob = await renderShareCard(c, styleIdx)
-  const file = new File([blob], c.kind === 'ayah' ? 'ayah-dnya.png' : 'hadis-dnya.png', { type: 'image/png' })
-  if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], text: caption }); return } catch (e) { if ((e as Error).name === 'AbortError') return }
+const base64 = (blob: Blob) => new Promise<string>((res, rej) => {
+  const r = new FileReader()
+  r.onload = () => res(String(r.result).split(',')[1])
+  r.onerror = () => rej(r.error)
+  r.readAsDataURL(blob)
+})
+
+/** Отправить готовую картинку системным меню «Поделиться»; в обычном браузере без него — скачать.
+ *  'unavailable' — отправить файл здесь нечем (часть телефонов в Telegram) */
+export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption: string): Promise<'sent' | 'cancelled' | 'unavailable'> {
+  const name = kind === 'ayah' ? 'ayah.png' : 'hadis.png'
+  if (isNative) {
+    // в приложении у встроенного браузера нет отправки файлов: кладём картинку во временную папку и отдаём системе
+    try {
+      const { uri } = await Filesystem.writeFile({ path: name, data: await base64(blob), directory: Directory.Cache })
+      await Share.share({ files: [uri], text: caption })
+      return 'sent'
+    } catch (e) {
+      return /cancel/i.test((e as Error).message) ? 'cancelled' : 'unavailable'
+    }
   }
+  const file = new File([blob], name, { type: 'image/png' })
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: caption }); return 'sent' } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled' }
+  }
+  if (inTelegram) return 'unavailable' // скачивание файла из памяти Telegram молча игнорирует
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
-  a.href = url; a.download = file.name
+  a.href = url; a.download = name
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
+  return 'sent'
 }

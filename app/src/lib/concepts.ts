@@ -1,13 +1,15 @@
 // Понятия Корана (люди, места, существа, растения, предметы): данные public/data/concepts.json (собирает scripts/build-concepts.py).
 import { DATA_BASE } from './data'
 import type { Concept } from '../types/concepts'
+import { loadMeaningPack } from './meaningLang'
 import type { GlossaryItem } from '../types/quran'
 
 let all: Promise<Concept[] | null> | null = null
 /** Все понятия (около 250, грузятся один раз) */
 export function loadConcepts() {
   if (!all) {
-    all = fetch(DATA_BASE + 'concepts.json').then((r) => (r.ok ? (r.json() as Promise<Concept[]>) : null)).catch(() => null)
+    all = Promise.all([fetch(DATA_BASE + 'concepts.json').then((r) => (r.ok ? (r.json() as Promise<Concept[]>) : null)).catch(() => null), loadMeaningPack()])
+      .then(([list, pk]) => (list && pk ? list.map((c) => { const o = pk.c[c.i]; return { ...c, ru: o?.n || c.ru, d: o ? o.d ?? '' : c.d, c: c.c.map((x) => pk.cat[x] ?? x) } }) : list))
     all.then((r) => { if (!r) all = null })
   }
   return all

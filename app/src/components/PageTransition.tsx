@@ -58,7 +58,7 @@ export function PageTransition({ render }: { render: (loc: Location) => ReactNod
 
   return (
     <>
-      {st.prev && <div key={st.n - 1} className="pt pt-out" aria-hidden="true">{render(st.prev)}</div>}
+      {st.prev && <div key={st.n - 1} className={'pt pt-out pt-out-' + st.kind} aria-hidden="true">{render(st.prev)}</div>}
       <div key={st.n} className={'pt pt-in' + (st.n && (entering || st.prev) ? ' pt-' + st.kind : '')} style={st.kind === 'tab' ? { ['--tx' as string]: st.ox + 'px', ['--ty' as string]: st.oy + 'px' } : undefined}>
         {render(loc)}
       </div>

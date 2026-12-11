@@ -2,10 +2,12 @@
 //  • выучил новый хадис → повтор завтра;
 //  • при повторе «Хорошо» — следующий интервал (1 → 3 → 7 → 14 → 30 → 60 дней),
 //    «Средне» — тот же интервал ещё раз, «Плохо» — прогресс сбрасывается, снова завтра.
-import { DATA_BASE } from './data'
+import { DATA_BASE, dataUrl } from './data'
 import { isSourcePara, loadBook, loadEnc, loadHadithIndex } from './hadith'
 import { cachedJson, dataKey } from './net'
+import { AZKAR_SET_SIZE, loadAzkarItems } from './hifzAzkar'
 import type { HifzItem, HifzCard, Grade, MyHifz, SetId, Split } from '../types/hifz'
+import { currentLang, t as tx } from '../i18n'
 export type { HifzItem, HifzCard, Grade, MyHifz, SetId, Split }
 
 interface SetFile { id: string; name: string; items: Omit<HifzItem, 'key' | 'audio'>[] }
@@ -17,23 +19,36 @@ export const LEARNED_STAGE = 4
 export const MAX_NEW = 5
 
 export const SETS: { id: SetId; prefix: string; name: string; short: string; ar: string; size?: number }[] = [
-  { id: 'nawawi', prefix: 'n', name: '40 хадисов ан-Навави', short: 'ан-Навави', ar: 'الأربعون النووية', size: 42 },
-  { id: 'riyad', prefix: 'r', name: 'Рияд ас-Салихин: главное', short: 'Рияд ас-Салихин', ar: 'رياض الصالحين', size: 44 },
-  { id: 'my', prefix: 'u', name: 'Мой набор', short: 'Мой набор', ar: 'مختاراتي' },
+  { id: 'nawawi', prefix: 'n', name: tx('40 хадисов ан-Навави'), short: tx('ан-Навави'), ar: 'الأربعون النووية', size: 42 },
+  { id: 'riyad', prefix: 'r', name: tx('Рияд ас-Салихин: главное'), short: tx('Рияд ас-Салихин'), ar: 'رياض الصالحين', size: 44 },
+  { id: 'my', prefix: 'u', name: tx('Мой набор'), short: tx('Мой набор'), ar: 'مختاراتي' },
 ]
+/** Азкары — отдельный раздел заучивания (вкладка «Азкары»), в наборы хадисов не входят */
+export const AZKAR_SET = { id: 'azkar' as SetId, prefix: 'z', name: tx('Азкары: главное'), short: tx('Азкары'), ar: 'الأذكار', size: AZKAR_SET_SIZE }
 /** Ключ хадиса без номера части: «n2.1» → «n2» */
 export const baseOf = (key: string) => key.split('.')[0]
-export const setOf = (key: string) => SETS.find((s) => s.prefix === key[0]) ?? SETS[0]
-export const setById = (id: string) => SETS.find((s) => s.id === id) ?? SETS[0]
+export const setOf = (key: string): (typeof SETS)[number] => (key[0] === 'z' ? AZKAR_SET : SETS.find((s) => s.prefix === key[0]) ?? SETS[0])
+export const setById = (id: string): (typeof SETS)[number] => (id === 'azkar' ? AZKAR_SET : SETS.find((s) => s.id === id) ?? SETS[0])
 
 const HIFZ_VERSION = 3
+// подборки на других языках: public/data/hifz-lang/<язык>/ (scripts/build-hifz-lang.py). en, tr — с озвучкой;
+// ar — арабский текст без озвучки; турецкого «Рияд ас-Салихин» нет — эта подборка остаётся русской
+export const HIFZ_LANG_VERSION = 1
+const HIFZ_LANGS: Partial<Record<string, SetId[]>> = { en: ['nawawi', 'riyad'], tr: ['nawawi'], ar: ['nawawi', 'riyad'] }
+const VOICED = ['en', 'tr']
 const cache = new Map<string, Promise<HifzItem[]>>()
-/** Хадисы готовой подборки */
+/** Хадисы готовой подборки (на языке интерфейса, если она на нём есть) */
 function loadFixedSet(id: SetId): Promise<HifzItem[]> {
+  if (id === 'azkar') return loadAzkarItems(setById(id).prefix)
   if (!cache.has(id)) {
     const set = setById(id)
-    const p = cachedJson<SetFile>(dataKey(`hifz/${id}.json?v=${HIFZ_VERSION}`), `${DATA_BASE}hifz/${id}.json?v=${HIFZ_VERSION}`)
-      .then((f) => f.items.map((it) => ({ ...it, key: set.prefix + it.id, audio: `${DATA_BASE}hifz/audio/${id}/${it.id}.mp3?v=${HIFZ_VERSION}` })))
+    const lang = currentLang()
+    const own = HIFZ_LANGS[lang]?.includes(id)
+    const path = own ? `hifz-lang/${lang}/${id}.json?v=${HIFZ_LANG_VERSION}` : `hifz/${id}.json?v=${HIFZ_VERSION}`
+    const audio = (n: number) => !own ? `${DATA_BASE}hifz/audio/${id}/${n}.mp3?v=${HIFZ_VERSION}`
+      : VOICED.includes(lang) ? dataUrl(`hifz-lang/${lang}/audio/${id}/${n}.mp3?v=${HIFZ_LANG_VERSION}`) : undefined
+    const p = cachedJson<SetFile>(dataKey(path), own ? dataUrl(path) : DATA_BASE + path)
+      .then((f) => f.items.map((it) => ({ ...it, key: set.prefix + it.id, audio: audio(it.id) })))
     p.catch(() => cache.delete(id))
     cache.set(id, p)
   }
@@ -217,14 +232,14 @@ export function schedule(card: HifzCard | undefined, grade: Grade, today = dayNu
 export const nextInterval = (card: HifzCard | undefined, grade: Grade) => schedule(card, grade, 0).d
 
 export function inDays(n: number) {
-  if (n <= 0) return 'сегодня'
-  if (n === 1) return 'завтра'
-  if (n === 2) return 'послезавтра'
-  if (n % 30 === 0) return n === 30 ? 'через месяц' : `через ${n / 30} ${n / 30 < 5 ? 'месяца' : 'месяцев'}`
-  if (n % 7 === 0) return n === 7 ? 'через неделю' : `через ${n / 7} ${n / 7 < 5 ? 'недели' : 'недель'}`
+  if (n <= 0) return tx('сегодня')
+  if (n === 1) return tx('завтра')
+  if (n === 2) return tx('послезавтра')
+  if (n % 30 === 0) return n === 30 ? tx('через месяц') : tx('через {n} {n2}', { n: n / 30, n2: n / 30 < 5 ? tx('месяца') : tx('месяцев') })
+  if (n % 7 === 0) return n === 7 ? tx('через неделю') : tx('через {n} {n2}', { n: n / 7, n2: n / 7 < 5 ? tx('недели') : tx('недель') })
   const m10 = n % 10, m100 = n % 100
-  const w = m10 === 1 && m100 !== 11 ? 'день' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'дня' : 'дней'
-  return `через ${n} ${w}`
+  const w = m10 === 1 && m100 !== 11 ? tx('день') : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? tx('дня') : tx('дней')
+  return tx('через {n} {w}', { n, w })
 }
 
 // ===== упражнения: текст → слова =====

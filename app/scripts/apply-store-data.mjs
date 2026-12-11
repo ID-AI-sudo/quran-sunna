@@ -1,5 +1,5 @@
 // Для приложений в магазинах: после сборки сайта подменяет в dist данные «Истории аята» и комментарии Кулиева
-// на версию из store-data (там только книги, на которые есть право). Telegram-версия не затрагивается.
+// на версию из store-data (там только книги, на которые есть право) и убирает языковые файлы (см. конец). Telegram-версия не затрагивается.
 //   npm run store-data   — пересобрать store-data из исходников (нужна папка asbab-src, только на компьютере автора)
 //   node scripts/apply-store-data.mjs — применить к dist (то же делает Codemagic)
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
@@ -23,3 +23,11 @@ for (const name of ['asbab', 'kuliev']) {
   copyDir(from, to)
   console.log(`dist/data/${name} ← store-data/${name}`)
 }
+
+// Материалы на других языках (переводы смыслов, тафсиры, хадисы, азкары, имена, пословный) внутрь приложения не кладём —
+// так оно легче примерно на 90 МБ. Телефон скачивает их с сайта (src/lib/data.ts: dataUrl) — по мере открытия
+// или сразу всем «языковым пакетом» после выбора языка в анкете.
+const LANG_DIRS = ['translations', 'tafsirs', 'hadith-lang', 'surah-names', 'names-lang', 'wbw-lang', 'hifz-lang']
+for (const name of LANG_DIRS) rmSync(join(root, 'dist', 'data', name), { recursive: true, force: true })
+for (const f of readdirSync(join(root, 'dist', 'data'))) if (/^azkar-[a-z]{2}\.json$/.test(f)) rmSync(join(root, 'dist', 'data', f))
+console.log(`dist/data: убраны языковые файлы (${LANG_DIRS.join(', ')}, azkar-xx.json) — загружаются с сайта`)

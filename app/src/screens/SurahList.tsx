@@ -15,6 +15,7 @@ import { useKulievIndex } from './reader/Kuliev'
 import { MODE_LABEL, modeSurahs } from './Stories'
 import { useStore } from '../store/settings'
 import { learnedSurahs } from '../lib/knownSurahs'
+import { t } from '../i18n'
 
 type Place = 'all' | 'mk' | 'md'
 
@@ -129,15 +130,15 @@ export default function SurahList() {
   return (
     <div className="screen sl" ref={screen} onScroll={onScroll}>
       <div className="sticky-title">
-        {query === null ? <h1>Коран</h1> : (
+        {query === null ? <h1>{t('Коран')}</h1> : (
           <div className="search" style={{ flex: 1, margin: '0 12px 0 0' }}>
             <Icon id="search" />
-            <input autoFocus placeholder="Сура или номер страницы" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input autoFocus placeholder={t('Сура или номер страницы')} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         )}
         <div className="sl-right">
-          {query === null && <button className="sl-learn" onClick={() => { haptic.tap(); nav('/hifz/quran') }} aria-label="Заучивание"><Icon id="brain" />Учить</button>}
-          <button className="icon-btn" onClick={() => setQuery(query === null ? '' : null)} aria-label="Поиск">
+          {query === null && <button className="sl-learn" onClick={() => { haptic.tap(); nav('/hifz/quran') }} aria-label={t('Заучивание')}><Icon id="brain" />{t('Учить')}</button>}
+          <button className="icon-btn" onClick={() => setQuery(query === null ? '' : null)} aria-label={t('Поиск')}>
             <Icon id={query === null ? 'search' : 'close'} />
           </button>
         </div>
@@ -151,29 +152,28 @@ export default function SurahList() {
               // во вкладке «Истории» — своё место чтения, по историям аятов
               <button className="continue" onClick={() => nav(storyLast ? `/stories/${storyLast.s}?a=${storyLast.a}` : `/stories/${modeSurahs(ix, kx, mode)[0] ?? 1}`)}>
                 <div className="t">
-                  <b>{lastStory ? 'Продолжить чтение' : 'Начать чтение'}</b>
-                  <span>{lastStory && storyLast ? `${lastStory.name} · аят ${storyLast.a}` : mode === 'kv' ? 'Комментарии с первой суры' : mode === 'st' ? 'Истории аятов с первой суры' : 'Истории и комментарии с первой суры'}</span>
+                  <b>{lastStory ? t('Продолжить чтение') : t('Начать чтение')}</b>
+                  <span>{lastStory && storyLast ? t('{name} · аят {a}', { name: lastStory.name, a: storyLast.a }) : mode === 'kv' ? t('Комментарии с первой суры') : mode === 'st' ? t('Истории аятов с первой суры') : t('Истории и комментарии с первой суры')}</span>
                 </div>
                 <div className="go"><Icon id="play" /></div>
               </button>
             ) : (
               <button className="continue" onClick={() => (lastRead ? nav(`/read/${lastRead.s}?a=${lastRead.a}&hl=1`) : nav('/read/1'))}>
                 <div className="t">
-                  <b>{last ? 'Продолжить чтение' : 'Начать чтение'}</b>
-                  <span>{last && lastRead ? `${last.name} · аят ${lastRead.a} · стр. ${lastRead.p}` : 'Аль-Фатиха · стр. 1'}</span>
+                  <b>{last ? t('Продолжить чтение') : t('Начать чтение')}</b>
+                  <span>{last && lastRead ? t('{name} · аят {a} · стр. {p}', { name: last.name, a: lastRead.a, p: lastRead.p }) : t('Аль-Фатиха · стр. 1')}</span>
                 </div>
                 <div className="go"><Icon id="play" /></div>
               </button>
             )}
             <div className="sortseg">
-              <button className={sort === 'mushaf' ? 'on' : ''} onClick={() => setSort('mushaf')}>По порядку</button>
-              <button className={sort === 'rev' ? 'on' : ''} onClick={() => setSort('rev')}>По ниспосланию</button>
+              <button className={sort === 'mushaf' ? 'on' : ''} onClick={() => setSort('mushaf')}>{t('По порядку')}</button>
+              <button className={sort === 'rev' ? 'on' : ''} onClick={() => setSort('rev')}>{t('По ниспосланию')}</button>
               <button className={sort === 'stories' ? 'on' : ''}
                 onPointerDown={() => { longPressed.current = false; if (kx) press.current = setTimeout(() => { longPressed.current = true; haptic.tap(); setModeMenu(true) }, 450) }}
                 onPointerUp={() => clearTimeout(press.current)} onPointerLeave={() => clearTimeout(press.current)} onPointerCancel={() => clearTimeout(press.current)}
                 onContextMenu={(e) => { e.preventDefault(); if (kx) setModeMenu(true) }}
-                onClick={() => { if (longPressed.current) return; if (sort === 'stories' && kx) setModeMenu(true); else setSort('stories') }}>
-                Истории{sort === 'stories' && kx && <Icon id="up" className="icon modechev" />}
+                onClick={() => { if (longPressed.current) return; if (sort === 'stories' && kx) setModeMenu(true); else setSort('stories') }}>{t('Истории')}{sort === 'stories' && kx && <Icon id="up" className="icon modechev" />}
               </button>
               {modeMenu && kx && (
                 <>
@@ -191,21 +191,21 @@ export default function SurahList() {
           </div>
         )}
         <div className="sl-chips">
-          <button className={'chip' + (place === 'all' ? ' on' : '')} onClick={() => setPlace('all')}>Все <i>{counts.all}</i></button>
-          <button className={'chip' + (place === 'mk' ? ' on' : '')} onClick={() => setPlace('mk')}>Мекканские <i>{counts.mk}</i></button>
-          <button className={'chip' + (place === 'md' ? ' on' : '')} onClick={() => setPlace('md')}>Мединские <i>{counts.md}</i></button>
+          <button className={'chip' + (place === 'all' ? ' on' : '')} onClick={() => setPlace('all')}>{t('Все')}{' '}<i>{counts.all}</i></button>
+          <button className={'chip' + (place === 'mk' ? ' on' : '')} onClick={() => setPlace('mk')}>{t('Мекканские')}{' '}<i>{counts.mk}</i></button>
+          <button className={'chip' + (place === 'md' ? ' on' : '')} onClick={() => setPlace('md')}>{t('Мединские')}{' '}<i>{counts.md}</i></button>
         </div>
       </div>
 
-      {!meta && <div className="loading">Загрузка…</div>}
+      {!meta && <div className="loading">{t('Загрузка…')}</div>}
       {/* число 1–604 — это и страница мусхафа: она первой строкой, а сура с этим номером (до 114) — ниже */}
       {meta && page > 0 && (
         <button className="jrow" onClick={() => openPage(page)}>
           <div className="num-badge"><span>{page}</span></div>
-          <b>Страница {page}</b><span>{surahByPage(meta.surahs, page).name}</span>
+          <b>{t('Страница {page}', { page })}</b><span>{surahByPage(meta.surahs, page).name}</span>
         </button>
       )}
-      {meta && list.length === 0 && !page && <div className="empty">Ничего не найдено</div>}
+      {meta && list.length === 0 && !page && <div className="empty">{t('Ничего не найдено')}</div>}
       {sort !== 'stories' && list.map((s) => (
         <SurahRow key={s.id} s={s} sort={sort} current={lastRead?.s === s.id} learned={learnedSet.has(s.id)} onClick={() => nav(`/read/${s.id}`)} onPlay={() => { haptic.tap(); listenSurah(meta!.surahs, s.id) }} />
       ))}
@@ -216,8 +216,8 @@ export default function SurahList() {
         const k = mode === 'st' ? 0 : kx?.s[s.id]?.n.length ?? 0
         const parts = [
           n ? `${n} ${plural(n, 'история', 'истории', 'историй')}` : '',
-          w ? 'история суры' : '',
-          k ? `${k} ${plural(k, 'комментарий', 'комментария', 'комментариев')}` : (mode !== 'st' && kx?.s[s.id]?.intro ? 'вступление' : ''),
+          w ? t('история суры') : '',
+          k ? `${k} ${plural(k, 'комментарий', 'комментария', 'комментариев')}` : (mode !== 'st' && kx?.s[s.id]?.intro ? t('вступление') : ''),
         ].filter(Boolean)
         return (
           <button key={s.id} className="srow" onClick={() => nav(`/stories/${s.id}`)}>
@@ -228,7 +228,7 @@ export default function SurahList() {
             </div>
             <div className="r">
               <span className="sname">{surahGlyph(s.id)}</span>
-              <span className={'tag ' + (s.mk ? 'mk' : 'md')}>{s.mk ? 'Мекканская' : 'Мединская'}</span>
+              <span className={'tag ' + (s.mk ? 'mk' : 'md')}>{s.mk ? t('Мекканская') : t('Мединская')}</span>
             </div>
           </button>
         )
@@ -236,11 +236,11 @@ export default function SurahList() {
       <TabBar />
       {meta && <JuzScrubber scroll={screen} surahs={list} juzPages={meta.juzPages} enabled={sort === 'mushaf' && query === null} onHold={(on) => { scrubbing.current = on; if (on && (screen.current?.scrollTop ?? 0) > 0) apply(sub.current?.offsetHeight ?? 0, true) }} />}
       {query === null && <Tour id="quran" ready={!!meta} steps={[
-        { el: '.sl .continue', title: 'Продолжить чтение', text: 'Открывает Коран там, где вы остановились.' },
-        { el: '.sl .sortseg', title: 'Порядок сур', text: 'По порядку мусхафа или по ниспосланию. «Истории» — читать подряд истории ниспослания и комментарии. Зажмите эту кнопку (или нажмите на неё ещё раз) — можно выбрать: всё вместе, только истории или только комментарии.' },
-        { el: '.sl .sticky-title .icon-btn', title: 'Поиск', text: 'Найдите суру по названию или номеру. Введите число — откроется и страница мусхафа с этим номером.' },
-        { el: '.sl-chips', title: 'Мекканские и мединские', text: 'Показать только суры, ниспосланные в Мекке или в Медине.' },
-        { v: 1, el: '.sl-learn', title: 'Заучивание Корана', text: 'Приложение само даёт несколько новых аятов в день, а выученное возвращает на повтор. Можно учить 30-й джуз, суры для намаза, аят аль-Курси или любую суру. Заучивание есть и в окне аята: кнопка «Учить».' },
+        { el: '.sl .continue', title: t('Продолжить чтение'), text: t('Открывает Коран там, где вы остановились.') },
+        { el: '.sl .sortseg', title: t('Порядок сур'), text: t('По порядку мусхафа или по ниспосланию. «Истории» — читать подряд истории ниспослания и комментарии. Зажмите эту кнопку (или нажмите на неё ещё раз) — можно выбрать: всё вместе, только истории или только комментарии.') },
+        { el: '.sl .sticky-title .icon-btn', title: t('Поиск'), text: t('Найдите суру по названию или номеру. Введите число — откроется и страница мусхафа с этим номером.') },
+        { el: '.sl-chips', title: t('Мекканские и мединские'), text: t('Показать только суры, ниспосланные в Мекке или в Медине.') },
+        { v: 1, el: '.sl-learn', title: t('Заучивание Корана'), text: t('Приложение само даёт несколько новых аятов в день, а выученное возвращает на повтор. Можно учить 30-й джуз, суры для намаза, аят аль-Курси или любую суру. Заучивание есть и в окне аята: кнопка «Учить».') },
       ]} />}
     </div>
   )

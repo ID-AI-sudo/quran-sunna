@@ -1,6 +1,14 @@
-name: Android APK (тестовая сборка)
+name: Android APK
+# APK основной версии: подписан постоянным ключом (секреты ANDROID_KEYSTORE_*), номер сборки растёт —
+# новый APK ставится поверх старого без удаления, данные на телефоне сохраняются.
+# Копия ключа: D:\ключи приложения (не для Google Play — для магазина будет отдельный ключ).
 on:
   workflow_dispatch:
+    inputs:
+      tajweed:
+        description: 'Включить таджвид (пока только для теста; в основную — с версии 1.8)'
+        type: boolean
+        default: false
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -10,17 +18,36 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - name: Сборка сайта для магазинов и синхронизация
+      - name: Сборка сайта для приложения и синхронизация
         working-directory: app
+        env:
+          VITE_TEST_FEATURES: ${{ inputs.tajweed && '1' || '' }} # таджвид; проверку голосом в APK не включаем
         run: |
           npm ci
-          npm run sync:android
+          npm run build
+          node scripts/apply-store-data.mjs
+          if [ "${{ inputs.tajweed }}" != "true" ]; then rm -rf dist/data/tajweed; else node scripts/strip-test-media.mjs; fi
+          node scripts/bundle-fonts.mjs v2 v4c
+          npx cap sync android
+      - name: Ключ подписи
+        working-directory: app/android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/apk-key.p12"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=apk\nkeyPassword=%s\n' "$RUNNER_TEMP/apk-key.p12" "$KS_PASS" "$KS_PASS" > keystore.properties
       - name: Сборка APK
         working-directory: app/android
         run: |
+          export APK_VERSION_NAME=$(node -p "require('../public/updates.json').items.find((i) => i.version)?.version ?? '1.0'")
+          export APK_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          echo "Версия $APK_VERSION_NAME, сборка $APK_VERSION_CODE"
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
+          mv app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/quran-sunna-$APK_VERSION_NAME-$APK_VERSION_CODE.apk"
+          rm -f keystore.properties "$RUNNER_TEMP/apk-key.p12"
       - uses: actions/upload-artifact@v4
         with:
-          name: quran-sunna-debug-apk
-          path: app/android/app/build/outputs/apk/debug/*.apk
+          name: quran-sunna-apk
+          path: app/android/app/build/outputs/apk/release/*.apk

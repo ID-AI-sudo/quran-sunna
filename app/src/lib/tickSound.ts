@@ -1,3 +1,4 @@
+import { t as tx } from '../i18n'
 // Тихий «деревянный» щелчок для колеса выбора (Web Audio, без файлов): короткий шум + глухой толчок. Если звук недоступен — молча ничего.
 let ctx: AudioContext | null = null
 let noise: AudioBuffer | null = null
@@ -7,16 +8,16 @@ interface Tick { nf: number; nq: number; ng: number; nd: number; of: number; of2
 
 /** Пробные звуки колеса (№ 1–10; 10 — без звука). № 1 — прежний, № 2 — прежний мягкий */
 export const TICK_SOUNDS: { name: string; p: Tick | null }[] = [
-  { name: 'Прежний', p: { nf: 2400, nq: 1.4, ng: 0.5, nd: 0.018, of: 260, of2: 110, og: 0.16, od: 0.04, ot: 'sine' } },
-  { name: 'Мягкий', p: { nf: 1100, nq: 0.8, ng: 0.12, nd: 0.03, of: 200, of2: 120, og: 0.09, od: 0.06, ot: 'sine' } },
-  { name: 'Капля', p: { nf: 700, nq: 0.5, ng: 0.008, nd: 0.025, of: 520, of2: 340, og: 0.055, od: 0.1, ot: 'sine' } },
-  { name: 'Глухой', p: { nf: 500, nq: 0.7, ng: 0.06, nd: 0.03, of: 150, of2: 90, og: 0.14, od: 0.08, ot: 'sine' } },
-  { name: 'Шёпот', p: { nf: 3200, nq: 0.5, ng: 0.05, nd: 0.025, of: 0, of2: 0, og: 0, od: 0, ot: 'sine' } },
-  { name: 'Часы', p: { nf: 1800, nq: 2, ng: 0.14, nd: 0.012, of: 420, of2: 300, og: 0.05, od: 0.03, ot: 'triangle' } },
-  { name: 'Пузырёк', p: { nf: 700, nq: 0.5, ng: 0.01, nd: 0.01, of: 340, of2: 760, og: 0.09, od: 0.06, ot: 'sine' } },
-  { name: 'Тёплый', p: { nf: 800, nq: 0.6, ng: 0.03, nd: 0.02, of: 330, of2: 250, og: 0.1, od: 0.09, ot: 'triangle' } },
-  { name: 'Бархат', p: { nf: 600, nq: 0.5, ng: 0.05, nd: 0.045, of: 180, of2: 140, og: 0.06, od: 0.1, ot: 'sine' } },
-  { name: 'Без звука', p: null },
+  { name: tx('Прежний'), p: { nf: 2400, nq: 1.4, ng: 0.5, nd: 0.018, of: 260, of2: 110, og: 0.16, od: 0.04, ot: 'sine' } },
+  { name: tx('Мягкий'), p: { nf: 1100, nq: 0.8, ng: 0.12, nd: 0.03, of: 200, of2: 120, og: 0.09, od: 0.06, ot: 'sine' } },
+  { name: tx('Капля'), p: { nf: 700, nq: 0.5, ng: 0.008, nd: 0.025, of: 520, of2: 340, og: 0.055, od: 0.1, ot: 'sine' } },
+  { name: tx('Глухой'), p: { nf: 500, nq: 0.7, ng: 0.06, nd: 0.03, of: 150, of2: 90, og: 0.14, od: 0.08, ot: 'sine' } },
+  { name: tx('Шёпот'), p: { nf: 3200, nq: 0.5, ng: 0.05, nd: 0.025, of: 0, of2: 0, og: 0, od: 0, ot: 'sine' } },
+  { name: tx('Часы'), p: { nf: 1800, nq: 2, ng: 0.14, nd: 0.012, of: 420, of2: 300, og: 0.05, od: 0.03, ot: 'triangle' } },
+  { name: tx('Пузырёк'), p: { nf: 700, nq: 0.5, ng: 0.01, nd: 0.01, of: 340, of2: 760, og: 0.09, od: 0.06, ot: 'sine' } },
+  { name: tx('Тёплый'), p: { nf: 800, nq: 0.6, ng: 0.03, nd: 0.02, of: 330, of2: 250, og: 0.1, od: 0.09, ot: 'triangle' } },
+  { name: tx('Бархат'), p: { nf: 600, nq: 0.5, ng: 0.05, nd: 0.045, of: 180, of2: 140, og: 0.06, od: 0.1, ot: 'sine' } },
+  { name: tx('Без звука'), p: null },
 ]
 
 /** n — номер звука из TICK_SOUNDS (1–10); по умолчанию мягкий. Web Audio, без файлов */

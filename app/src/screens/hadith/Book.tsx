@@ -12,6 +12,7 @@ import { useStore } from '../../store/settings'
 import { ArParas, RuParas, splitTitle } from './HadithText'
 import { HadithSettings } from './HadithSettings'
 import { ChainButton, ChainNote } from './Narrators'
+import { currentLang, t as tx } from '../../i18n'
 
 // на какой карточке был человек в каждой книге (при возврате назад — та же карточка)
 const cardMemory = new Map<string, number>()
@@ -52,7 +53,7 @@ export default function Book() {
   const single = col?.books.length === 1
   const items = book?.items ?? []
   const byBooks = cid === 'bukhari' || cid === 'sharkasi' || cid === 'muslim'
-  const bookWord = byBooks && !meta?.grp ? 'книга' : 'глава'
+  const bookWord = byBooks && !meta?.grp ? tx('книга') : tx('глава')
   const sharkasi = cid === 'sharkasi' // перевод аш-Шаркаси: жирный шрифт размечен как в книге, без нашего «текст хадиса — жирным»
 
   // карточки: вступление главы (аяты, слова аль-Бухари — без номера хадиса) показываем вместе с первым хадисом этой главы
@@ -93,19 +94,19 @@ export default function Book() {
   // сначала — список: у аль-Бухари и Муслима главы книги, у Рияд ас-Салихин и ан-Навави — хадисы главы
   if (focus === null) return <ChapterList cid={cid} bn={bn} book={book} title={single ? col?.name ?? '' : book?.title ?? meta?.title ?? ''} sub={single ? col?.author ?? '' : col?.name ?? ''} range={meta?.range} byChapters={byBooks} />
 
-  const title = single ? col?.name : book?.title ?? meta?.title ?? col?.name ?? 'Хадисы'
-  const sub = single ? col?.author : [col?.name, meta?.range && `хадисы ${meta.range}`].filter(Boolean).join(' · ')
+  const title = single ? col?.name : book?.title ?? meta?.title ?? col?.name ?? tx('Хадисы')
+  const sub = single ? col?.author : [col?.name, meta?.range && tx('хадисы {range}', { range: meta.range })].filter(Boolean).join(' · ')
 
   return (
     <div className="hdk" style={{ ['--hd-ar' as string]: st.hdArSize + 'px', ['--hd-tr' as string]: st.hdTrSize + 'px', ['--az-font' as string]: hadithFontCss(st.azFont ?? 'sch') }}>
       <div className="azc-top">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
         <div className="ttl"><b>{title}</b><span>{sub}</span></div>
-        <button className="icon-btn" onClick={() => setSettings(true)} aria-label="Настройки текста"><Icon id="gear" /></button>
+        <button className="icon-btn" onClick={() => setSettings(true)} aria-label={tx('Настройки текста')}><Icon id="gear" /></button>
       </div>
       {cards.length > 1 && <div className="hdk-progress"><i style={{ width: `${((cur + 1) / cards.length) * 100}%` }} /></div>}
 
-      {!book && <div className="loading">Загрузка…</div>}
+      {!book && <div className="loading">{tx('Загрузка…')}</div>}
       <div className="azc-track" ref={track} onScroll={onScroll}>
         {cards.map((card, ci) => {
           // рисуем только соседние карточки — в книге бывает больше сотни разделов
@@ -129,15 +130,15 @@ export default function Book() {
               <article className="hdk-body">
                 <div className="hdk-content">
                 <div className="hd-card-h">
-                  {isHadith ? <span className="hd-no">{it.h ? `Хадис № ${it.h}` : 'Другая версия'}</span>
-                    : no ? <span className="hd-no">{no}</span> : <span className="hd-count">{ci + 1} из {cards.length}</span>}
+                  {isHadith ? <span className="hd-no">{it.h ? tx('Хадис № {h}', { h: it.h }) : tx('Другая версия')}</span>
+                    : no ? <span className="hd-no">{no}</span> : <span className="hd-count">{tx('{n} из {cards}', { n: ci + 1, cards: cards.length })}</span>}
                   <div className="hd-acts">
                     {(isHadith || cid === 'riyad' || cid === 'nawawi') && <ChainButton cid={cid} bn={bn} i={i} label={ref} />}
-                    <button className={fav ? 'on' : ''} onClick={() => { haptic.tap(); st.toggleHadithFav(key) }} aria-label={fav ? 'Убрать из избранного' : 'В избранное'}>
+                    <button className={fav ? 'on' : ''} onClick={() => { haptic.tap(); st.toggleHadithFav(key) }} aria-label={fav ? tx('Убрать из избранного') : tx('В избранное')}>
                       <Icon id="bookmark" />
                     </button>
-                    {it.ru.length > 0 && (isHadith || /^\d/.test(no)) && <HifzAddBtn hadithRef={key} suggest={isHadith ? (t ? `из главы «${t}»` : '') : t} />}
-                    <button onClick={() => shareText(shareBody(isHadith ? '' : t, it.ru.join('\n\n'), ref))} aria-label="Поделиться"><Icon id="share" /></button>
+                    {it.ru.length > 0 && (isHadith || /^\d/.test(no)) && <HifzAddBtn hadithRef={key} suggest={isHadith ? (t ? tx('из главы «{t}»', { t }) : '') : t} />}
+                    <button onClick={() => shareText(shareBody(isHadith ? '' : t, it.ru.join('\n\n'), ref))} aria-label={tx('Поделиться')}><Icon id="share" /></button>
                   </div>
                 </div>
                 {bigHead ? (
@@ -147,20 +148,20 @@ export default function Book() {
                     {pre && preAr && <ArParas paras={pre.ar} />}
                     {pre && preAr && pre.ru.length > 0 && <div className="azc-divider"><span>۞</span></div>}
                     {pre && pre.ru.length > 0 && <RuParas paras={pre.ru} hadith={false} />}
-                    {pre && <div className="hd-sub-no">Хадис № {it.h}</div>}
+                    {pre && <div className="hd-sub-no">{tx('Хадис №')}{' '}{it.h}</div>}
                   </>
-                ) : isHadith ? (t || no) && <div className="hd-bab">{no}{no && ' · '}{t || <span className="hd-untitled">без названия</span>}</div> : t && <h3 className="hd-title">{t}</h3>}
+                ) : isHadith ? (t || no) && <div className="hd-bab">{no}{no && ' · '}{t || (currentLang() === 'ru' && <span className="hd-untitled">{tx('без названия')}</span>)}</div> : t && <h3 className="hd-title">{t}</h3>}
                 {showAr && <ArParas paras={it.ar} />}
                 {showAr && it.ru.length > 0 && <div className="azc-divider"><span>۞</span></div>}
-                {it.ru.length > 0 ? <RuParas paras={it.ru} hadith={sharkasi ? false : isHadith || undefined} /> : <p className="hd-src">Перевода на русский пока нет</p>}
+                {it.ru.length > 0 ? <RuParas paras={it.ru} hadith={sharkasi ? false : isHadith || undefined} /> : currentLang() !== 'ar' && (currentLang() === 'ru' || isHadith || /^\d/.test(no)) && <p className="hd-src">{currentLang() === 'ru' ? tx('Перевода на русский пока нет') : tx('Перевода на ваш язык пока нет')}</p>}
                 {isHadith && <ChainNote cid={cid} bn={bn} i={i} />}
                 </div>
                 {/* листание карточек — закреплено внизу карточки */}
                 {cards.length > 1 && (
                   <div className="hdk-pager">
-                    <button disabled={ci === 0} onClick={() => goCard(ci - 1)} aria-label="Предыдущий хадис"><Icon id="back" /></button>
+                    <button disabled={ci === 0} onClick={() => goCard(ci - 1)} aria-label={tx('Предыдущий хадис')}><Icon id="back" /></button>
                     <span>{ci + 1} / {cards.length}</span>
-                    <button disabled={ci >= cards.length - 1} onClick={() => goCard(ci + 1)} aria-label="Следующий хадис"><Icon id="right" /></button>
+                    <button disabled={ci >= cards.length - 1} onClick={() => goCard(ci + 1)} aria-label={tx('Следующий хадис')}><Icon id="right" /></button>
                   </div>
                 )}
                 {/* соседние книги — видны, когда карточка прокручена до конца */}
@@ -169,12 +170,12 @@ export default function Book() {
                     {prev && (
                       <button onClick={() => goBook(prev)}>
                         <Icon id="back" />
-                        <div><small>Предыдущая {bookWord}</small><b>{prev.title}</b></div>
+                        <div><small>{tx('Предыдущая {bookWord}', { bookWord })}</small><b>{prev.title}</b></div>
                       </button>
                     )}
                     {next && (
                       <button className="next" onClick={() => goBook(next)}>
-                        <div><small>Следующая {bookWord}</small><b>{next.title}</b></div>
+                        <div><small>{tx('Следующая {bookWord}', { bookWord })}</small><b>{next.title}</b></div>
                         <Icon id="right" />
                       </button>
                     )}
@@ -188,10 +189,10 @@ export default function Book() {
 
       {settings && <HadithSettings onClose={() => setSettings(false)} />}
       <Tour id="hadith-book" ready={items.length > 0} steps={[
-        { el: '.hd-acts', title: 'Действия с хадисом', text: 'Закладка — в избранное. Значок мозга — добавить хадис в свой набор для заучивания. Стрелка — поделиться.' },
-        { el: '.hdk-pager', title: 'Листание', text: 'Кнопки внизу или свайп вбок — к соседнему хадису.' },
-        { el: '[aria-label="Настройки текста"]', title: 'Настройки текста', text: 'Показать арабский текст, выбрать шрифт и размер.' },
-        { v: 1, title: 'Цепочка передатчиков', text: 'У хадисов аль-Бухари, Муслима, ан-Навави и «Рияд ас-Салихин» есть кнопка «Цепочка» (или «Сподвижник»): имена передатчиков, оценка и слова учёных о каждом.' },
+        { el: '.hd-acts', title: tx('Действия с хадисом'), text: tx('Закладка — в избранное. Значок мозга — добавить хадис в свой набор для заучивания. Стрелка — поделиться.') },
+        { el: '.hdk-pager', title: tx('Листание'), text: tx('Кнопки внизу или свайп вбок — к соседнему хадису.') },
+        { el: `[aria-label="${tx('Настройки текста')}"]`, title: tx('Настройки текста'), text: tx('Показать арабский текст, выбрать шрифт и размер.') },
+        { v: 1, title: tx('Цепочка передатчиков'), text: tx('У хадисов аль-Бухари, Муслима, ан-Навави и «Рияд ас-Салихин» есть кнопка «Цепочка» (или «Сподвижник»): имена передатчиков, оценка и слова учёных о каждом.') },
       ]} />
     </div>
   )
@@ -208,8 +209,8 @@ function BabHead({ no, t }: { no: string; t: string }) {
     <div className="hd-bab-h">
       {no && <small>{no}</small>}
       {/* глава без названия (у аль-Бухари бывает просто «باب») — только номер */}
-      {t && <b>{full ? t : cut}</b>}
-      {long && <button className="hd-bab-more" onClick={() => setFull(!full)}>{full ? 'Свернуть' : 'Название полностью'}</button>}
+      {t && <b dir="auto">{full ? t : cut}</b>}
+      {long && <button className="hd-bab-more" onClick={() => setFull(!full)}>{full ? tx('Свернуть') : tx('Название полностью')}</button>}
     </div>
   )
 }
@@ -232,11 +233,11 @@ function ChapterList({ cid, bn, book, title, sub, range, byChapters }: { cid: st
   return (
     <div className="screen hdb" ref={screen} onScroll={(e) => listMemory.set(memKey, e.currentTarget.scrollTop)}>
       <div className="hdb-top">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
-        <div className="ttl"><b>{title}</b><span>{sub}{range ? ` · хадисы ${range}` : ''}</span></div>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
+        <div className="ttl"><b>{title}</b><span>{sub}{range ? tx(' · хадисы {range}', { range }) : ''}</span></div>
         <span style={{ width: 44 }} />
       </div>
-      {!book && <div className="loading">Загрузка…</div>}
+      {!book && <div className="loading">{tx('Загрузка…')}</div>}
       {book && (
         <div className="hd-cover">
           {book.ar && <div className="hd-cover-ar small">{book.ar.replace(/^[٠-٩\d]+\s*[-–]\s*/, '')}</div>}
@@ -248,9 +249,10 @@ function ChapterList({ cid, bn, book, title, sub, range, byChapters }: { cid: st
         const no = numOf(c)
         return (
           <button key={c.first} className="hd-book" onClick={() => nav(`/hadith/c/${cid}/${bn}?i=${c.first}`)}>
-            <div className="num-badge"><span>{no.replace(/^Глава\s*/, '') || '•'}</span></div>
+            <div className="num-badge"><span>{no.replace(/^\D+/, '') || '•'}</span></div>
             <div className="t">
-              {t ? <b>{t}</b> : <b className="hd-untitled">Без названия</b>}
+              {/* на других языках у многих глав нет названия (русские не показываем) — пишем «Глава N» */}
+              {t ? <b dir="auto">{t}</b> : currentLang() === 'ru' || !/\d/.test(no) ? <b className="hd-untitled">{tx('Без названия')}</b> : <b>{cid === 'riyad' ? tx('Хадис № {h}', { h: no.replace(/^\D+/, '') }) : tx('Глава {n}', { n: no.replace(/^\D+/, '') })}</b>}
               {c.count > 0 && <span>{c.count} {plural(c.count, 'хадис', 'хадиса', 'хадисов')}</span>}
             </div>
             <Icon id="right" className="icon chev-s" />

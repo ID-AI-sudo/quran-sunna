@@ -4,6 +4,7 @@ import { haptic } from '../lib/telegram'
 import { juzByPage } from '../lib/data'
 import type { Surah } from '../types/quran'
 import './JuzScrubber.css'
+import { t } from '../i18n'
 
 // Шкала джузов у правого края списка сур: появляется, пока листают; бегунок можно зажать и перетащить на нужный джуз.
 // Лежит выше боковой панели разделов (QuickMenu), поэтому во время прокрутки перекрывает её язычок.
@@ -110,7 +111,7 @@ export function JuzScrubber({ scroll, surahs, juzPages, enabled, onHold }: { scr
       <div className="js-track" ref={track} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {MARKS.map((m) => <span key={m} className={'js-mark' + (m === juz ? ' cur' : '')} style={{ top: place(m) }}>{m}</span>)}
         <div className="js-thumb"><b>{juz}</b></div>
-        <div className="js-bubble"><b>Джуз {juz}</b>{name && <span>{name}</span>}</div>
+        <div className="js-bubble"><b>{t('Джуз {juz}', { juz })}</b>{name && <span>{name}</span>}</div>
       </div>
     </div>,
     document.body,

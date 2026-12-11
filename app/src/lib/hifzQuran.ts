@@ -4,6 +4,7 @@
 import { loadSurah, type Ayah } from './data'
 import { dayNum, LEARNED_STAGE, type HifzCard } from './hifz'
 import type { QRange, QSet, QItem } from '../types/hifzQuran'
+import { t as tx } from '../i18n'
 export type { QRange, QSet, QItem }
 
 /** Ключ отрывка: «сура:с-по» */
@@ -25,17 +26,17 @@ export const WORDS_PER_PAGE = WORDS_PER_LINE * 15
 /** Объём словами по-русски: «≈ 3 страницы», «треть страницы», «полстраницы» */
 export function pagesText(words: number) {
   const p = words / WORDS_PER_PAGE
-  if (p < 0.2) return 'меньше четверти страницы'
-  if (p < 0.3) return 'четверть страницы'
-  if (p < 0.42) return 'треть страницы'
-  if (p < 0.58) return 'полстраницы'
-  if (p < 0.72) return 'две трети страницы'
-  if (p < 0.88) return 'три четверти страницы'
-  if (p < 1.25) return 'страница'
+  if (p < 0.2) return tx('меньше четверти страницы')
+  if (p < 0.3) return tx('четверть страницы')
+  if (p < 0.42) return tx('треть страницы')
+  if (p < 0.58) return tx('полстраницы')
+  if (p < 0.72) return tx('две трети страницы')
+  if (p < 0.88) return tx('три четверти страницы')
+  if (p < 1.25) return tx('страница')
   const n = Math.round(p * 2) / 2
   const t = String(n).replace('.', ',')
   const last = Math.floor(n) % 10, teen = Math.floor(n) % 100 >= 11 && Math.floor(n) % 100 <= 14
-  const w = n % 1 ? 'страницы' : teen ? 'страниц' : last === 1 ? 'страница' : last >= 2 && last <= 4 ? 'страницы' : 'страниц'
+  const w = n % 1 ? tx('страницы') : teen ? tx('страниц') : last === 1 ? tx('страница') : last >= 2 && last <= 4 ? tx('страницы') : tx('страниц')
   return `${t} ${w}`
 }
 /** Больше стольких аятов в день — предупреждение */
@@ -53,14 +54,14 @@ export function coveredAyahs(cards: Record<string, HifzCard>, s: number) {
 
 const whole = (...ids: number[]) => ids.map((s) => ({ s }))
 export const QSETS: QSet[] = [
-  { id: 'juz30', name: '30-й джуз · с конца', ar: 'جزء عمّ', short: '30-й джуз', sub: 'ан-Нас, аль-Фаляк, аль-Ихлас … ан-Наба', why: 'Короткие суры — с них обычно начинают', ranges: whole(...JUZ30) },
-  { id: 'salah', name: 'Для намаза', ar: 'للصلاة', short: 'Для намаза', sub: 'аль-Фатиха и 10 коротких сур', why: 'Аль-Фатиха читается в каждом ракаате', ranges: whole(1, 114, 113, 112, 111, 110, 109, 108, 107, 106, 105, 103) },
-  { id: 'kursi', name: 'Аят аль-Курси', ar: 'آية الكرسي', short: 'Аят аль-Курси', sub: 'Аль-Бакара, 255', why: 'Величайший аят Корана (Муслим)', ranges: [{ s: 2, a: 255, b: 255 }] },
-  { id: 'baqara-end', name: 'Конец суры аль-Бакара', ar: 'خواتيم البقرة', short: 'Конец аль-Бакары', sub: 'Аль-Бакара, 285–286', why: 'Кто прочтёт их ночью, тому их будет достаточно (аль-Бухари, Муслим)', ranges: [{ s: 2, a: 285, b: 286 }] },
-  { id: 'mulk', name: 'Аль-Мульк', ar: 'الملك', short: 'Аль-Мульк', sub: '30 аятов', why: 'Сура заступится за читавшего её, пока ему не простят (ат-Тирмизи)', ranges: whole(67) },
-  { id: 'juz29', name: '29-й джуз', ar: 'جزء تبارك', short: '29-й джуз', sub: 'аль-Мульк … аль-Мурсалят', ranges: whole(67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77) },
-  { id: 'popular', name: 'Известные суры', ar: 'سور مشهورة', short: 'Известные суры', sub: 'Йа Син, ар-Рахман, аль-Ваки‘а, ас-Саджда', ranges: whole(36, 55, 56, 32) },
-  { id: 'kahf', name: 'Аль-Кахф', ar: 'الكهف', short: 'Аль-Кахф', sub: '110 аятов', why: 'Сура, которую читают в пятницу. Кто выучит её первые десять аятов, будет защищён от Даджаля (Муслим)', ranges: whole(18) },
+  { id: 'juz30', name: tx('30-й джуз · с конца'), ar: 'جزء عمّ', short: tx('30-й джуз'), sub: tx('ан-Нас, аль-Фаляк, аль-Ихлас … ан-Наба'), why: tx('Короткие суры — с них обычно начинают'), ranges: whole(...JUZ30) },
+  { id: 'salah', name: tx('Для намаза'), ar: 'للصلاة', short: tx('Для намаза'), sub: tx('аль-Фатиха и 10 коротких сур'), why: tx('Аль-Фатиха читается в каждом ракаате'), ranges: whole(1, 114, 113, 112, 111, 110, 109, 108, 107, 106, 105, 103) },
+  { id: 'kursi', name: tx('Аят аль-Курси'), ar: 'آية الكرسي', short: tx('Аят аль-Курси'), sub: tx('Аль-Бакара, 255'), why: tx('Величайший аят Корана (Муслим)'), ranges: [{ s: 2, a: 255, b: 255 }] },
+  { id: 'baqara-end', name: tx('Конец суры аль-Бакара'), ar: 'خواتيم البقرة', short: tx('Конец аль-Бакары'), sub: tx('Аль-Бакара, 285–286'), why: tx('Кто прочтёт их ночью, тому их будет достаточно (аль-Бухари, Муслим)'), ranges: [{ s: 2, a: 285, b: 286 }] },
+  { id: 'mulk', name: tx('Аль-Мульк'), ar: 'الملك', short: tx('Аль-Мульк'), sub: tx('30 аятов'), why: tx('Сура заступится за читавшего её, пока ему не простят (ат-Тирмизи)'), ranges: whole(67) },
+  { id: 'juz29', name: tx('29-й джуз'), ar: 'جزء تبارك', short: tx('29-й джуз'), sub: tx('аль-Мульк … аль-Мурсалят'), ranges: whole(67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77) },
+  { id: 'popular', name: tx('Известные суры'), ar: 'سور مشهورة', short: tx('Известные суры'), sub: tx('Йа Син, ар-Рахман, аль-Ваки‘а, ас-Саджда'), ranges: whole(36, 55, 56, 32) },
+  { id: 'kahf', name: tx('Аль-Кахф'), ar: 'الكهف', short: tx('Аль-Кахф'), sub: tx('110 аятов'), why: tx('Сура, которую читают в пятницу. Кто выучит её первые десять аятов, будет защищён от Даджаля (Муслим)'), ranges: whole(18) },
 ]
 /** Подборки в порядке человека, без убранных (hide: true — вернуть и убранные, с пометкой) */
 export function orderedSets(order: string[], hide: string[], all = false) {
@@ -74,7 +75,7 @@ export function parseMyEntry(e: string): QRange | null {
   const m = e.match(/^(\d+)(?::(\d+)-(\d+))?$/)
   return m ? { s: +m[1], ...(m[2] ? { a: +m[2], b: +m[3] } : {}) } : null
 }
-export const mySet = (my: string[]): QSet => ({ id: 'my', name: 'Мой набор', ar: 'مجموعتي', short: 'Мой набор', sub: 'Ваши суры и аяты', ranges: my.map(parseMyEntry).filter((r): r is QRange => !!r) })
+export const mySet = (my: string[]): QSet => ({ id: 'my', name: tx('Мой набор'), ar: 'مجموعتي', short: tx('Мой набор'), sub: tx('Ваши суры и аяты'), ranges: my.map(parseMyEntry).filter((r): r is QRange => !!r) })
 export const qSet = (id: string, my: string[] = []) => (id === 'my' ? mySet(my) : QSETS.find((x) => x.id === id) ?? QSETS[0])
 
 /** Откуда начать новый отрывок: выбранное место (если ещё не учено), иначе первый неначатый аят подборки. end — последний аят отрезка */

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { haptic } from '../../lib/telegram'
 import { tickSound } from '../../lib/tickSound'
 import { rateL, RATES } from './session/steps'
+import { t } from '../../i18n'
 
 const H = 40 // высота одной цифры в колонке, px
 const ITEMS = [...RATES].reverse() // сверху — быстрее, снизу — медленнее
@@ -63,7 +64,7 @@ export function HoldRate({ value, onChange }: { value: number; onChange: (r: num
 
   return (
     <>
-      <button ref={btn} className="hz-rate" aria-label="Скорость озвучки: нажмите, чтобы сменить, или зажмите и ведите вверх-вниз"
+      <button ref={btn} className="hz-rate" aria-label={t('Скорость озвучки: нажмите, чтобы сменить, или зажмите и ведите вверх-вниз')}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { clearTimeout(g.current.timer); g.current.opened = false; close() }}
         onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(RATES[(RATES.indexOf(value) + 1) % RATES.length] ?? 1) } }}>

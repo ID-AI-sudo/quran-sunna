@@ -11,6 +11,7 @@ import { useStore } from '../../store/settings'
 import { isVoiceLocked, useVoiceAccess } from '../../store/voiceAccess'
 import { accessNote, VoicePaywall } from './VoicePaywall'
 import type { HifzItem } from '../../types/hifz'
+import { t } from '../../i18n'
 
 /** Эталон: сам хадис; с передатчиком — ещё и слова до слов Пророка ﷺ («Я слышал, как… сказал») */
 export function referenceText(item: HifzItem, withNarrator: boolean, lang: VoiceLang = 'ru') {
@@ -48,11 +49,11 @@ export function VoiceCheck({ onText, quran, hidden }: { onText: (text: string, v
   useEffect(() => { if (hidden && listening) { stop(); setDone(true) } }, [hidden, listening, stop])
   // по-арабски огласовки и буквы проверяет Gemini; если он не ответил (сбой, закончился баланс), проверены только слова — честно говорим об этом
   const noVowels = cloud && lang === 'ar' && done && !listening && !busy && !!text && verify === null
-  const noVowelsNote = noVowels ? <p className="hz-voice-err">Огласовки в этот раз не проверены: сервис проверки огласовок не ответил. Проверены только слова и пропуски.</p> : null
-  if (hidden) return busy ? <p className="hz-voice-ok">Распознаю речь… результат появится сам</p> : noVowelsNote
+  const noVowelsNote = noVowels ? <p className="hz-voice-err">{t('Огласовки в этот раз не проверены: сервис проверки огласовок не ответил. Проверены только слова и пропуски.')}</p> : null
+  if (hidden) return busy ? <p className="hz-voice-ok">{t('Распознаю речь… результат появится сам')}</p> : noVowelsNote
 
   if (!supported) {
-    return <p className="hz-tip">Проверка голосом пока недоступна в этом окне: распознавание речи не поддерживается. Попробуйте открыть приложение в обычном браузере.</p>
+    return <p className="hz-tip">{t('Проверка голосом пока недоступна в этом окне: распознавание речи не поддерживается. Попробуйте открыть приложение в обычном браузере.')}</p>
   }
 
   const toggle = () => {
@@ -64,30 +65,29 @@ export function VoiceCheck({ onText, quran, hidden }: { onText: (text: string, v
 
   return (
     <div className="hz-voice">
-      {!quran && <div className="qh-chips hz-voice-lang" role="group" aria-label="Язык ответа">
-        <button className={lang === 'ru' ? 'on' : ''} disabled={listening} onClick={() => { haptic.tick(); set({ hzVoiceLang: 'ru' }) }}>По-русски</button>
-        <button className={lang === 'ar' ? 'on' : ''} disabled={listening} onClick={() => { haptic.tick(); set({ hzVoiceLang: 'ar' }) }}>По-арабски</button>
+      {!quran && <div className="qh-chips hz-voice-lang" role="group" aria-label={t('Язык ответа')}>
+        <button className={lang === 'ru' ? 'on' : ''} disabled={listening} onClick={() => { haptic.tick(); set({ hzVoiceLang: 'ru' }) }}>{t('По-русски')}</button>
+        <button className={lang === 'ar' ? 'on' : ''} disabled={listening} onClick={() => { haptic.tick(); set({ hzVoiceLang: 'ar' }) }}>{t('По-арабски')}</button>
       </div>}
       {!quran && <button className="hz-voice-narr" onClick={() => set({ hzVoiceNarr: !withNarr })}>
-        <span className={'switch' + (withNarr ? ' on' : '')} />Проверить и передатчика
-      </button>}
-      {!listening && !done && <p className="hz-voice-hint">Говорите чётко и не спеша, в тихом месте, ближе к микрофону — так меньше ошибок распознавания.{lang === 'ar' ? ' По-арабски проверяются слова и пропуски; огласовки (харакаты) — если включено в настройках и распознавание их пишет.' : ''}</p>}
+        <span className={'switch' + (withNarr ? ' on' : '')} />{t('Проверить и передатчика')}</button>}
+      {!listening && !done && <p className="hz-voice-hint">{t('Говорите чётко и не спеша, в тихом месте, ближе к микрофону — так меньше ошибок распознавания.')}{lang === 'ar' ? t(' По-арабски проверяются слова и пропуски; огласовки (харакаты) — если включено в настройках и распознавание их пишет.') : ''}</p>}
       {cloud && !locked && <p className="hz-voice-left">{accessNote(access)}</p>}
       <button className={'hz-voice-btn' + (listening ? ' rec' : '') + (locked ? ' locked' : '')} onClick={toggle}>
-        <Icon id={locked ? 'lock' : 'mic'} />{listening ? 'Закончить запись' : done ? 'Сказать ещё раз' : 'Сказать вслух'}
+        <Icon id={locked ? 'lock' : 'mic'} />{listening ? t('Закончить запись') : done ? t('Сказать ещё раз') : t('Сказать вслух')}
       </button>
       {listening && (
-        <div className="hz-wave" aria-label="Идёт запись">
+        <div className="hz-wave" aria-label={t('Идёт запись')}>
           {Array.from({ length: BARS }, (_, i) => (
             metered ? <i key={i} style={{ height: `${Math.max(6, levels[i] * 100)}%` }} /> : <i key={i} className="dot" style={{ animationDelay: `${i * 60}ms` }} />
           ))}
         </div>
       )}
-      {busy && <p className="hz-voice-ok">Распознаю речь…</p>}
+      {busy && <p className="hz-voice-ok">{t('Распознаю речь…')}</p>}
       {error && <p className="hz-voice-err">{error}</p>}
-      {heard && <p className="hz-voice-ok"><Icon id="check" />Записано. Нажмите «Проверить себя» — увидите результат.</p>}
+      {heard && <p className="hz-voice-ok"><Icon id="check" />{t('Записано. Нажмите «Проверить себя» — увидите результат.')}</p>}
       {noVowelsNote}
-      {done && !listening && !busy && !text && !error && <p className="hz-voice-err">Ничего не услышал — попробуйте ещё раз.</p>}
+      {done && !listening && !busy && !text && !error && <p className="hz-voice-err">{t('Ничего не услышал — попробуйте ещё раз.')}</p>}
       {pay && <VoicePaywall onClose={() => setPay(false)} />}
     </div>
   )
@@ -135,8 +135,8 @@ export function VoiceScore({ r, checking }: { r: CheckResult; checking?: boolean
   if (!r.relevant) {
     return (
       <div className="hz-voice-res">
-        <div className="hz-voice-pct"><b>0%</b><span>Не похоже на этот хадис</span></div>
-        <p className="hz-voice-sum">Сказанное почти не совпало с текстом хадиса — возможно, запись была не про него или микрофон не расслышал. Попробуйте ещё раз.</p>
+        <div className="hz-voice-pct"><b>0%</b><span>{t('Не похоже на этот хадис')}</span></div>
+        <p className="hz-voice-sum">{t('Сказанное почти не совпало с текстом хадиса — возможно, запись была не про него или микрофон не расслышал. Попробуйте ещё раз.')}</p>
       </div>
     )
   }
@@ -144,11 +144,11 @@ export function VoiceScore({ r, checking }: { r: CheckResult; checking?: boolean
     <div className="hz-voice-res">
       <div className={'hz-voice-pct' + (r.percent >= pass ? ' good' : '')}>
         <b>{r.percent}%</b>
-        <span>{r.percent >= pass ? 'Выучено!' : `Нужно ${pass}%`}</span>
+        <span>{r.percent >= pass ? t('Выучено!') : t('Нужно {pass}%', { pass })}</span>
       </div>
-      {checking && <p className="hz-voice-sum">ИИ проверяет спорные слова…</p>}
-      {r.words.some((w) => w.ai) && <p className="hz-voice-sum">ИИ засчитал слов: {r.words.filter((w) => w.ai).length} (в тексте они подчёркнуты точками) — это перестановка или ошибка распознавания, а не ошибка.</p>}
-      {r.wrong + r.missed > 0 && <p className="hz-voice-sum">Ошибки подсвечены в тексте — нажмите на слово, чтобы увидеть, что вы сказали.</p>}
+      {checking && <p className="hz-voice-sum">{t('ИИ проверяет спорные слова…')}</p>}
+      {r.words.some((w) => w.ai) && <p className="hz-voice-sum">{t('ИИ засчитал слов: {n} (в тексте они подчёркнуты точками) — это перестановка или ошибка распознавания, а не ошибка.', { n: r.words.filter((w) => w.ai).length })}</p>}
+      {r.wrong + r.missed > 0 && <p className="hz-voice-sum">{t('Ошибки подсвечены в тексте — нажмите на слово, чтобы увидеть, что вы сказали.')}</p>}
     </div>
   )
 }
@@ -162,22 +162,22 @@ export function VoiceErrors({ r, spoken }: { r: CheckResult; spoken: string }) {
   return (
     <div className="hz-voice-res below">
       <details className="hz-voice-heard">
-        <summary>Как вас услышало приложение ({engine === 'cloud' ? 'облачное' : 'системное'} распознавание)</summary>
+        <summary>{t('Как вас услышало приложение (')}{engine === 'cloud' ? t('облачное') : t('системное')}{' '}{t('распознавание)')}</summary>
         <p>{spoken || '—'}</p>
       </details>
       {wrong.length > 0 && (
         <div className="hz-voice-list">
-          <b>Сказано неправильно</b>
-          {wrong.map((w, i) => <p key={i}>«{w.said}» вместо «<span className="vw ok">{clean(w.w)}</span>»</p>)}
+          <b>{t('Сказано неправильно')}</b>
+          {wrong.map((w, i) => <p key={i}>«{w.said}{t('» вместо «')}<span className="vw ok">{clean(w.w)}</span>»</p>)}
         </div>
       )}
       {missed.length > 0 && (
         <div className="hz-voice-list">
-          <b>Пропущено</b>
+          <b>{t('Пропущено')}</b>
           <p>{missed.map((w) => clean(w.w)).join(', ')}</p>
         </div>
       )}
-      <p className="hz-voice-sum">Верно: {r.ok} · ошибок: {r.wrong} · пропущено: {r.missed}</p>
+      <p className="hz-voice-sum">{t('Верно: {ok} · ошибок: {wrong} · пропущено: {missed}', { ok: r.ok, wrong: r.wrong, missed: r.missed })}</p>
     </div>
   )
 }

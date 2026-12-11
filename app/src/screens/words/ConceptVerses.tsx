@@ -14,7 +14,7 @@ export function ConceptVerses({ refs }: { refs: string[] }) {
       const [s, a] = k.split(':').map(Number)
       const ayahs = await loadSurah(s).catch(() => null)
       const x = ayahs?.find((y) => y.n === a)
-      return x ? { k, ar: x.t, tr: tr === 'aa' ? x.aa : x.ku } : null
+      return x ? { k, ar: x.t, tr: x.tr } : null
     })).then((r) => { if (alive) setRows(r.filter((x): x is { k: string; ar: string; tr: string } => !!x)) })
     return () => { alive = false }
   }, [refs.join(','), tr])

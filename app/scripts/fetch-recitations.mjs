@@ -8,6 +8,7 @@
 // (по файлам аятов той же записи на everyayah).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 const root = resolve(import.meta.dirname, '..')
 const OUT = join(root, 'public', 'data', 'recite')
@@ -39,6 +40,26 @@ const SOURCES = {
   muaiqly: { folder: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/' },
   // аль-Люхайдан: ни разметки, ни файлов аятов нигде нет — только сура целиком
   luhaidan: { folder: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/' },
+  // Новые чтецы (20.11.2026): сплошные записи mp3quran.net и их разметка аятов (mp3q — номер записи в ayat_timing)
+  abdulbasit: { mp3q: 53, folder: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/' },
+  abdulbasit_m: { mp3q: 51, folder: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/' },
+  rifai: { mp3q: 89, folder: 'https://cdn.mp3quran.net/audio/hani-rifai/r1/' },
+  minshawi: { mp3q: 112, folder: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/' },
+  tablawi: { mp3q: 106, folder: 'https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/' },
+  // у аль-Хузайфи в разметке mp3quran нет последнего аята каждой суры (а в Фатихе басмала — аят 0): lastToEnd
+  hudhaify: { mp3q: 74, folder: 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/', lastToEnd: true },
+  // у Басфара в разметке 2:149 пустой (слит с 2:150); начало 2:150 найдено по повтору начальной фразы (оба аята
+  // начинаются с «ва мин хайсу харажта…») — точка в паузе перед ним, мс от начала суры
+  basfar: { mp3q: 60, folder: 'https://cdn.mp3quran.net/audio/abdullah-basfar/r1/', split: { '2:150': 3168440 } },
+  matroud: { mp3q: 59, folder: 'https://cdn.mp3quran.net/audio/abdullah-matrood/r1/' },
+  budair: { mp3q: 43, folder: 'https://cdn.mp3quran.net/audio/salah-budair/r1/' },
+  qahtani: { mp3q: 21, folder: 'https://cdn.mp3quran.net/audio/khalid-qahtani/r1/' },
+  bukhatir: { mp3q: 46, folder: 'https://cdn.mp3quran.net/audio/salah-bukhatir/r1/' },
+  jaber: { mp3q: 76, folder: 'https://cdn.mp3quran.net/audio/ali-jaber/r1/' },
+  ayyub: { mp3q: 109, folder: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/' },
+  tunaiji: { mp3q: 24, folder: 'https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/' },
+  ghamdi: { mp3q: 30, folder: 'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/' },
+  ajmi: { mp3q: 5, folder: 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/' },
 }
 
 const counts = JSON.parse(readFileSync(join(root, 'public', 'data', 'surahs.json'), 'utf8')).map((s) => s.ayahs)
@@ -62,6 +83,9 @@ async function size(url) {
   return Number(r.headers.get('content-length'))
 }
 
+/** Длительность записи, с (ffprobe читает только начало файла и заголовки) */
+const duration = (url) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', url]).toString().trim())
+
 /** Quran.com: адрес записи и разметка аятов и слов */
 async function qdc(id, s) {
   const d = await get(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${s}&segments=true`)
@@ -84,11 +108,24 @@ async function qdc(id, s) {
 /** mp3quran.net: разметка аятов (аят 0 — басмала перед сурой) */
 async function mp3q(src, s) {
   const d = await get(`https://mp3quran.net/api/v3/ayat_timing?surah=${s}&read=${src.mp3q}`)
-  const list = d.filter((x) => x.ayah > 0)
   const url = src.folder + pad(s) + '.mp3'
+  // в Фатихе басмала — первый аят
+  let list = s === 1 && src.lastToEnd ? d.map((x) => ({ ...x, ayah: x.ayah + 1 })) : d.filter((x) => x.ayah > 0)
+  // нет последнего аята: он идёт от конца предпоследнего до конца записи
+  if (src.lastToEnd && list.length === counts[s - 1] - 1 && list.every((x, i) => x.ayah === i + 1)) {
+    const end = Math.round(duration(url) * 1000)
+    const last = list[list.length - 1].end_time
+    if (end > last + 1000) list = [...list, { ayah: counts[s - 1], start_time: last, end_time: end }]
+  }
   // разметка неполная — суру размечает align-recitation.py
   if (list.length !== counts[s - 1] || list.some((x, i) => x.ayah !== i + 1)) return { url, missing: `${s}: ${list.length} из ${counts[s - 1]}` }
-  return { url, a: list.map((x) => [x.start_time, x.end_time]) }
+  const a = list.map((x) => [x.start_time, x.end_time])
+  // ручные правки: аят начинается в указанное время (предыдущий заканчивается там же)
+  for (const [k, ms] of Object.entries(src.split ?? {})) {
+    const [ks, ka] = k.split(':').map(Number)
+    if (ks === s) { a[ka - 2][1] = ms; a[ka - 1][0] = ms }
+  }
+  return { url, a }
 }
 
 /** Проверка: аяты идут по порядку и не налезают друг на друга; слова — внутри своего аята. Возвращает список сбоев */

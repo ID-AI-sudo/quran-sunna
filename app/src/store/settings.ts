@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { baseOf, dayNum, schedule, type Grade, type HifzCard, type MyHifz, type Split } from '../lib/hifz'
 import { parseQh, qhShards, QH_KEY, QH_SHARDS } from '../lib/hifzQuran'
 import { cloudGet, cloudGetBoth, cloudSet, localSet, setHapticPolicy } from '../lib/telegram'
+import { setActiveSources } from '../lib/data'
 import type { ReadMode, Translation, ThemePref, LastRead, TaskId, Settings, Activity } from '../types/settings'
 export type { ReadMode, Translation, ThemePref, LastRead, TaskId, Settings, Activity }
 
@@ -76,6 +77,7 @@ const DEFAULT_SETTINGS: Settings = {
   tours: [],
   mode: 'sura',
   translation: 'ku',
+  tafsir: 'ru_saadi',
   reciter: 'alafasy',
   storyMarks: [],
   tajweed: true,
@@ -87,7 +89,8 @@ const DEFAULT_SETTINGS: Settings = {
   azTrSize: 17,
   azShowAr: true,
   azShowTr: true,
-  azShowRef: false,
+  azShowRef: true,
+  azRefOn: false, // источник стал виден по умолчанию: у прежних пользователей включаем разово
   azAuto: true,
   azFont: 'sch',
   hdArSize: 24,
@@ -95,6 +98,7 @@ const DEFAULT_SETTINGS: Settings = {
   hzPerDay: 1,
   hzDrills: false,
   hzDrillSet: ['gap3', 'gap2', 'build'],
+  azPerDay: 2,
   hzAr: false,
   hzVoicePass: 90,
   hdBukhari: 'main',
@@ -460,6 +464,7 @@ export async function hydrateStore() {
   const bookmarks = b ? b.split(',').filter(Boolean) : Array.isArray(legacy.bookmarks) ? legacy.bookmarks : []
   const settings = parse(s)
   delete settings._t
+  if (!settings.azRefOn) { settings.azShowRef = true; settings.azRefOn = true }
   delete (progress as unknown as { _t?: number })._t
   const hfav = hf ? hf.split(',').filter(Boolean) : []
   const learned = nl ? nl.split(',').map(Number).filter((x) => x > 0 && x <= 99) : []
@@ -492,3 +497,7 @@ setHapticPolicy((area) => {
   if (!s.hapAll) return false
   return area === 'azkar' ? s.hapAzkar : area === 'hadith' ? s.hapHadith : area === 'quran' ? s.hapQuran : true
 })
+
+// выбранные перевод и тафсир — в загрузку данных (lib/data)
+setActiveSources(useStore.getState().translation, useStore.getState().tafsir)
+useStore.subscribe((s) => setActiveSources(s.translation, s.tafsir))

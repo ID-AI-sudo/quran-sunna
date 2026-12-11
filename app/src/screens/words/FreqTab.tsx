@@ -5,8 +5,9 @@ import { plural } from '../../lib/plural'
 import { useWordSheet } from '../../store/wordSheet'
 import { Icon } from '../../components/Icon'
 import type { FreqData } from '../../types/morph'
+import { t } from '../../i18n'
 
-const KINDS = [['', 'Все'], ['V', 'Глаголы'], ['N', 'Имена'], ['P', 'Частицы']] as const
+const KINDS = [['', t('Все')], ['V', t('Глаголы')], ['N', t('Имена')], ['P', t('Частицы')]] as const
 const STEP = 50
 
 /** Вкладка «Частые слова»: слова по убыванию частоты, отметка «знаю» и доля текста, которую понимаешь */
@@ -25,8 +26,8 @@ export function FreqTab() {
     return { n, pct: Math.round((1000 * cnt) / data.total) / 10 }
   }, [data, known])
 
-  if (data === undefined) return <div className="loading">Загрузка…</div>
-  if (!data) return <div className="empty">Не удалось загрузить список слов</div>
+  if (data === undefined) return <div className="loading">{t('Загрузка…')}</div>
+  if (!data) return <div className="empty">{t('Не удалось загрузить список слов')}</div>
 
   // место в общем списке (по частоте) остаётся прежним, даже если выбран фильтр
   const rows = data.w.map((w, i) => ({ w, rank: i + 1 })).filter((r) => !kind || r.w[2] === kind)
@@ -42,9 +43,9 @@ export function FreqTab() {
     <>
       <div className="fw-stat">
         <b>{stats?.n ?? 0}</b>
-        <span>{plural(stats?.n ?? 0, 'слово знакомо', 'слова знакомы', 'слов знакомы')} · понимаете ≈ {stats?.pct ?? 0}% слов Корана</span>
+        <span>{t('{plural} · понимаете ≈ {n}% слов Корана', { plural: plural(stats?.n ?? 0, 'слово знакомо', 'слова знакомы', 'слов знакомы'), n: stats?.pct ?? 0 })}</span>
       </div>
-      <p className="wd-note">Слова идут по частоте. 100 самых частых покрывают 55% текста Корана, 300 — 70%, 1000 — 85%. Нажмите на слово, чтобы увидеть его в аяте, а на галочку — отметить, что знаете.</p>
+      <p className="wd-note">{t('Слова идут по частоте. 100 самых частых покрывают 55% текста Корана, 300 — 70%, 1000 — 85%. Нажмите на слово, чтобы увидеть его в аяте, а на галочку — отметить, что знаете.')}</p>
       <div className="fw-chips">
         {KINDS.map(([id, label]) => <button key={id} className={kind === id ? 'on' : ''} onClick={() => { setKind(id); setLimit(STEP) }}>{label}</button>)}
       </div>
@@ -56,10 +57,10 @@ export function FreqTab() {
             <span className="fw-tr">{w[4] || '—'}</span>
           </button>
           <span className="fw-n">{w[3]}</span>
-          <button className="fw-ok" onClick={() => toggle(w[0])} aria-label="Знаю это слово"><Icon id="check" /></button>
+          <button className="fw-ok" onClick={() => toggle(w[0])} aria-label={t('Знаю это слово')}><Icon id="check" /></button>
         </div>
       ))}
-      {limit < rows.length && <button className="wd-more" onClick={() => setLimit(limit + STEP)}>Показать ещё</button>}
+      {limit < rows.length && <button className="wd-more" onClick={() => setLimit(limit + STEP)}>{t('Показать ещё')}</button>}
     </>
   )
 }

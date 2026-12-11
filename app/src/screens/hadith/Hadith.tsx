@@ -8,6 +8,7 @@ import { snippet } from '../../lib/azkar'
 import { loadBook, loadHadithIndex, loadTopics, TOPIC_ICON, topicTitle, visibleCollections, type HIndex, type TopicsData } from '../../lib/hadith'
 import { useStore } from '../../store/settings'
 import { splitTitle } from './HadithText'
+import { t as tx, locale } from '../../i18n'
 
 type Tab = 'books' | 'topics' | 'fav'
 const memory = { tab: 'books' as Tab, top: 0 }
@@ -43,20 +44,20 @@ export default function Hadith() {
   return (
     <div className="screen az hd" ref={screen} onScroll={(e) => { memory.top = e.currentTarget.scrollTop }}>
       <div className="sticky-title">
-        {q === null ? <h1>Хадисы</h1> : (
+        {q === null ? <h1>{tx('Хадисы')}</h1> : (
           <div className="search" style={{ flex: 1, margin: '0 12px 0 0' }}>
             <Icon id="search" />
-            <input autoFocus placeholder="Поиск по хадисам и главам" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input autoFocus placeholder={tx('Поиск по хадисам и главам')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         )}
-        <button className="icon-btn" onClick={() => setQ(q === null ? '' : null)} aria-label="Поиск">
+        <button className="icon-btn" onClick={() => setQ(q === null ? '' : null)} aria-label={tx('Поиск')}>
           <Icon id={q === null ? 'search' : 'close'} />
         </button>
       </div>
 
       {found ? (
         <>
-          <p className="az-sub">Найдено: {found.books.length + found.hadiths.length}</p>
+          <p className="az-sub">{tx('Найдено: {n}', { n: found.books.length + found.hadiths.length })}</p>
           {found.books.map(({ c, b }) => (
             <button key={c.id + b.n} className="az-row" onClick={() => nav(`/hadith/c/${c.id}/${b.n}`)}>
               <div className="t"><span className="az-ch">{c.name}</span><b>{b.title}</b></div>
@@ -64,29 +65,29 @@ export default function Hadith() {
           ))}
           {found.hadiths.map(([id, [, t]]) => (
             <button key={id} className="az-row" onClick={() => nav(`/hadith/e/${id}`)}>
-              <div className="t"><span className="az-ch">Темы</span><b>{snippet(t, 140)}</b></div>
+              <div className="t"><span className="az-ch">{tx('Темы')}</span><b>{snippet(t, 140)}</b></div>
             </button>
           ))}
-          {found.books.length + found.hadiths.length === 0 && <div className="empty">Ничего не найдено</div>}
+          {found.books.length + found.hadiths.length === 0 && <div className="empty">{tx('Ничего не найдено')}</div>}
         </>
       ) : (
         <>
           <div className="az-tabs">
             <div className="sortseg">
-              <button className={tab === 'books' ? 'on' : ''} onClick={() => setTab('books')}>Сборники</button>
-              <button className={tab === 'topics' ? 'on' : ''} onClick={() => setTab('topics')}>Темы</button>
-              <button className={tab === 'fav' ? 'on' : ''} onClick={() => setTab('fav')}>Избранное{hfav.length ? ` · ${hfav.length}` : ''}</button>
+              <button className={tab === 'books' ? 'on' : ''} onClick={() => setTab('books')}>{tx('Сборники')}</button>
+              <button className={tab === 'topics' ? 'on' : ''} onClick={() => setTab('topics')}>{tx('Темы')}</button>
+              <button className={tab === 'fav' ? 'on' : ''} onClick={() => setTab('fav')}>{tx('Избранное')}{hfav.length ? ` · ${hfav.length}` : ''}</button>
             </div>
           </div>
           <div style={{ height: 8 }} />
-          {!idx && <div className="loading">Загрузка…</div>}
+          {!idx && <div className="loading">{tx('Загрузка…')}</div>}
 
           {idx && tab === 'books' && (
             <>
               {lastCol && lastBook && (
                 <button className="hd-continue" onClick={() => nav(`/hadith/c/${lastCol.id}/${lastBook.n}?i=${last!.i}`)}>
                   <div className="t">
-                    <span>Продолжить · {lastCol.name}</span>
+                    <span>{tx('Продолжить · {name}', { name: lastCol.name })}</span>
                     <b>{lastBook.title}</b>
                   </div>
                   <span className="hd-go"><Icon id="right" /></span>
@@ -94,7 +95,7 @@ export default function Hadith() {
               )}
               <button className="hz-entry" onClick={() => nav('/hifz')}>
                 <span className="ib"><Icon id="brain" /></span>
-                <div className="t"><b>Заучивание хадисов</b><span>40 хадисов ан-Навави · план на день и повторение</span></div>
+                <div className="t"><b>{tx('Заучивание хадисов')}</b><span>{tx('40 хадисов ан-Навави · план на день и повторение')}</span></div>
                 <Icon id="right" className="icon chev-s" />
               </button>
               <div className="hd-cols">
@@ -105,9 +106,9 @@ export default function Hadith() {
                     <b>{c.name}</b>
                     <span>{c.author}</span>
                   </div>
-                  {c.part && <p className="hd-col-part">Перевод частичный</p>}
+                  {c.part && <p className="hd-col-part">{tx('Перевод частичный')}</p>}
                   <div className="hd-col-stat">
-                    <span><b>{c.hadiths.toLocaleString('ru-RU')}</b> {plural(c.hadiths, 'хадис', 'хадиса', 'хадисов')}</span>
+                    <span><b>{c.hadiths.toLocaleString(locale())}</b> {plural(c.hadiths, 'хадис', 'хадиса', 'хадисов')}</span>
                     {c.books.length > 1 && (() => {
                       const byBooks = c.id === 'bukhari' || c.id === 'sharkasi' || c.id === 'muslim'
                       const k = byBooks ? c.books.filter((b) => !b.grp && !b.intro).length + c.groups.length : c.books.filter((b) => !b.intro).length
@@ -117,15 +118,13 @@ export default function Hadith() {
                 </button>
               ))}
               </div>
-              <p className="hd-note">
-                Другие сборники («Сунан» Абу Дауда, ат-Тирмизи, ан-Насаи, Ибн Маджи) появятся, когда будет готов их перевод на русский.
-              </p>
+              <p className="hd-note">{tx('Другие сборники («Сунан» Абу Дауда, ат-Тирмизи, ан-Насаи, Ибн Маджи) появятся, когда будет готов их перевод на русский.')}</p>
             </>
           )}
 
           {tab === 'topics' && (
             <>
-              <p className="az-sub" style={{ marginTop: -6 }}>Хадисы с объяснением и выводами · {Object.keys(topics?.hadiths ?? {}).length.toLocaleString('ru-RU')}</p>
+              <p className="az-sub" style={{ marginTop: -6 }}>{tx('Хадисы с объяснением и выводами · {n}', { n: Object.keys(topics?.hadiths ?? {}).length.toLocaleString(locale()) })}</p>
               <div className="az-grid">
                 {roots.map((t) => (
                   <button key={t.id} className="az-cat" onClick={() => nav(`/hadith/t/${t.id}`)}>
@@ -142,8 +141,8 @@ export default function Hadith() {
             hfav.length === 0 ? (
               <div className="stub">
                 <Icon id="bookmark" />
-                <b>Здесь будут избранные хадисы</b>
-                <p>Нажмите на значок закладки у хадиса, чтобы сохранить его сюда.</p>
+                <b>{tx('Здесь будут избранные хадисы')}</b>
+                <p>{tx('Нажмите на значок закладки у хадиса, чтобы сохранить его сюда.')}</p>
               </div>
             ) : hfav.map((key) => <FavRow key={key} fkey={key} idx={idx} topics={topics} />)
           )}
@@ -151,10 +150,10 @@ export default function Hadith() {
       )}
       <TabBar />
       {q === null && <Tour id="hadith" ready={!!idx} steps={[
-        { el: '.hd-continue', title: 'Продолжить', text: 'Возвращает к хадису, на котором вы остановились.' },
-        { el: '.hz-entry', title: 'Заучивание хадисов', text: 'План на день: новые хадисы и повторение выученного. Выученное само возвращается на повтор.' },
-        { el: '.az-tabs .sortseg', title: 'Сборники, темы, избранное', text: 'Сборники — книги хадисов по главам. Темы — хадисы с объяснением и выводами. Избранное — то, что вы сохранили.' },
-        { el: '.sticky-title .icon-btn', title: 'Поиск', text: 'Поиск по тексту хадисов и названиям глав.' },
+        { el: '.hd-continue', title: tx('Продолжить'), text: tx('Возвращает к хадису, на котором вы остановились.') },
+        { el: '.hz-entry', title: tx('Заучивание хадисов'), text: tx('План на день: новые хадисы и повторение выученного. Выученное само возвращается на повтор.') },
+        { el: '.az-tabs .sortseg', title: tx('Сборники, темы, избранное'), text: tx('Сборники — книги хадисов по главам. Темы — хадисы с объяснением и выводами. Избранное — то, что вы сохранили.') },
+        { el: '.sticky-title .icon-btn', title: tx('Поиск'), text: tx('Поиск по тексту хадисов и названиям глав.') },
       ]} />}
     </div>
   )
@@ -168,7 +167,7 @@ function FavRow({ fkey, idx, topics }: { fkey: string; idx: HIndex | null; topic
   useEffect(() => {
     if (parts[0] === 'e') {
       const t = topics?.hadiths[parts[1]]
-      if (t) setText({ ch: 'Темы', title: t[1] })
+      if (t) setText({ ch: tx('Темы'), title: t[1] })
     } else if (idx) {
       const c = idx.collections.find((x) => x.id === parts[1])
       loadBook(parts[1], Number(parts[2])).then((b) => {

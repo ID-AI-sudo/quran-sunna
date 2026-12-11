@@ -5,6 +5,7 @@ import { TabBar } from '../../components/ui'
 import { plural } from '../../lib/plural'
 import { snippet } from '../../lib/azkar'
 import { loadTopics, TOPIC_ICON, topicTitle, type TopicsData } from '../../lib/hadith'
+import { t as tx } from '../../i18n'
 
 const scrollMemory = new Map<number, number>()
 
@@ -24,11 +25,11 @@ export default function Topic() {
   return (
     <div className="screen" ref={screen} onScroll={(e) => scrollMemory.set(tid, e.currentTarget.scrollTop)}>
       <div className="topbar">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
-        <div className="ttl"><b>{topic ? topicTitle(topic) : 'Темы'}</b><span>{parent ? topicTitle(parent) : topic ? `${topic.count} ${plural(topic.count, 'хадис', 'хадиса', 'хадисов')}` : ''}</span></div>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
+        <div className="ttl"><b>{topic ? topicTitle(topic) : tx('Темы')}</b><span>{parent ? topicTitle(parent) : topic ? `${topic.count} ${plural(topic.count, 'хадис', 'хадиса', 'хадисов')}` : ''}</span></div>
         <span className="icon-btn ghost"><Icon id={TOPIC_ICON[tid] ?? 'scroll'} /></span>
       </div>
-      {!data && <div className="loading">Загрузка…</div>}
+      {!data && <div className="loading">{tx('Загрузка…')}</div>}
 
       {children.length > 0 && (
         <div className="group">
@@ -44,7 +45,7 @@ export default function Topic() {
 
       {topic && topic.ids.length > 0 && (
         <>
-          {children.length > 0 && <div className="section-h"><h2>Хадисы темы</h2></div>}
+          {children.length > 0 && <div className="section-h"><h2>{tx('Хадисы темы')}</h2></div>}
           {topic.ids.map((id, k) => (
             <button key={id} className="az-row" onClick={() => nav(`/hadith/e/${id}?t=${tid}`)}>
               <div className="az-num">{k + 1}</div>

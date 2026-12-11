@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { haptic } from '../lib/telegram'
 import { useStore } from '../store/settings'
 import './RemindAsk.css'
+import { t as tx } from '../i18n'
 
 /** Окошко посередине экрана для тех, кто уже прошёл опросник: «Чей перевод Бухари читать?». Показывается один раз. */
 export function BukhariAsk() {
@@ -16,14 +17,14 @@ export function BukhariAsk() {
   if (!ready || st.hdAsked) return null
   const pick = (v: 'main' | 'sharkasi') => { haptic.tap(); st.set({ hdBukhari: v, hdAsked: true }) }
   return (
-    <div className="ra-back" role="dialog" aria-modal="true" aria-label="Перевод хадисов">
+    <div className="ra-back" role="dialog" aria-modal="true" aria-label={tx('Перевод хадисов')}>
       <div className="ra-card">
         <div className="ra-ic" aria-hidden>📖</div>
-        <h3>Новый перевод «Сахиха» аль-Бухари</h3>
-        <p>Теперь «Сахих» аль-Бухари можно читать и в переводе Абу Ислама аш-Шаркаси («Достоверный сборник»).</p>
-        <p className="ra-small">Оставить прежний перевод или перейти на новый? Выбор можно поменять в любой момент: «Настройки → Переводы и источники».</p>
-        <button className="bigbtn" onClick={() => pick('sharkasi')}>Читать в переводе аш-Шаркаси</button>
-        <button className="bigbtn ghost" onClick={() => pick('main')}>Оставить прежний</button>
+        <h3>{tx('Новый перевод «Сахиха» аль-Бухари')}</h3>
+        <p>{tx('Теперь «Сахих» аль-Бухари можно читать и в переводе Абу Ислама аш-Шаркаси («Достоверный сборник»).')}</p>
+        <p className="ra-small">{tx('Оставить прежний перевод или перейти на новый? Выбор можно поменять в любой момент: «Настройки → Переводы и источники».')}</p>
+        <button className="bigbtn" onClick={() => pick('sharkasi')}>{tx('Читать в переводе аш-Шаркаси')}</button>
+        <button className="bigbtn ghost" onClick={() => pick('main')}>{tx('Оставить прежний')}</button>
       </div>
     </div>
   )

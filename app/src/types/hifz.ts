@@ -40,7 +40,7 @@ export type Grade = 'bad' | 'mid' | 'good'
 /** Хадис в «Моём наборе»: номер, откуда (как в избранном: «c:сборник:книга:номер» или «e:id»), подсказка */
 export interface MyHifz { id: number; r: string; q: string }
 
-export type SetId = 'nawawi' | 'riyad' | 'my'
+export type SetId = 'nawawi' | 'riyad' | 'azkar' | 'my'
 
 /** Как разбит хадис: число частей (поровну, автоматически) или свои места разрезов — номера слов перевода, с которых начинаются части 2, 3, … */
 export type Split = number | number[]

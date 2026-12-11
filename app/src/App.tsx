@@ -10,6 +10,7 @@ import Reminders from './screens/Reminders'
 import Words from './screens/words/Words'
 import { TermPop } from './screens/glossary/TermPop'
 import { allowRotation, backButton, initTelegram, paintChrome, registerVisit, telegramScheme } from './lib/telegram'
+import { resumeLangPack } from './lib/offline'
 import Azkar from './screens/azkar/Azkar'
 import AzkarCategory from './screens/azkar/Category'
 import AzkarChapter from './screens/azkar/Chapter'
@@ -22,11 +23,16 @@ import Hifz from './screens/hifz/Hifz'
 import HifzSession from './screens/hifz/Session'
 import QuranHifz from './screens/hifz/Quran'
 import WordsHifz from './screens/hifz/Words'
+import AzkarHifz from './screens/hifz/AzkarHifz'
 import QuranSession from './screens/hifz/QuranSession'
 import Home from './screens/Home'
 import Names from './screens/names/Names'
 import NameCard from './screens/names/NameCard'
 import NamesLearn from './screens/names/Learn'
+import TajweedCourse from './screens/tajweed/Course'
+import TajweedLesson from './screens/tajweed/Lesson'
+import TajweedPractice from './screens/tajweed/Practice'
+import TajweedReview from './screens/tajweed/Review'
 import Profile from './screens/Profile'
 import Reader from './screens/reader/Reader'
 import Downloads from './screens/Downloads'
@@ -49,7 +55,7 @@ function useTheme() {
   const [tgScheme, setTgScheme] = useState<'light' | 'dark' | null>(telegramScheme())
   const [sysDark, setSysDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
 
-  useEffect(() => { initTelegram(setTgScheme); registerVisit() }, [])
+  useEffect(() => { initTelegram(setTgScheme); registerVisit(); resumeLangPack() }, [])
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)')
     const on = () => setSysDark(mq.matches)
@@ -70,6 +76,8 @@ function TelegramBack() {
   const nav = useNavigate()
   useEffect(() => backButton(!ROOTS.includes(loc.pathname), () => nav(-1)), [loc.pathname, nav])
   useEffect(() => allowRotation(ROTATE.test(loc.pathname)), [loc.pathname])
+  // вышли из раздела таджвида — при следующем заходе все модули свёрнуты
+  useEffect(() => { if (!loc.pathname.startsWith('/tajweed') && useTajweed.getState().openMods.length) useTajweed.setState({ openMods: [] }) }, [loc.pathname])
   return null
 }
 
@@ -79,6 +87,8 @@ import { QuickMenu } from './components/QuickMenu'
 import { RemindAsk } from './components/RemindAsk'
 import { BukhariAsk } from './components/BukhariAsk'
 import { WordSheet } from './screens/reader/word/WordSheet'
+import { t } from './i18n'
+import { useTajweed } from './store/tajweed'
 
 export default function App() {
   const hydrated = useStore((s) => s.hydrated)
@@ -128,14 +138,19 @@ export default function App() {
             <Route path="/hifz/review" element={<HifzSession mode="review" />} />
             <Route path="/hifz/quran" element={<QuranHifz />} />
             <Route path="/hifz/words" element={<WordsHifz />} />
+            <Route path="/hifz/azkar" element={<AzkarHifz />} />
             <Route path="/hifz/quran/learn" element={<QuranSession mode="learn" />} />
             <Route path="/hifz/quran/review" element={<QuranSession mode="review" />} />
             <Route path="/names" element={<Names />} />
             <Route path="/names/learn" element={<NamesLearn />} />
             <Route path="/names/:n" element={<NameCard />} />
+            <Route path="/tajweed" element={<TajweedCourse />} />
+            <Route path="/tajweed/practice/:sura" element={<TajweedPractice />} />
+            <Route path="/tajweed/review" element={<TajweedReview />} />
+            <Route path="/tajweed/:lesson" element={<TajweedLesson />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/plan" element={<Plan />} />
-            <Route path="/notifications" element={<Stub title="Уведомления" icon="bell" text="Здесь будут напоминания и сообщения." />} />
+            <Route path="/notifications" element={<Stub title={t('Уведомления')} icon="bell" text={t('Здесь будут напоминания и сообщения.')} />} />
             <Route path="*" element={<Home />} />
           </Routes>
             </ErrorBoundary>

@@ -41,7 +41,7 @@
   --glass: rgba(26, 31, 29, .94);
   --paper: #131716;
   --tj-grey: #7E8783; --tj-madda: #6F9BFF; --tj-madda-2: #8C8CFF; --tj-qalqala: #FF5A5F;
-  --tj-ikhfa: #D06BE0; --tj-idgham: #3CC58F; --tj-idgham-2: #6CCB3A; --tj-ghunna: #FF9A4D; --tj-iqlab: #4FD0FF;
+  --tj-ikhfa: #D06BE0; --tj-idgham: #3CC58F; --tj-idgham-2: #6CCB3A; --tj-ghunna: #FF9A4D; --tj-iqlab: #4FD0FF; --tj-izhar: #E7C76A; --tj-madda-arid: #6F9BFF; --tj-madda-lazim: #8C8CFF;
   color-scheme: dark;
 }
 
@@ -65,7 +65,7 @@
   --glass: rgba(255, 255, 255, .95);
   --paper: #FBF7EC;
   --tj-grey: #A3A3A3; --tj-madda: #2F5FE0; --tj-madda-2: #4050FF; --tj-qalqala: #D2000A;
-  --tj-ikhfa: #9400A8; --tj-idgham: #16876A; --tj-idgham-2: #3E8A00; --tj-ghunna: #E86A00; --tj-iqlab: #0A9FDB;
+  --tj-ikhfa: #9400A8; --tj-idgham: #16876A; --tj-idgham-2: #3E8A00; --tj-ghunna: #E86A00; --tj-iqlab: #0A9FDB; --tj-izhar: #9A6B00; --tj-madda-arid: #2F5FE0; --tj-madda-lazim: #4050FF;
   color-scheme: light;
 }
 
@@ -74,7 +74,7 @@
   --r-card: 22px;
   --r-btn: 18px;
   --r-pill: 999px;
-  --font-ui: "Manrope", "Amiri", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "Manrope", "Onest", "Amiri", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-quran: "UthmanicHafs", "Amiri Quran", serif;
   --ar-size: 28px;
   --tr-size: 16px;

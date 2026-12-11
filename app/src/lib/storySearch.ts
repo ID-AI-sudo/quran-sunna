@@ -2,6 +2,7 @@
 // Индекс строится при первом поиске (около сотни небольших файлов) и хранится, пока открыто приложение.
 
 import { loadAsbabSurah, loadKulievSurah, type AsbabIndex, type KulievIndex } from './data'
+import { t as tx } from '../i18n'
 
 export interface StoryHit { s: number; from: number; to: number; kind: 'st' | 'kv'; title: string; text: string; low: string }
 
@@ -28,10 +29,10 @@ export function buildStoryIndex(ix: AsbabIndex | null, kx: KulievIndex | null, p
         hits.push({ s: sid, from: x.from, to: x.to, kind: 'st', title: x.main.title, text, low: norm(text) })
       }
       if (kv) {
-        if (kv.intro.length) { const text = kv.intro.join(' '); hits.push({ s: sid, from: 1, to: 1, kind: 'kv', title: 'О суре', text, low: norm(text) }) }
+        if (kv.intro.length) { const text = kv.intro.join(' '); hits.push({ s: sid, from: 1, to: 1, kind: 'kv', title: tx('О суре'), text, low: norm(text) }) }
         for (const [a, notes] of Object.entries(kv.notes)) {
           const text = notes.flat().join(' ')
-          hits.push({ s: sid, from: Number(a), to: Number(a), kind: 'kv', title: `Комментарий к аяту ${a}`, text, low: norm(text) })
+          hits.push({ s: sid, from: Number(a), to: Number(a), kind: 'kv', title: tx('Комментарий к аяту {a}', { a }), text, low: norm(text) })
         }
       }
       progress?.(++done, all.length)

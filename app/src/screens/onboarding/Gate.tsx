@@ -3,6 +3,7 @@ import { Sheet, SheetHead } from '../../components/ui'
 import { haptic } from '../../lib/telegram'
 import { useStore } from '../../store/settings'
 import { Onboarding } from './Onboarding'
+import { t } from '../../i18n'
 
 /** Показывает опросник: новым пользователям сразу, тем, кто уже пользуется, предложением (один раз) */
 export function OnboardingGate() {
@@ -13,11 +14,11 @@ export function OnboardingGate() {
   if (st.obSeen || st.obDone) return null
   return (
     <Sheet onClose={() => st.set({ obSeen: true })}>
-      <SheetHead title="Личный план обучения" sub="Новое" onClose={() => st.set({ obSeen: true })} />
+      <SheetHead title={t('Личный план обучения')} sub={t('Новое')} onClose={() => st.set({ obSeen: true })} />
       <div className="body">
-        <p style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 14 }}>Ответьте на несколько вопросов, и мы подскажем, с чего начать и что учить по очереди. Это займёт минуту, пропустить можно в любой момент.</p>
-        <button className="bigbtn" onClick={() => { haptic.tap(); setOpen(true) }}>Настроить план</button>
-        <button className="bigbtn ghost" style={{ marginTop: 8 }} onClick={() => st.set({ obSeen: true })}>Позже</button>
+        <p style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 14 }}>{t('Ответьте на несколько вопросов, и мы подскажем, с чего начать и что учить по очереди. Это займёт минуту, пропустить можно в любой момент.')}</p>
+        <button className="bigbtn" onClick={() => { haptic.tap(); setOpen(true) }}>{t('Настроить план')}</button>
+        <button className="bigbtn ghost" style={{ marginTop: 8 }} onClick={() => st.set({ obSeen: true })}>{t('Позже')}</button>
       </div>
     </Sheet>
   )

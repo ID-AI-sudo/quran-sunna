@@ -6,6 +6,7 @@ import { TabBar } from '../../components/ui'
 import { plural } from '../../lib/plural'
 import { CATEGORY_ICON, chapterTitle, DAILY_MAIN, DAILY_ROUTINE, EVENING, loadAzkar, MORNING, nowIsMorning, snippet, timesLabel, type AzkarData } from '../../lib/azkar'
 import { useStore } from '../../store/settings'
+import { t as tx } from '../../i18n'
 
 type Tab = 'daily' | 'all' | 'groups'
 const memory = { tab: 'daily' as Tab, top: 0 }
@@ -52,7 +53,7 @@ export default function Azkar() {
     if (!data) return []
     const list = data.chapters.flatMap((c) => c.items.map((i, k) => ({ id: i, ch: c, k })))
     if (!query) return list
-    return list.filter(({ id, ch }) => chapterTitle(ch).toLowerCase().includes(query) || ch.name.toLowerCase().includes(query) || data.items[id].ru.toLowerCase().includes(query))
+    return list.filter(({ id, ch }) => chapterTitle(ch).toLowerCase().includes(query) || ch.name.toLowerCase().includes(query) || data.items[id].ru.toLowerCase().includes(query) || data.items[id].ar.includes(query))
   }, [data, query])
 
   const morningFirst = nowIsMorning()
@@ -64,26 +65,26 @@ export default function Azkar() {
   return (
     <div className="screen az" ref={screen} onScroll={(e) => { memory.top = e.currentTarget.scrollTop }}>
       <div className="sticky-title">
-        {q === null ? <h1>Азкары</h1> : (
+        {q === null ? <h1>{tx('Азкары')}</h1> : (
           <div className="search" style={{ flex: 1, margin: '0 12px 0 0' }}>
             <Icon id="search" />
-            <input autoFocus placeholder="Поиск по азкарам" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input autoFocus placeholder={tx('Поиск по азкарам')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         )}
-        <button className="icon-btn" onClick={() => { setQ(q === null ? '' : null); if (q === null) setTab('all') }} aria-label="Поиск">
+        <button className="icon-btn" onClick={() => { setQ(q === null ? '' : null); if (q === null) setTab('all') }} aria-label={tx('Поиск')}>
           <Icon id={q === null ? 'search' : 'close'} />
         </button>
       </div>
       <div className="az-tabs">
         <div className="sortseg">
-          <button className={tab === 'daily' ? 'on' : ''} onClick={() => setTab('daily')}>Ежедневные</button>
-          <button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Все</button>
-          <button className={tab === 'groups' ? 'on' : ''} onClick={() => setTab('groups')}>Группы</button>
+          <button className={tab === 'daily' ? 'on' : ''} onClick={() => setTab('daily')}>{tx('Ежедневные')}</button>
+          <button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>{tx('Все')}</button>
+          <button className={tab === 'groups' ? 'on' : ''} onClick={() => setTab('groups')}>{tx('Группы')}</button>
         </div>
       </div>
       <div style={{ height: 8 }} />
 
-      {!data && <div className="loading">Загрузка…</div>}
+      {!data && <div className="loading">{tx('Загрузка…')}</div>}
 
       {data && tab === 'daily' && (
         <>
@@ -93,7 +94,7 @@ export default function Azkar() {
             return (
               <button key={d.ch} className={'az-hero' + (i === 0 ? ' primary' : '')} onClick={() => nav(`/azkar/ch/${d.ch}`)}>
                 <div className="t">
-                  <span className="az-when">{i === 0 ? 'Сейчас' : morningFirst ? 'Вечером' : 'Утром'}</span>
+                  <span className="az-when">{i === 0 ? tx('Сейчас') : morningFirst ? tx('Вечером') : tx('Утром')}</span>
                   <b>{d.title}</b>
                   <span>{d.hint}</span>
                 </div>
@@ -104,7 +105,7 @@ export default function Azkar() {
               </button>
             )
           })}
-          <div className="section-h"><h2>Каждый день</h2></div>
+          <div className="section-h"><h2>{tx('Каждый день')}</h2></div>
           {main.slice(2).map((d) => {
             const p = progress(d.ch)
             return (
@@ -115,7 +116,7 @@ export default function Azkar() {
               </button>
             )
           })}
-          <div className="section-h"><h2>В течение дня</h2></div>
+          <div className="section-h"><h2>{tx('В течение дня')}</h2></div>
           <div className="group">
             {DAILY_ROUTINE.map((ch) => {
               const c = chapterById.get(ch)
@@ -134,7 +135,7 @@ export default function Azkar() {
 
       {data && tab === 'all' && (
         <>
-          <p className="az-sub" style={{ marginTop: -6 }}>{query ? `Найдено: ${all.length}` : `Все мольбы книги по порядку · ${all.length}`}</p>
+          <p className="az-sub" style={{ marginTop: -6 }}>{query ? tx('Найдено: {all}', { all: all.length }) : tx('Все мольбы книги по порядку · {all}', { all: all.length })}</p>
           {all.map(({ id, ch }) => {
             const it = data.items[id]
             return (
@@ -142,13 +143,13 @@ export default function Azkar() {
                 <div className="az-num">{id}</div>
                 <div className="t">
                   <span className="az-ch">{chapterTitle(ch)}</span>
-                  <b>{snippet(it.ru)}</b>
+                  <b dir="auto">{snippet(it.ru || it.ar)}</b>
                 </div>
                 {it.rep > 1 && <span className="az-rep">{timesLabel(it.rep)}</span>}
               </button>
             )
           })}
-          {all.length === 0 && <div className="empty">Ничего не найдено</div>}
+          {all.length === 0 && <div className="empty">{tx('Ничего не найдено')}</div>}
         </>
       )}
 
@@ -168,9 +169,9 @@ export default function Azkar() {
       )}
       <TabBar />
       {q === null && <Tour id="azkar" ready={!!data} steps={[
-        { el: '.az-hero.primary', title: 'Азкары сейчас', text: 'Утренние или вечерние — смотря по времени. Кольцо показывает, сколько уже прочитано.' },
-        { el: '.az-tabs .sortseg', title: 'Разделы', text: 'Ежедневные азкары, все мольбы книги по порядку и группы по случаям.' },
-        { el: '.sticky-title .icon-btn', title: 'Поиск', text: 'Поиск по всем азкарам.' },
+        { el: '.az-hero.primary', title: tx('Азкары сейчас'), text: tx('Утренние или вечерние — смотря по времени. Кольцо показывает, сколько уже прочитано.') },
+        { el: '.az-tabs .sortseg', title: tx('Разделы'), text: tx('Ежедневные азкары, все мольбы книги по порядку и группы по случаям.') },
+        { el: '.sticky-title .icon-btn', title: tx('Поиск'), text: tx('Поиск по всем азкарам.') },
       ]} />}
     </div>
   )

@@ -10,7 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const TOKEN = Deno.env.get('BOT_TOKEN') ?? ''
 const SETUP_KEY = Deno.env.get('SETUP_KEY') ?? ''
-const APP_URL = 'https://dinaraliev2002.github.io/quran-sunna/'
+const APP_URL = 'https://id-ai-sudo.github.io/quran-sunna/'
 const NEWS_URL = APP_URL + 'updates.json'
 const FN_URL = `${Deno.env.get('SUPABASE_URL')}/functions/v1/quran-bot`
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)

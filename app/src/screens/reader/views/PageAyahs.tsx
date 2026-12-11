@@ -5,6 +5,7 @@ import { AyahBlock } from './AyahBlock'
 import { HizbMark } from './HizbMark'
 import { SurahHead } from './SurahHead'
 import type { AyahActions, ViewOpts } from './types'
+import { t } from '../../../i18n'
 
 // ---------- Режим «Страница»: аяты одной страницы мусхафа ----------
 export const PageAyahs = memo(function PageAyahs({ page, surahs, opts, act }: { page: number; surahs: Surah[]; opts: ViewOpts; act: AyahActions }) {
@@ -33,7 +34,7 @@ export const PageAyahs = memo(function PageAyahs({ page, surahs, opts, act }: { 
   return (
     <div className="pscroll" ref={box}>
       <div className="content">
-        {!items && <div className="loading">Загрузка…</div>}
+        {!items && <div className="loading">{t('Загрузка…')}</div>}
         {items?.map(({ sid, a }) => {
           const key = `${sid}:${a.n}`
           return (

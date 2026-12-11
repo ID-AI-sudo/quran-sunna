@@ -6,7 +6,11 @@
   • Аят аль-Курси утром и вечером: в базе к нему по ошибке приложен перевод из главы «после молитвы»
     («после каждой молитвы желательно…») и аудио оттуда же. Ставим перевод и запись для утра и вечера (хадис Убайя ибн Ка'ба, аль-Хаким 1/562).
 
-Запуск после build-azkar.py и azkar-quran.py:  python scripts/azkar-additions.py   (повторный запуск ничего не портит)
+  • Переводы утренних и вечерних азкаров: в базе у обоих разделов один общий перевод («(УТРОМ)… (ВЕЧЕРОМ)…»,
+    «этим утром/вечером»), а у одного вечернего — утренний. В каждом разделе оставляем только слова своего времени —
+    так, как в арабском тексте этой карточки.
+
+Запуск после build-azkar.py и azkar-quran.py:  python -X utf8 scripts/azkar-additions.py, затем node scripts/apply-salawat.mjs   (повторный запуск ничего не портит)
 """
 import json
 import os
@@ -42,6 +46,65 @@ KURSI_ITEMS = ('75', '98')  # аят аль-Курси в главах «утр�
 KURSI_AUDIO = 'https://www.hisnmuslim.com/audio/ar/75.mp3'
 
 
+def cut(text, old, new):
+    """Заменить отрывок. Уже заменён — не трогаем; нет ни старого, ни нового — падаем: источник изменился"""
+    if old in text:
+        return text.replace(old, new)
+    if new and new in text:
+        return text
+    sys.exit(f'не найден отрывок: {old[:60]}')
+
+
+def split_times(items):
+    """Утренние (глава 27) и вечерние (28): каждому разделу — свой перевод"""
+    ru = lambda k: items[k]['ru']
+
+    def put(k, text):
+        items[k]['ru'] = text.strip()
+
+    # «Мы дожили до утра / до вечера»: в базе обе половины подряд. У № 77 в утренней половине пропущены слова
+    # «и утром власть принадлежит Аллаху» (в арабском они есть) — поэтому обе пары берутся из № 100 и № 112
+    for morning, evening in (('77', '100'), ('89', '112')):
+        full = ru(evening)
+        i = full.find('(ВЕЧЕРОМ). ')
+        if i >= 0:
+            put(morning, cut(full[:i], '(УТРОМ). ', ''))
+            put(evening, full[i + len('(ВЕЧЕРОМ). '):].replace('[последует]».', '[последует].'))
+        elif 'Мы дожили до утра' not in ru(morning) or 'Мы дожили до утра' in full:
+            sys.exit(f'азкары {morning}/{evening}: неожиданный перевод')
+
+    # «О Аллах! По [воле] Твоей…»
+    if 'Когда же наступал вечер, он говорил: ' in ru('78'):
+        put('78', ru('78').split(' Когда же наступал вечер')[0])
+    if 'Когда же наступал вечер, он говорил: ' in ru('101'):
+        put('101', 'Передают, что, когда наступал вечер, Пророк ﷺ говорил: ' + ru('101').split('Когда же наступал вечер, он говорил: ')[1])
+
+    put('80', cut(ru('80'), 'этим утром/вечером', 'этим утром'))
+    put('103', cut(ru('103'), 'этим утром/вечером', 'этим вечером'))
+    put('81', cut(cut(ru('81'), 'этим утром/вечером', 'этим утром'),
+                  ', тот же, кто произнесёт [эти слова] вечером, [должным образом] возблагодарит Аллаха за [всю] ночь.',
+                  '.') if 'этим утром/вечером' in ru('81') else ru('81'))
+    if 'этим утром/вечером' in ru('104'):
+        t = cut(ru('104'), 'этим утром/вечером', 'этим вечером')
+        put('104', cut(t, 'Тот, кто произнесёт [эти слова] утром, [должным образом] возблагодарит Аллаха за [весь] день, тот же, кто',
+                       'Тот, кто'))
+    # вечерняя карточка с утренним переводом (в арабском — «أمسينا»)
+    put('113', cut(ru('113'), 'Мы встретили утро', 'Мы встретили вечер'))
+
+
+def split_times_en():
+    """Английский: в вечерних № 100 и № 112 сказано «this day», а в арабском — «эта ночь»"""
+    path = os.path.join(os.path.dirname(PATH), 'azkar-en.json')
+    en = json.load(open(path, encoding='utf8'))
+    for k, old, new in (
+        ('100', 'goodness of this day and of the days that come after it', 'goodness of this night and of the nights that come after it'),
+        ('100', 'evil of this day and of the days that come after it', 'evil of this night and of the nights that come after it'),
+        ('112', 'goodness of this day,', 'goodness of this night,'),
+    ):
+        en['items'][k]['tr'] = cut(en['items'][k]['tr'], old, new)
+    json.dump(en, open(path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+
+
 def main():
     az = json.load(open(PATH, encoding='utf8'))
     az['items'][OPENING_ID] = OPENING
@@ -51,6 +114,8 @@ def main():
     for k in KURSI_ITEMS:
         az['items'][k]['ru'] = KURSI_RU
         az['items'][k]['audio'] = KURSI_AUDIO
+    split_times(az['items'])
+    split_times_en()
     json.dump(az, open(PATH, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print('готово')
 

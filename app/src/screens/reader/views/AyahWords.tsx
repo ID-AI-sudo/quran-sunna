@@ -6,6 +6,7 @@ import { useUi } from '../../../store/ui'
 import type { Ayah } from '../../../types/quran'
 import { GlyphWord } from './GlyphWord'
 import { QpcText } from './QpcText'
+import { t as tx } from '../../../i18n'
 
 /**
  * Аят по словам для заучивания: глифы страницы мусхафа (с таджвидом), скрытые слова — пустые рамки той же ширины.
@@ -28,7 +29,7 @@ export function AyahWords({ a, tajweed, hide, onPeek, tr, after, ayahKey, mark }
         const word = glyph ? <GlyphWord glyph={gl[i]} family={family} ready={ready} style={st!} /> : colored ? <span className="wa" dangerouslySetInnerHTML={{ __html: parts[i] }} /> : <span className="wa">{w}</span>
         const t = <span className="wt">{wordCaption(tr, i)}</span>
         return hide?.(i)
-          ? <button key={i} className={'w gap' + (cur === i + 1 ? ' wl' : '')} onClick={() => onPeek?.(i)} aria-label="Показать слово">{word}{t}</button>
+          ? <button key={i} className={'w gap' + (cur === i + 1 ? ' wl' : '')} onClick={() => onPeek?.(i)} aria-label={tx('Показать слово')}>{word}{t}</button>
           : <div key={i} className={'w' + (cur === i + 1 ? ' wl' : '')}>{word}{t}</div>
       })}
       {glyph ? <QpcText page={a.p} glyphs={gl[gl.length - 1]} tajweed={tajweed} className="wbw-end" /> : <span className="wbw-end qw txt end">{arDigits(a.n)}</span>}
@@ -40,7 +41,7 @@ export function AyahWords({ a, tajweed, hide, onPeek, tr, after, ayahKey, mark }
       {a.w.map((w, i) => {
         const inner = glyph ? gl[i] : colored ? <span dangerouslySetInnerHTML={{ __html: parts[i] }} /> : w
         return hide?.(i)
-          ? <button key={i} className={'qw gap' + (glyph ? '' : ' txt') + (cur === i + 1 ? ' wl' : '')} onClick={() => onPeek?.(i)} aria-label="Показать слово"><span>{inner}</span></button>
+          ? <button key={i} className={'qw gap' + (glyph ? '' : ' txt') + (cur === i + 1 ? ' wl' : '')} onClick={() => onPeek?.(i)} aria-label={tx('Показать слово')}><span>{inner}</span></button>
           : <span key={i} className={'qw' + (glyph ? '' : ' txt') + (cur === i + 1 ? ' wl' : '') + (mark?.(i) ? ' vw ' + mark(i) : '')}>{inner}</span>
       })}
       {glyph ? <span className="qw end">{gl[gl.length - 1]}</span> : <span className="qw txt end">{arDigits(a.n)}</span>}

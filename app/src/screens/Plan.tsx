@@ -3,6 +3,7 @@ import { Icon } from '../components/Icon'
 import { buildPlan, perDay } from '../lib/plan'
 import { haptic } from '../lib/telegram'
 import { useStore } from '../store/settings'
+import { t } from '../i18n'
 
 /** Настройки → Личный план: ваши шаги по очереди и кнопка «Пройти опрос заново» */
 export default function Plan() {
@@ -13,12 +14,12 @@ export default function Plan() {
   return (
     <div className="screen">
       <div className="topbar">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
-        <div className="ttl"><b>Личный план</b></div>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={t('Назад')}><Icon id="back" /></button>
+        <div className="ttl"><b>{t('Личный план')}</b></div>
         <span style={{ width: 44 }} />
       </div>
-      {!st.plan && <div className="empty">План ещё не составлен. Пройдите короткий опрос.</div>}
-      {st.plan && <p className="hint" style={{ marginBottom: 14 }}>Идём по очереди. Примерно {n} {n === 1 ? 'новый аят или хадис' : 'новых аята или хадиса'} в день.</p>}
+      {!st.plan && <div className="empty">{t('План ещё не составлен. Пройдите короткий опрос.')}</div>}
+      {st.plan && <p className="hint" style={{ marginBottom: 14 }}>{n === 1 ? t('Идём по очереди. Примерно {n} новый аят или хадис в день.', { n }) : t('Идём по очереди. Примерно {n} новых аята или хадиса в день.', { n })}</p>}
       <div className="group">
         {plan.map((p, i) => (
           <button key={i} className="sitem" onClick={() => { haptic.tap(); nav(p.to) }}>
@@ -27,7 +28,7 @@ export default function Plan() {
           </button>
         ))}
       </div>
-      <button className="bigbtn" style={{ marginTop: 18 }} onClick={() => { haptic.tap(); st.set({ obDone: false, obSeen: false }) }}>{st.plan ? 'Пройти опрос заново' : 'Пройти опрос'}</button>
+      <button className="bigbtn" style={{ marginTop: 18 }} onClick={() => { haptic.tap(); st.set({ obDone: false, obSeen: false }) }}>{st.plan ? t('Пройти опрос заново') : t('Пройти опрос')}</button>
     </div>
   )
 }

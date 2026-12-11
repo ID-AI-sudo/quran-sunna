@@ -9,6 +9,7 @@ import { isNative, tgWriteAccess } from './telegram'
 import { BOT_REMIND } from './remindBot'
 import { dayStr, useStore } from '../store/settings'
 import type { RemindCfg, RemindKey } from '../types/settings'
+import { t as tx } from '../i18n'
 
 /** Уведомления телефона (приложение из магазина) */
 export const REMIND_NATIVE = isNative
@@ -17,11 +18,11 @@ export const REMIND_ENABLED = isNative || BOT_REMIND
 
 /** Названия и пояснения для экрана настроек */
 export const REMIND_INFO: Record<RemindKey, { title: string; sub: string }> = {
-  review: { title: 'Пора повторить', sub: 'Сколько хадисов и аятов ждут повторения' },
-  morning: { title: 'Утренние азкары', sub: 'Каждый день в выбранное время' },
-  evening: { title: 'Вечерние азкары', sub: 'Каждый день в выбранное время' },
-  friday: { title: 'Пятница', sub: 'Сура «Аль-Кахф» и призывание благословения на Пророка ﷺ' },
-  streak: { title: 'Серия занятий', sub: 'Вечером, если сегодня ещё не читали' },
+  review: { title: tx('Пора повторить'), sub: tx('Сколько хадисов и аятов ждут повторения') },
+  morning: { title: tx('Утренние азкары'), sub: tx('Каждый день в выбранное время') },
+  evening: { title: tx('Вечерние азкары'), sub: tx('Каждый день в выбранное время') },
+  friday: { title: tx('Пятница'), sub: tx('Сура «Аль-Кахф» и призывание благословения на Пророка ﷺ') },
+  streak: { title: tx('Серия занятий'), sub: tx('Вечером, если сегодня ещё не читали') },
 }
 export const REMIND_KEYS: RemindKey[] = ['review', 'morning', 'evening', 'friday', 'streak']
 
@@ -65,7 +66,7 @@ export async function syncReminders() {
     if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) })
     if (!REMIND_KEYS.some((k) => rem[k].on)) return
     if ((await LocalNotifications.checkPermissions()).display !== 'granted') return
-    await LocalNotifications.createChannel({ id: CHANNEL, name: 'Напоминания', importance: 3 }).catch(() => {})
+    await LocalNotifications.createChannel({ id: CHANNEL, name: tx('Напоминания'), importance: 3 }).catch(() => {})
 
     const list: LocalNotificationSchema[] = []
     const push = (id: number, title: string, body: string, to: string, schedule: LocalNotificationSchema['schedule']) =>
@@ -80,21 +81,21 @@ export async function syncReminders() {
         const d = at(cfg('review').t, i)
         if (d.getTime() <= now) continue
         const n = dueBy(dayNum(d.getTime()))
-        if (n > 0) push(ID.review + i, 'Пора повторить', `На повтор: ${n} ${plural(n, 'отрывок', 'отрывка', 'отрывков')} из хадисов и Корана. Это займёт несколько минут.`, '/hifz', { at: d, allowWhileIdle: true })
+        if (n > 0) push(ID.review + i, tx('Пора повторить'), tx('На повтор: {n} {plural} из хадисов и Корана. Это займёт несколько минут.', { n, plural: plural(n, 'отрывок', 'отрывка', 'отрывков') }), '/hifz', { at: d, allowWhileIdle: true })
       }
     }
     if (cfg('morning').on) {
       const [h, m] = cfg('morning').t.split(':').map(Number)
-      push(ID.morning, 'Утренние азкары', 'Начните день с поминания Аллаха.', '/azkar', { on: { hour: h, minute: m }, allowWhileIdle: true })
+      push(ID.morning, tx('Утренние азкары'), tx('Начните день с поминания Аллаха.'), '/azkar', { on: { hour: h, minute: m }, allowWhileIdle: true })
     }
     if (cfg('evening').on) {
       const [h, m] = cfg('evening').t.split(':').map(Number)
-      push(ID.evening, 'Вечерние азкары', 'Завершите день с поминанием Аллаха.', '/azkar', { on: { hour: h, minute: m }, allowWhileIdle: true })
+      push(ID.evening, tx('Вечерние азкары'), tx('Завершите день с поминанием Аллаха.'), '/azkar', { on: { hour: h, minute: m }, allowWhileIdle: true })
     }
     if (cfg('friday').on) {
       const [h, m] = cfg('friday').t.split(':').map(Number)
       // weekday: 1 — воскресенье … 6 — пятница
-      push(ID.friday, 'Сегодня пятница', 'Прочитайте суру «Аль-Кахф» и чаще призывайте благословение на Пророка ﷺ.', '/read/18', { on: { weekday: 6, hour: h, minute: m }, allowWhileIdle: true })
+      push(ID.friday, tx('Сегодня пятница'), tx('Прочитайте суру «Аль-Кахф» и чаще призывайте благословение на Пророка ﷺ.'), '/read/18', { on: { weekday: 6, hour: h, minute: m }, allowWhileIdle: true })
     }
     if (cfg('streak').on) {
       for (let i = 0; i < 7; i++) {
@@ -102,8 +103,8 @@ export async function syncReminders() {
         if (d.getTime() <= now) continue
         if (i === 0 && lastDay === dayStr()) continue // сегодня уже читали — напоминать не нужно
         const known = i === 0 && streak > 0
-        push(ID.streak + i, known ? `Серия: ${streak} ${plural(streak, 'день', 'дня', 'дней')}` : 'Не прерывайте серию',
-          known ? 'Загляните на 5 минут, чтобы серия не прервалась.' : 'Сегодня ещё не читали. Загляните на 5 минут.', '/quran', { at: d, allowWhileIdle: true })
+        push(ID.streak + i, known ? tx('Серия: {streak} {plural}', { streak, plural: plural(streak, 'день', 'дня', 'дней') }) : tx('Не прерывайте серию'),
+          known ? tx('Загляните на 5 минут, чтобы серия не прервалась.') : tx('Сегодня ещё не читали. Загляните на 5 минут.'), '/quran', { at: d, allowWhileIdle: true })
       }
     }
     if (list.length) await LocalNotifications.schedule({ notifications: list })

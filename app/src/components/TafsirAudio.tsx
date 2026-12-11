@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DATA_BASE } from '../lib/data'
 import { usePlayer } from '../store/player'
+import { t as tx } from '../i18n'
 
 /** Озвучка тафсира ас-Саади (Э. Кулиев, издательство «Умма») — отрывки по аятам; адрес потом заменим на своё облако */
 export const TAFSIR_AUDIO_BASE = 'https://s2.musulmanin.com/audio_knigi/tafsir_saadi/'
@@ -28,13 +29,13 @@ export function TafsirAudio({ surah, ayah, total }: { surah: number; ayah: numbe
   const to = part.to || total
   return (
     <div className="tafsir-audio">
-      <div className="ta-t">Слушать тафсир · {part.from === to ? `аят ${part.from}` : `аяты ${part.from}–${to}`}</div>
+      <div className="ta-t">{part.from === to ? tx('Слушать тафсир · аят {from}', { from: part.from }) : tx('Слушать тафсир · аяты {from}–{to}', { from: part.from, to })}</div>
       <audio
         key={part.file} ref={el} controls preload="none" src={TAFSIR_AUDIO_BASE + part.file}
         onPlay={() => { const p = usePlayer.getState(); if (p.status === 'playing' || p.status === 'loading') p.toggle() }}
         onError={() => setFailed(true)}
       />
-      {failed && <div className="ta-err">Не удалось загрузить озвучку. Проверьте интернет и попробуйте позже</div>}
+      {failed && <div className="ta-err">{tx('Не удалось загрузить озвучку. Проверьте интернет и попробуйте позже')}</div>}
     </div>
   )
 }

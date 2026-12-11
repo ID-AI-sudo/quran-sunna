@@ -33,7 +33,7 @@ function copyDir(from, to) {
 // Поэтому после отправки ждём результат сборки и при ошибке запускаем её заново (до 3 раз). Нужен установленный gh; без него просто пропускаем.
 const sleep = (s) => execSync(process.platform === 'win32' ? `powershell -NoProfile -Command Start-Sleep ${s}` : `sleep ${s}`)
 function pagesStatus() {
-  try { return execSync('gh api repos/dinaraliev2002/quran-sunna/pages/builds/latest --jq .status', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return null }
+  try { return execSync('gh api repos/ID-AI-sudo/quran-sunna/pages/builds/latest --jq .status', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return null }
 }
 function waitForPages() {
   if (pagesStatus() === null) { console.log('(gh недоступен — сборку Pages не проверяю)'); return }
@@ -43,7 +43,7 @@ function waitForPages() {
     if (st === 'built') { console.log('Сборка сайта на GitHub Pages прошла'); return }
     console.log(`Сборка Pages: ${st} — запускаю заново (${attempt}/3)`)
     if (st === 'errored') sleep(90) // сразу после сбоя новая сборка тоже падает — даём GitHub успокоиться
-    try { execSync('gh api -X POST repos/dinaraliev2002/quran-sunna/pages/builds', { cwd: root, stdio: 'ignore' }) } catch {}
+    try { execSync('gh api -X POST repos/ID-AI-sudo/quran-sunna/pages/builds', { cwd: root, stdio: 'ignore' }) } catch {}
   }
   console.log('ВНИМАНИЕ: GitHub Pages не собрал сайт — на нём пока старая версия')
 }
@@ -59,6 +59,9 @@ try {
     copyDir(dist, join(dir, 'test'))
     run('git add test', dir)
   } else {
+    // таджвид пока только в тесте (временные схемы из книги): в версию для всех его файлы не кладём.
+    // Откроется раздел для всех (lib/features.ts) — убрать эту строку
+    rmSync(join(dist, 'data', 'tajweed'), { recursive: true, force: true })
     run(`git clone -q --depth 1 --branch gh-pages --single-branch "${remote}" .`, dir)
     for (const f of readdirSync(dir)) if (f !== '.git' && f !== 'test') rmSync(join(dir, f), { recursive: true, force: true })
     copyDir(dist, dir)
@@ -71,7 +74,7 @@ try {
     run(`git ${who} commit -q -m "${target === 'test' ? 'Тестовая версия' : 'Публикация приложения'}"`, dir)
     run('git push -q origin gh-pages', dir)
     waitForPages()
-    console.log(target === 'test' ? 'Тестовая версия опубликована: https://dinaraliev2002.github.io/quran-sunna/test/' : 'Опубликовано для всех')
+    console.log(target === 'test' ? 'Тестовая версия опубликована: https://id-ai-sudo.github.io/quran-sunna/test/' : 'Опубликовано для всех')
   }
 } finally {
   if (existsSync(dir)) rmSync(dir, { recursive: true, force: true })

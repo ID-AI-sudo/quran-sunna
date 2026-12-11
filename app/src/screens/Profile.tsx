@@ -10,22 +10,23 @@ import { ProfileEdit } from './ProfileEdit'
 import { QuranStats } from './profile/QuranStats'
 import { useStore, type Activity } from '../store/settings'
 import { useHifzToday } from './hifz/parts'
+import { t as tx } from '../i18n'
 
 const WEEKS = 18
 const DAY_MS = 864e5
-const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+const WD = [tx('Пн'), tx('Вт'), tx('Ср'), tx('Чт'), tx('Пт'), tx('Сб'), tx('Вс')]
+const MONTHS = [tx('янв'), tx('фев'), tx('мар'), tx('апр'), tx('мая'), tx('июн'), tx('июл'), tx('авг'), tx('сен'), tx('окт'), tx('ноя'), tx('дек')]
 /** Номер дня → дата (полдень по местному времени, чтобы не перескочить сутки) */
 const dateOf = (d: number) => { const t = new Date(d * DAY_MS); return new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate(), 12) }
 const fmt = (d: number) => { const t = dateOf(d); return `${t.getDate()} ${MONTHS[t.getMonth()]}` }
 
 const TIPS = [
-  'Новый хадис сначала послушайте несколько раз, потом расскажите его вслух, не глядя в текст.',
-  'Повторяйте выученное в пути, в очереди, перед сном — короткие повторы закрепляют лучше одного длинного.',
-  'Рассказывайте выученный хадис близким: объясняя другому, запоминаешь крепче.',
-  'Лучше один хадис каждый день, чем десять раз в неделю — постоянство важнее количества.',
-  'Перед заучиванием прочитайте объяснение хадиса: понятый смысл запоминается легче.',
-  'Выученные аяты читайте в намазе — так они закрепляются быстрее.',
+  tx('Новый хадис сначала послушайте несколько раз, потом расскажите его вслух, не глядя в текст.'),
+  tx('Повторяйте выученное в пути, в очереди, перед сном — короткие повторы закрепляют лучше одного длинного.'),
+  tx('Рассказывайте выученный хадис близким: объясняя другому, запоминаешь крепче.'),
+  tx('Лучше один хадис каждый день, чем десять раз в неделю — постоянство важнее количества.'),
+  tx('Перед заучиванием прочитайте объяснение хадиса: понятый смысл запоминается легче.'),
+  tx('Выученные аяты читайте в намазе — так они закрепляются быстрее.'),
 ]
 
 // Профиль: имя и фото из Telegram, статистика, активность по дням, план заучивания, хатм
@@ -50,11 +51,11 @@ export default function Profile() {
   return (
     <div className="screen pf">
       <div className="topbar">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
-        <div className="ttl"><b>Профиль</b></div>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
+        <div className="ttl"><b>{tx('Профиль')}</b></div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="icon-btn txt" onClick={() => { haptic.tap(); setEditing(true) }} aria-label="Изменить профиль">Изм.</button>
-          <button className="icon-btn" onClick={() => nav('/settings')} aria-label="Настройки"><Icon id="gear" /></button>
+          <button className="icon-btn txt" onClick={() => { haptic.tap(); setEditing(true) }} aria-label={tx('Изменить профиль')}>{tx('Изм.')}</button>
+          <button className="icon-btn" onClick={() => nav('/settings')} aria-label={tx('Настройки')}><Icon id="gear" /></button>
         </div>
       </div>
       {editing && <ProfileEdit onClose={() => setEditing(false)} />}
@@ -62,13 +63,13 @@ export default function Profile() {
       <div className="pf-head">
         <div className="pf-ava">{pr.photo ? <img src={pr.photo} alt="" /> : pr.initial}</div>
         <b>{pr.full}</b>
-        <span>{pr.username && !pr.own ? `@${pr.username} · ` : ''}с нами {days} {plural(days, 'день', 'дня', 'дней')}</span>
+        <span>{pr.username && !pr.own ? `@${pr.username} · ` : ''}{tx('с нами {days} {plural}', { days, plural: plural(days, 'день', 'дня', 'дней') })}</span>
       </div>
 
       <div className="pf-stats">
-        <div><Icon id="flame" /><b>{st.streak}</b><span>{plural(st.streak, 'день', 'дня', 'дней')} подряд</span>{st.bestStreak > st.streak && <small>рекорд {st.bestStreak}</small>}</div>
-        <div><Icon id="scroll" /><b>{learnedAll}</b><span>{plural(learnedAll, 'хадис выучен', 'хадиса выучено', 'хадисов выучено')}</span>{all.started > learnedAll && <small>{all.started - learnedAll} в повторении</small>}</div>
-        <div><Icon id="book" /><b>{st.totalPages}</b><span>{plural(st.totalPages, 'страница', 'страницы', 'страниц')} прочитано</span></div>
+        <div><Icon id="flame" /><b>{st.streak}</b><span>{tx('{plural} подряд', { plural: plural(st.streak, 'день', 'дня', 'дней') })}</span>{st.bestStreak > st.streak && <small>{tx('рекорд {bestStreak}', { bestStreak: st.bestStreak })}</small>}</div>
+        <div><Icon id="scroll" /><b>{learnedAll}</b><span>{plural(learnedAll, 'хадис выучен', 'хадиса выучено', 'хадисов выучено')}</span>{all.started > learnedAll && <small>{tx('{n} в повторении', { n: all.started - learnedAll })}</small>}</div>
+        <div><Icon id="book" /><b>{st.totalPages}</b><span>{tx('{plural} прочитано', { plural: plural(st.totalPages, 'страница', 'страницы', 'страниц') })}</span></div>
       </div>
 
       <QuranStats />
@@ -77,16 +78,16 @@ export default function Profile() {
 
       {/* ===== план заучивания ===== */}
       <section className="pf-card">
-        <div className="pf-ch"><b>Мой план заучивания</b><button onClick={() => nav('/hifz')}>Изменить</button></div>
-        <div className="pf-small">Хадисы · {hz.set.name}</div>
+        <div className="pf-ch"><b>{tx('Мой план заучивания')}</b><button onClick={() => nav('/hifz')}>{tx('Изменить')}</button></div>
+        <div className="pf-small">{tx('Хадисы · {name}', { name: hz.set.name })}</div>
         <Progress2 a={cur.learned} b={cur.started} total={hz.total} />
         <div className="pf-small">
-          {hz.total ? `${cur.learned} выучено · ${cur.started - cur.learned} в повторении · из ${hz.total}` : 'В наборе пока нет хадисов'}
-          {paceDays > 0 && ` · в этом темпе ≈ ${pace(paceDays)}`}
+          {hz.total ? tx('{learned} выучено · {n} в повторении · из {total}', { learned: cur.learned, n: cur.started - cur.learned, total: hz.total }) : tx('В наборе пока нет хадисов')}
+          {paceDays > 0 && tx(' · в этом темпе ≈ {pace}', { pace: pace(paceDays) })}
         </div>
-        <div className="pf-kv"><span>Новое в день</span><b>{st.hzPerDay} {plural(st.hzPerDay, 'хадис', 'хадиса', 'хадисов')}</b></div>
-        <div className="pf-kv"><span>Сегодня</span><b>{hz.due.length + hz.newLeft === 0 ? 'всё сделано' : [hz.due.length ? `${hz.due.length} на повтор` : '', hz.newLeft ? `${hz.newLeft} ${plural(hz.newLeft, 'новый', 'новых', 'новых')}` : ''].filter(Boolean).join(' · ')}</b></div>
-        <button className="pf-go" onClick={() => nav('/hifz')}><Icon id="brain" />Открыть заучивание<Icon id="right" /></button>
+        <div className="pf-kv"><span>{tx('Новое в день')}</span><b>{st.hzPerDay} {plural(st.hzPerDay, 'хадис', 'хадиса', 'хадисов')}</b></div>
+        <div className="pf-kv"><span>{tx('Сегодня')}</span><b>{hz.due.length + hz.newLeft === 0 ? tx('всё сделано') : [hz.due.length ? tx('{n} на повтор', { n: hz.due.length }) : '', hz.newLeft ? `${hz.newLeft} ${plural(hz.newLeft, 'новый', 'новых', 'новых')}` : ''].filter(Boolean).join(' · ')}</b></div>
+        <button className="pf-go" onClick={() => nav('/hifz')}><Icon id="brain" />{tx('Открыть заучивание')}<Icon id="right" /></button>
       </section>
 
       {cards.length > 0 && <Forecast today={today} />}
@@ -94,7 +95,7 @@ export default function Profile() {
       {/* ===== наборы ===== */}
       {cards.length > 0 && (
         <section className="pf-card">
-          <div className="pf-ch"><b>Хадисы по наборам</b></div>
+          <div className="pf-ch"><b>{tx('Хадисы по наборам')}</b></div>
           {SETS.map((s) => {
             const x = setStat(s.prefix)
             const total = s.size ?? st.myHifz.length
@@ -106,33 +107,33 @@ export default function Profile() {
               </div>
             )
           })}
-          <div className="pf-legend"><span><i className="a" />выучено</span><span><i className="b" />в повторении</span></div>
+          <div className="pf-legend"><span><i className="a" />{tx('выучено')}</span><span><i className="b" />{tx('в повторении')}</span></div>
         </section>
       )}
 
       {/* ===== хатм ===== */}
       <section className="pf-card">
-        <div className="pf-ch"><b>Хатм — чтение Корана целиком</b><button onClick={() => nav(st.lastRead ? `/read/${st.lastRead.s}?a=${st.lastRead.a}&hl=1` : '/read/1')}>Читать</button></div>
+        <div className="pf-ch"><b>{tx('Хатм — чтение Корана целиком')}</b><button onClick={() => nav(st.lastRead ? `/read/${st.lastRead.s}?a=${st.lastRead.a}&hl=1` : '/read/1')}>{tx('Читать')}</button></div>
         <div className="pf-bar gold"><i style={{ width: `${(page / 604) * 100}%` }} /></div>
-        <div className="pf-small">{page ? `Страница ${page} из 604 · ${Math.round((page / 604) * 100)}%` : 'Ещё не начато'}</div>
+        <div className="pf-small">{page ? tx('Страница {page} из 604 · {n}%', { page, n: Math.round((page / 604) * 100) }) : tx('Ещё не начато')}</div>
       </section>
 
       <section className="pf-card">
-        <div className="pf-ch"><b>Ещё</b></div>
-        <button className="pf-kv link" onClick={() => nav('/names')}><span>99 имён Аллаха</span><b>{st.learned.length} из 99<Icon id="right" /></b></button>
-        <button className="pf-kv link" onClick={() => nav('/hadith')}><span>Избранные хадисы</span><b>{st.hfav.length}<Icon id="right" /></b></button>
-        <button className="pf-kv link" onClick={() => nav('/quran')}><span>Закладки в Коране</span><b>{st.bookmarks.length}<Icon id="right" /></b></button>
+        <div className="pf-ch"><b>{tx('Ещё')}</b></div>
+        <button className="pf-kv link" onClick={() => nav('/names')}><span>{tx('99 имён Аллаха')}</span><b>{tx('{n} из 99', { n: st.learned.length })}<Icon id="right" /></b></button>
+        <button className="pf-kv link" onClick={() => nav('/hadith')}><span>{tx('Избранные хадисы')}</span><b>{st.hfav.length}<Icon id="right" /></b></button>
+        <button className="pf-kv link" onClick={() => nav('/quran')}><span>{tx('Закладки в Коране')}</span><b>{st.bookmarks.length}<Icon id="right" /></b></button>
       </section>
 
       <div className="pf-tip">
         <Icon id="star" />
-        <div><b>Совет дня</b><p>{TIPS[today % TIPS.length]}</p></div>
+        <div><b>{tx('Совет дня')}</b><p>{TIPS[today % TIPS.length]}</p></div>
       </div>
       <div style={{ height: 24 }} />
       <Tour id="profile" steps={[
-        { el: '.pf-stats', title: 'Статистика', text: 'Серия дней, прочитанные страницы и выученное.' },
-        { el: '.pf-card', title: 'План заучивания', text: 'Сколько учить в день и что на сегодня. «Изменить» — открыть заучивание.' },
-        { el: '.topbar [aria-label="Настройки"]', title: 'Настройки', text: 'Тема, чтец и другое. Там же можно снова показать эти подсказки.' },
+        { el: '.pf-stats', title: tx('Статистика'), text: tx('Серия дней, прочитанные страницы и выученное.') },
+        { el: '.pf-card', title: tx('План заучивания'), text: tx('Сколько учить в день и что на сегодня. «Изменить» — открыть заучивание.') },
+        { el: `.topbar [aria-label="${tx('Настройки')}"]`, title: tx('Настройки'), text: tx('Тема, чтец и другое. Там же можно снова показать эти подсказки.') },
       ]} />
     </div>
   )
@@ -154,9 +155,9 @@ const level = (v?: [number, number, number]) => {
   return score === 0 ? 0 : score <= 2 ? 1 : score <= 5 ? 2 : score <= 9 ? 3 : 4
 }
 function describe(v?: [number, number, number]) {
-  if (!v || v[0] + v[1] + v[2] === 0) return 'занятий не было'
+  if (!v || v[0] + v[1] + v[2] === 0) return tx('занятий не было')
   return [
-    v[0] ? `${v[0]} ${plural(v[0], 'страница', 'страницы', 'страниц')} Корана` : '',
+    v[0] ? tx('{n} {plural} Корана', { n: v[0], plural: plural(v[0], 'страница', 'страницы', 'страниц') }) : '',
     v[1] ? `${v[1]} ${plural(v[1], 'новый хадис', 'новых хадиса', 'новых хадисов')}` : '',
     v[2] ? `${v[2]} ${plural(v[2], 'повтор', 'повтора', 'повторов')}` : '',
   ].filter(Boolean).join(' · ')
@@ -180,10 +181,10 @@ function Heatmap({ act, today }: { act: Activity; today: number }) {
   const last30 = Array.from({ length: 30 }, (_, i) => act[today - i]).filter((v) => v && v[0] + v[1] + v[2] > 0).length
   return (
     <section className="pf-card">
-      <div className="pf-ch"><b>Активность</b><span className="pf-sub">{last30} из 30 дней</span></div>
+      <div className="pf-ch"><b>{tx('Активность')}</b><span className="pf-sub">{tx('{last30} из 30 дней', { last30 })}</span></div>
       <div className="pf-heat-wrap">
         <div className="pf-heat-wd">{WD.map((d, i) => <span key={d}>{i % 2 === 0 ? d : ''}</span>)}</div>
-        <div className="pf-heat" role="grid" aria-label="Активность по дням">
+        <div className="pf-heat" role="grid" aria-label={tx('Активность по дням')}>
           {weeks.map((w, wi) => {
             return (
               <div key={wi} className="pf-heat-col">
@@ -198,8 +199,8 @@ function Heatmap({ act, today }: { act: Activity; today: number }) {
         </div>
       </div>
       <div className="pf-heat-foot">
-        <span className="pf-heat-tip"><b>{sel === today ? 'Сегодня' : fmt(sel)}</b> · {describe(act[sel])}</span>
-        <span className="pf-heat-scale">меньше{[0, 1, 2, 3, 4].map((l) => <i key={l} className={'l' + l} />)}больше</span>
+        <span className="pf-heat-tip"><b>{sel === today ? tx('Сегодня') : fmt(sel)}</b> · {describe(act[sel])}</span>
+        <span className="pf-heat-scale">{tx('меньше')}{[0, 1, 2, 3, 4].map((l) => <i key={l} className={'l' + l} />)}{tx('больше')}</span>
       </div>
     </section>
   )
@@ -213,20 +214,20 @@ function Forecast({ today }: { today: number }) {
   const counts = days.map((d, i) => Object.values(hifz).filter((c) => (i === 0 ? c.d <= d : c.d === d)).length)
   const max = Math.max(1, ...counts)
   const [sel, setSel] = useState(0)
-  const name = (i: number) => (i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : `${WD[(dateOf(days[i]).getDay() + 6) % 7]}, ${fmt(days[i])}`)
+  const name = (i: number) => (i === 0 ? tx('Сегодня') : i === 1 ? tx('Завтра') : `${WD[(dateOf(days[i]).getDay() + 6) % 7]}, ${fmt(days[i])}`)
   return (
     <section className="pf-card">
-      <div className="pf-ch"><b>Повторения на неделю</b><span className="pf-sub">{counts.reduce((a, b) => a + b, 0)} всего</span></div>
+      <div className="pf-ch"><b>{tx('Повторения на неделю')}</b><span className="pf-sub">{tx('{n} всего', { n: counts.reduce((a, b) => a + b, 0) })}</span></div>
       <div className="pf-fc" role="list">
         {counts.map((c, i) => (
           <button key={i} role="listitem" className={i === sel ? 'sel' : ''} onClick={() => { haptic.tick(); setSel(i) }} aria-label={`${name(i)}: ${c}`}>
             <span className="pf-fc-v">{i === sel ? c : ''}</span>
             <span className="pf-fc-bar"><i style={{ height: `${(c / max) * 100}%` }} className={c ? '' : 'zero'} /></span>
-            <span className="pf-fc-d">{i === 0 ? 'сег' : WD[(dateOf(days[i]).getDay() + 6) % 7].toLowerCase()}</span>
+            <span className="pf-fc-d">{i === 0 ? tx('сег') : WD[(dateOf(days[i]).getDay() + 6) % 7].toLowerCase()}</span>
           </button>
         ))}
       </div>
-      <div className="pf-small">{name(sel)}: {counts[sel] ? `${counts[sel]} ${plural(counts[sel], 'хадис', 'хадиса', 'хадисов')} на повтор` : 'повторов нет'}</div>
+      <div className="pf-small">{name(sel)}: {counts[sel] ? tx('{n} {plural} на повтор', { n: counts[sel], plural: plural(counts[sel], 'хадис', 'хадиса', 'хадисов') }) : tx('повторов нет')}</div>
     </section>
   )
 }

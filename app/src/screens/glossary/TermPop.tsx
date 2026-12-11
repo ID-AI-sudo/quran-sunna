@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { Sheet } from '../../components/ui'
 import { keepHyphen } from '../../lib/nobreak'
 import type { GlossaryItem } from '../../types/quran'
+import { t } from '../../i18n'
 
 /** Какой термин сейчас открыт в маленьком окошке (null — закрыто) */
 export const useTermPop = create<{ item: GlossaryItem | null; open: (i: GlossaryItem) => void; close: () => void }>((set) => ({
@@ -31,9 +32,9 @@ export function TermPop() {
       <div className="term-pop">
         <div className="gl-big" dir="rtl">{item.ar}</div>
         <b className="gl-name">{keepHyphen(item.tr)}</b>
-        <span className="gl-tag">ТЕРМИН</span>
+        <span className="gl-tag">{t('ТЕРМИН')}</span>
         <p className="gl-mean">{brief(item.mean)}</p>
-        <button className="wd-more" onClick={() => { close(); nav('/glossary', { state: { open: item.tr } }) }}>Подробнее в словаре</button>
+        <button className="wd-more" onClick={() => { close(); nav('/glossary', { state: { open: item.tr } }) }}>{t('Подробнее в словаре')}</button>
       </div>
     </Sheet>
   )

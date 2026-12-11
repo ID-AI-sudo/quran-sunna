@@ -24,17 +24,18 @@ import { loadWordCards } from '../lib/wordCards'
 import { WORD_PARSE } from '../store/wordSheet'
 import { useQhToday } from '../hooks/useQuranHifz'
 import { QpcText } from './reader/views'
+import { t as tx, locale } from '../i18n'
 
 function hijriToday() {
   try {
-    const parts = new Intl.DateTimeFormat('ru-RU-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(new Date())
+    const parts = new Intl.DateTimeFormat(locale(), { calendar: 'islamic-umalqura', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(new Date())
     const get = (t: string) => parts.find((p) => p.type === t)?.value
-    return `${get('day')} ${get('month')} ${get('year')} г. х.`
+    return tx('{get} {get2} {get3} г. х.', { get: get('day'), get2: get('month'), get3: get('year') })
   } catch {
     return ''
   }
 }
-const gregToday = () => new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
+const gregToday = () => new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })
 
 // Аят дня — меняется каждый день (короткие известные аяты из небольших сур)
 const DAILY = ['13:28', '20:114', '29:69', '39:53', '40:60', '55:13', '65:3', '93:5', '94:5', '49:13', '25:63', '112:1', '17:24', '65:2']
@@ -97,7 +98,7 @@ export default function Home() {
   const [azkar, setAzkar] = useState<AzkarData | null>(null)
   useEffect(() => { loadAzkar().then(setAzkar).catch(() => {}) }, [])
   const azProgress = useChapterProgress(azkar)
-  const azSub = (ch: number, fallback: string) => { const p = azProgress(ch); return p.done ? `Прочитано ${p.done} из ${p.total}` : fallback }
+  const azSub = (ch: number, fallback: string) => { const p = azProgress(ch); return p.done ? tx('Прочитано {done} из {total}', { done: p.done, total: p.total }) : fallback }
   const azNow = nowIsMorning() ? MORNING : EVENING
   const azNowP = azProgress(azNow)
 
@@ -111,11 +112,11 @@ export default function Home() {
   const memoBadge = dueParts.length > 1 ? dueParts.length : dueParts[0] ?? 0
   const hzLeft = hz.due.length + hz.newLeft + (qh.started ? qh.due.length + qh.newLeft : 0)
   useEffect(() => { if ((hz.started || qh.started) && hzLeft === 0) markTask('memo', true) }, [hz.started, qh.started, hzLeft, markTask])
-  const qhSub = !qh.started ? 'Заучивание наизусть: начните с 30-го джуза'
-    : [qh.due.length ? `${qh.due.length} на повтор` : '', qh.newLeft ? `${qh.newLeft} ${plural(qh.newLeft, 'новый аят', 'новых аята', 'новых аятов')}` : ''].filter(Boolean).join(' · ') || 'Повторы и новые аяты на сегодня сделаны'
-  const memoSub = [hz.due.length ? `${hz.due.length} ${plural(hz.due.length, 'хадис', 'хадиса', 'хадисов')}` : '', qh.due.length ? `${qh.due.length} ${plural(qh.due.length, 'отрывок', 'отрывка', 'отрывков')} Корана` : ''].filter(Boolean).join(' · ')
-  const hzSub = !hz.started ? 'Заучивание хадисов: начните с первого' : hzLeft === 0 ? 'Повторы и новые хадисы на сегодня сделаны'
-    : [hz.due.length ? `${hz.due.length} на повтор` : '', hz.newLeft ? `${hz.newLeft} ${plural(hz.newLeft, 'новый', 'новых', 'новых')}` : ''].filter(Boolean).join(' · ')
+  const qhSub = !qh.started ? tx('Заучивание наизусть: начните с 30-го джуза')
+    : [qh.due.length ? tx('{n} на повтор', { n: qh.due.length }) : '', qh.newLeft ? `${qh.newLeft} ${plural(qh.newLeft, 'новый аят', 'новых аята', 'новых аятов')}` : ''].filter(Boolean).join(' · ') || tx('Повторы и новые аяты на сегодня сделаны')
+  const memoSub = [hz.due.length ? `${hz.due.length} ${plural(hz.due.length, 'хадис', 'хадиса', 'хадисов')}` : '', qh.due.length ? tx('{n} {plural} Корана', { n: qh.due.length, plural: plural(qh.due.length, 'отрывок', 'отрывка', 'отрывков') }) : ''].filter(Boolean).join(' · ')
+  const hzSub = !hz.started ? tx('Заучивание хадисов: начните с первого') : hzLeft === 0 ? tx('Повторы и новые хадисы на сегодня сделаны')
+    : [hz.due.length ? tx('{n} на повтор', { n: hz.due.length }) : '', hz.newLeft ? `${hz.newLeft} ${plural(hz.newLeft, 'новый', 'новых', 'новых')}` : ''].filter(Boolean).join(' · ')
 
   const player = usePlayer()
   const s0 = lastRead?.s ?? 1
@@ -130,10 +131,10 @@ export default function Home() {
   const continueReading = () => (lastRead ? nav(`/read/${lastRead.s}?a=${lastRead.a}&hl=1`) : nav('/read/1'))
   const pagesToday = today.pages.length
   const tasks: { id: TaskId; title: string; sub: string; action?: () => void }[] = [
-    { id: 'read', title: 'Прочитать страницу Корана', sub: pagesToday ? `Сегодня: ${pagesToday} ${plural(pagesToday, 'страница', 'страницы', 'страниц')}` : 'Отметится само, когда побудете на странице минуту', action: continueReading },
-    { id: 'morning', title: 'Утренние азкары', sub: azSub(MORNING, 'После утреннего намаза'), action: () => nav(`/azkar/ch/${MORNING}`) },
-    { id: 'evening', title: 'Вечерние азкары', sub: azSub(EVENING, 'После послеполуденного намаза'), action: () => nav(`/azkar/ch/${EVENING}`) },
-    { id: 'memo', title: 'Повторить выученное', sub: memoSub ? `На повтор: ${memoSub}` : hzSub, action: () => nav(hz.due.length ? '/hifz/review' : qh.due.length ? '/hifz/quran/review' : '/hifz') },
+    { id: 'read', title: tx('Прочитать страницу Корана'), sub: pagesToday ? tx('Сегодня: {pagesToday} {plural}', { pagesToday, plural: plural(pagesToday, 'страница', 'страницы', 'страниц') }) : tx('Отметится само, когда побудете на странице минуту'), action: continueReading },
+    { id: 'morning', title: tx('Утренние азкары'), sub: azSub(MORNING, tx('После утреннего намаза')), action: () => nav(`/azkar/ch/${MORNING}`) },
+    { id: 'evening', title: tx('Вечерние азкары'), sub: azSub(EVENING, tx('После послеполуденного намаза')), action: () => nav(`/azkar/ch/${EVENING}`) },
+    { id: 'memo', title: tx('Повторить выученное'), sub: memoSub ? tx('На повтор: {memoSub}', { memoSub }) : hzSub, action: () => nav(hz.due.length ? '/hifz/review' : qh.due.length ? '/hifz/quran/review' : '/hifz') },
   ]
   const doneCount = tasks.filter((t) => today.done.includes(t.id)).length
   const [memo, setMemo] = useState(false)
@@ -146,18 +147,18 @@ export default function Home() {
         <Pattern id="hp" />
         <div className="h-glow" />
         <div className="h-top">
-          <button className="h-me" onClick={() => nav('/profile')} aria-label="Профиль">
+          <button className="h-me" onClick={() => nav('/profile')} aria-label={tx('Профиль')}>
             <span className="h-avatar">{pr.photo ? <img src={pr.photo} alt="" /> : pr.initial}</span>
             {pr.first && <b>{pr.first}</b>}
           </button>
           <div className="h-top-r">
-            <div className="h-pill" title="Дней подряд с чтением Корана"><Icon id="flame" />{streak} {plural(streak, 'день', 'дня', 'дней')}</div>
+            <div className="h-pill" title={tx('Дней подряд с чтением Корана')}><Icon id="flame" />{streak} {plural(streak, 'день', 'дня', 'дней')}</div>
             {/* заучивание: число — сколько ждёт повторения сегодня (если повторы в одном разделе) или в скольких разделах они есть; точка — есть новое по плану */}
-            <button className="h-pill round h-memo" onClick={() => { haptic.tap(); setMemo(true) }} aria-label="Заучивание">
+            <button className="h-pill round h-memo" onClick={() => { haptic.tap(); setMemo(true) }} aria-label={tx('Заучивание')}>
               <Icon id="brain" />
               {memoBadge > 0 ? <i className="h-badge">{memoBadge}</i> : hz.newLeft > 0 && hz.started ? <i className="h-badge dot" /> : null}
             </button>
-            <button className="h-pill round" onClick={() => nav('/notifications')} aria-label="Уведомления"><Icon id="bell" /></button>
+            <button className="h-pill round" onClick={() => nav('/notifications')} aria-label={tx('Уведомления')}><Icon id="bell" /></button>
           </div>
         </div>
         <div className="h-greet">
@@ -166,11 +167,11 @@ export default function Home() {
         </div>
         <div className="h-continue" role="button" tabIndex={0} onClick={continueReading} onKeyDown={(e) => { if (e.key === 'Enter') continueReading() }}>
           <div className="t">
-            <span>{last ? 'Продолжить чтение' : 'Начать чтение Корана'}</span>
-            <b>{last && lastRead ? `${last.name}, аят ${lastRead.a}` : 'Аль-Фатиха'}</b>
-            <small>Страница {lastRead?.p ?? 1}</small>
+            <span>{last ? tx('Продолжить чтение') : tx('Начать чтение Корана')}</span>
+            <b>{last && lastRead ? tx('{name}, аят {a}', { name: last.name, a: lastRead.a }) : tx('Аль-Фатиха')}</b>
+            <small>{tx('Страница {n}', { n: lastRead?.p ?? 1 })}</small>
           </div>
-          <button className="h-play" onClick={listen} aria-label={playingHere && player.status === 'playing' ? 'Пауза' : 'Слушать'}><Icon id={playingHere && player.status === 'playing' ? 'pause' : 'play'} /></button>
+          <button className="h-play" onClick={listen} aria-label={playingHere && player.status === 'playing' ? tx('Пауза') : tx('Слушать')}><Icon id={playingHere && player.status === 'playing' ? 'pause' : 'play'} /></button>
         </div>
       </header>
 
@@ -180,14 +181,14 @@ export default function Home() {
           <Pattern id="tq" opacity={0.18} />
           <div className="ib"><Icon id="book" /></div>
           <div className="h-tile-b">
-            <span>Читать и слушать</span>
-            <b>Коран</b>
-            <small>114 сур · 3 режима чтения</small>
+            <span>{tx('Читать и слушать')}</span>
+            <b>{tx('Коран')}</b>
+            <small>{tx('114 сур · 3 режима чтения')}</small>
           </div>
         </button>
         <button className="h-tile hadith" onClick={() => nav('/hadith')}>
           <div className="ib"><Icon id="scroll" /></div>
-          <div className="h-tile-b"><b>Хадисы</b><small>Сборники и темы</small></div>
+          <div className="h-tile-b"><b>{tx('Хадисы')}</b><small>{tx('Сборники и темы')}</small></div>
         </button>
         <button className="h-tile azkar" onClick={() => nav('/azkar')}>
           <Pattern id="ta" opacity={0.16} />
@@ -196,14 +197,14 @@ export default function Home() {
             <span>{azNowP.total ? `${azNowP.done}/${azNowP.total}` : <Icon id="hands" />}</span>
           </div>
           <div className="h-tile-b">
-            <span>{azNow === MORNING ? 'Утренние' : 'Вечерние'}</span>
-            <b>Азкары</b>
-            <small>Крепость мусульманина</small>
+            <span>{azNow === MORNING ? tx('Утренние') : tx('Вечерние')}</span>
+            <b>{tx('Азкары')}</b>
+            <small>{tx('Крепость мусульманина')}</small>
           </div>
         </button>
         <button className="h-tile names" onClick={() => nav('/names')}>
           <div className="ib"><Icon id="star" /></div>
-          <div className="h-tile-b"><b>99 имён</b><small>{learned.length ? `Выучено ${learned.length} из 99` : 'Значения и заучивание'}</small></div>
+          <div className="h-tile-b"><b>{tx('99 имён')}</b><small>{learned.length ? tx('Выучено {learned} из 99', { learned: learned.length }) : tx('Значения и заучивание')}</small></div>
         </button>
       </div>
 
@@ -214,7 +215,7 @@ export default function Home() {
             <Ring value={doneCount} total={tasks.length} size={48} stroke={5} />
             <span>{doneCount}/{tasks.length}</span>
           </div>
-          <div className="t"><b>Сегодня</b><span>{doneCount === tasks.length ? 'Всё выполнено — машаАллах!' : 'Маленькие дела каждый день'}</span></div>
+          <div className="t"><b>{tx('Сегодня')}</b><span>{doneCount === tasks.length ? tx('Всё выполнено — машаАллах!') : tx('Маленькие дела каждый день')}</span></div>
         </div>
         {tasks.map((t) => {
           const done = today.done.includes(t.id)
@@ -222,7 +223,7 @@ export default function Home() {
             <div key={t.id} className={'h-task' + (done ? ' done' : '')}>
               <span className="h-task-ic"><Icon id={TASK_ICON[t.id]} /></span>
               <button className="t" onClick={t.action}><b>{t.title}</b><span>{t.sub}</span></button>
-              <button className={'h-check' + (done ? ' on' : '')} onClick={() => { haptic.tap(); markTask(t.id) }} aria-label={done ? 'Снять отметку' : 'Отметить'}>
+              <button className={'h-check' + (done ? ' on' : '')} onClick={() => { haptic.tap(); markTask(t.id) }} aria-label={done ? tx('Снять отметку') : tx('Отметить')}>
                 <Icon id="check" />
               </button>
             </div>
@@ -233,7 +234,7 @@ export default function Home() {
       {/* ===== недавнее ===== */}
       {recent.length > 0 && meta && (
         <>
-          <div className="h-sec"><h2>Недавнее</h2><button onClick={() => nav('/quran')}>Все суры</button></div>
+          <div className="h-sec"><h2>{tx('Недавнее')}</h2><button onClick={() => nav('/quran')}>{tx('Все суры')}</button></div>
           <div className="h-recent">
             {recent.map((r) => {
               const s = meta.surahs[r.s - 1]
@@ -241,7 +242,7 @@ export default function Home() {
                 <button key={r.s} className="h-rc" onClick={() => nav(`/read/${r.s}?a=${r.a}`)}>
                   <span className="h-rc-name">{surahGlyph(s.id)}</span>
                   <b>{s.name}</b>
-                  <small>Аят {r.a} · стр. {r.p}</small>
+                  <small>{tx('Аят {a} · стр. {p}', { a: r.a, p: r.p })}</small>
                 </button>
               )
             })}
@@ -253,73 +254,74 @@ export default function Home() {
       {aod && meta && (
         <section className="h-card h-aod">
           <i className="h-corner tl" /><i className="h-corner tr" /><i className="h-corner bl" /><i className="h-corner br" />
-          <div className="h-aod-label">۞ Аят дня ۞</div>
+          <div className="h-aod-label">{tx('۞ Аят дня ۞')}</div>
           <QpcText page={aod.a.p} glyphs={aod.a.g} tajweed={tajweed} className="h-aod-ar" />
-          <p className="h-aod-tr">{aod.a.ku}</p>
+          <p className="h-aod-tr">{aod.a.tr}</p>
           <div className="h-aod-ref">{meta.surahs[Number(aod.key.split(':')[0]) - 1].name} · {aod.key}</div>
           <div className="h-aod-act">
-            <button onClick={() => nav(`/read/${aod.key.split(':')[0]}?a=${aod.a.n}&from=link`)}><Icon id="book" />Открыть</button>
-            <button onClick={() => shareText(`${aod.a.ku}\n— ${meta.surahs[Number(aod.key.split(':')[0]) - 1].name}, ${aod.key}`)}><Icon id="share" />Текстом</button>
+            <button onClick={() => nav(`/read/${aod.key.split(':')[0]}?a=${aod.a.n}&from=link`)}><Icon id="book" />{tx('Открыть')}</button>
+            <button onClick={() => shareText(`${aod.a.tr}\n— ${meta.surahs[Number(aod.key.split(':')[0]) - 1].name}, ${aod.key}`)}><Icon id="share" />{tx('Текстом')}</button>
             <button onClick={() => {
               const ref = `${meta.surahs[Number(aod.key.split(':')[0]) - 1].name} · ${aod.key}`
-              setShare({ card: { kind: 'ayah', page: aod.a.p, arabic: aod.a.g, arabicFont: pageFontFamily(aod.a.p, tajweed, useUi.getState().theme), text: aod.a.ku, ref }, caption: `${ref}\n\n${APP_LINK}` })
-            }}><Icon id="share" />Картинкой</button>
+              setShare({ card: { kind: 'ayah', page: aod.a.p, arabic: aod.a.g, arabicFont: pageFontFamily(aod.a.p, tajweed, useUi.getState().theme), text: aod.a.tr, ref }, caption: `${ref}\n\n${APP_LINK}` })
+            }}><Icon id="share" />{tx('Картинкой')}</button>
           </div>
         </section>
       )}
       {/* ===== хадис дня ===== */}
       {hod && (
         <section className="h-card h-hod">
-          <div className="h-aod-label">۞ Хадис дня ۞</div>
+          <div className="h-aod-label">{tx('۞ Хадис дня ۞')}</div>
           {hod.in && <p className="h-hod-in">{hod.in}</p>}
-          <p className="h-hod-q">{hod.in ? hod.ru.slice(hod.in.length).trim() : hod.ru}</p>
+          <p className="h-hod-q" dir="auto">{hod.in ? hod.ru.slice(hod.in.length).trim() : hod.ru}</p>
           <div className="h-aod-ref">{hod.src}{hod.grade ? ` · ${hod.grade}` : ''}</div>
           <div className="h-aod-act">
-            <button onClick={() => nav(`/hadith/e/${hod.id}`)}><Icon id="info" />Объяснение</button>
+            <button onClick={() => nav(`/hadith/e/${hod.id}`)}><Icon id="info" />{tx('Объяснение')}</button>
             <button onClick={() => shareText(`${hod.ru}
-— ${hod.src}`)}><Icon id="share" />Текстом</button>
+— ${hod.src}`)}><Icon id="share" />{tx('Текстом')}</button>
             <button onClick={() => {
               const ref = `${hod.src}${hod.grade ? ` · ${hod.grade}` : ''}`
               setShare({ card: { kind: 'hadith', intro: hod.in || undefined, text: hod.in ? hod.ru.slice(hod.in.length).trim() : hod.ru, ref }, caption: `${hod.src}\n\n${APP_LINK}` })
-            }}><Icon id="share" />Картинкой</button>
+            }}><Icon id="share" />{tx('Картинкой')}</button>
           </div>
         </section>
       )}
-      <div className="h-foot">Коран и Сунна</div>
+      <div className="h-foot">{tx('Коран и Сунна')}</div>
       {share && <ShareSheet card={share.card} caption={share.caption} onClose={() => setShare(null)} />}
 
       {memo && (
         <Sheet onClose={() => setMemo(false)}>
-          <SheetHead title="Заучивание" sub="Что сегодня повторить и выучить" onClose={() => setMemo(false)} />
+          <SheetHead title={tx('Заучивание')} sub={tx('Что сегодня повторить и выучить')} onClose={() => setMemo(false)} />
           <div className="memo-list">
             <button className="list-item" onClick={() => nav(qh.due.length ? '/hifz/quran/review' : '/hifz/quran')}>
               <div className="ib"><Icon id="book" /></div>
-              <div className="t"><b>Коран</b><span>{qhSub}</span></div>
+              <div className="t"><b>{tx('Коран')}</b><span>{qhSub}</span></div>
               {qh.due.length > 0 ? <span className="az-count">{qh.due.length}</span> : <Icon id="right" className="icon chev-s" />}
             </button>
             <button className="list-item" onClick={() => nav(hz.due.length ? '/hifz/review' : '/hifz')}>
               <div className="ib"><Icon id="scroll" /></div>
-              <div className="t"><b>Хадисы</b><span>{hzSub}</span></div>
+              <div className="t"><b>{tx('Хадисы')}</b><span>{hzSub}</span></div>
               {hz.due.length > 0 ? <span className="az-count">{hz.due.length}</span> : <Icon id="right" className="icon chev-s" />}
             </button>
             {WORD_PARSE && (
               <button className="list-item" onClick={() => nav('/hifz/words')}>
                 <div className="ib"><Icon id="font" /></div>
-                <div className="t"><b>Слова Корана</b><span>{wordsDue ? `${wordsDue} ${plural(wordsDue, 'слово', 'слова', 'слов')} на повтор` : 'Частые арабские слова: карточки и повторение'}</span></div>
+                <div className="t"><b>{tx('Слова Корана')}</b><span>{wordsDue ? tx('{wordsDue} {plural} на повтор', { wordsDue, plural: plural(wordsDue, 'слово', 'слова', 'слов') }) : tx('Частые арабские слова: карточки и повторение')}</span></div>
                 {wordsDue > 0 ? <span className="az-count">{wordsDue}</span> : <Icon id="right" className="icon chev-s" />}
               </button>
             )}
             <button className="list-item" onClick={() => nav('/names')}>
               <div className="ib"><Icon id="star" /></div>
-              <div className="t"><b>99 имён Аллаха</b><span>Выучено {learned.length} из 99 · карточки и тест</span></div>
+              <div className="t"><b>{tx('99 имён Аллаха')}</b><span>{tx('Выучено {learned} из 99 · карточки и тест', { learned: learned.length })}</span></div>
               <Icon id="right" className="icon chev-s" />
             </button>
           </div>
         </Sheet>
       )}
       <Tour id="home" steps={[
-        { el: '.h-memo', title: 'Заучивание', text: 'Коран, хадисы, слова и имена Аллаха. Число на значке — сколько выученного ждёт повторения сегодня.' },
-        { el: '.h-me', title: 'Ваш профиль', text: 'Статистика чтения, серия дней и план заучивания.' },
+        { el: '.h-memo', title: tx('Заучивание'), text: tx('Коран, хадисы, слова и имена Аллаха. Число на значке — сколько выученного ждёт повторения сегодня.') },
+        { el: '.h-me', title: tx('Ваш профиль'), text: tx('Статистика чтения, серия дней и план заучивания.') },
+        { v: 1, el: '.qm-tab', title: tx('Язычок у края'), text: tx('Нажмите на него — выедут разделы и настройки. Там же кнопка «Сообщить об ошибке»: напишите нам, если что-то работает не так.') },
       ]} />
     </div>
   )

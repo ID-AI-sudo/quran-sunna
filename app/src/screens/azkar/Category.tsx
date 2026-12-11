@@ -5,6 +5,7 @@ import { TabBar } from '../../components/ui'
 import { plural } from '../../lib/plural'
 import { CATEGORY_ICON, chapterTitle, loadAzkar, type AzkarData } from '../../lib/azkar'
 import { useChapterProgress } from './Azkar'
+import { t } from '../../i18n'
 
 // Группа азкаров (например, «Путешествие») → список её разделов
 export default function Category() {
@@ -20,11 +21,11 @@ export default function Category() {
   return (
     <div className="screen">
       <div className="topbar">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
-        <div className="ttl"><b>{cat?.name ?? 'Азкары'}</b><span>{chapters.length} {plural(chapters.length, 'раздел', 'раздела', 'разделов')}</span></div>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={t('Назад')}><Icon id="back" /></button>
+        <div className="ttl"><b>{cat?.name ?? t('Азкары')}</b><span>{chapters.length} {plural(chapters.length, 'раздел', 'раздела', 'разделов')}</span></div>
         <span className="icon-btn ghost"><Icon id={CATEGORY_ICON[Number(id)] ?? 'star'} /></span>
       </div>
-      {!data && <div className="loading">Загрузка…</div>}
+      {!data && <div className="loading">{t('Загрузка…')}</div>}
       {chapters.map((c) => {
         const p = progress(c.id)
         return (

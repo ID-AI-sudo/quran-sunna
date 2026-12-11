@@ -7,6 +7,7 @@ import { setPlayback, setRecording } from '../lib/audioSession'
 import { quietAudio } from '../lib/tickSound'
 import { startWav } from '../lib/wavRecorder'
 import { BARS } from './useSpeech'
+import { t as tx } from '../i18n'
 
 export const recorderSupported = () =>
   typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
@@ -37,7 +38,7 @@ export function useRecorder(forced?: 'ru' | 'ar') {
 
   const lng = () => forced ?? useStore.getState().hzVoiceLang
   const model = () => (useStore.getState().hzVoiceModel === 'turbo' ? 'whisper-large-v3-turbo' : 'whisper-large-v3')
-  const failText = (e: unknown) => ((e as Error & { paywall?: boolean }).paywall ? (e as Error).message : (e as Error & { limit?: boolean }).limit ? (e as Error).message + ' Можно переключиться на системное распознавание в настройках.' : 'Облачное распознавание недоступно: ' + ((e as Error).message || 'нет связи') + '. Переключитесь на системное в настройках.')
+  const failText = (e: unknown) => ((e as Error & { paywall?: boolean }).paywall ? (e as Error).message : (e as Error & { limit?: boolean }).limit ? (e as Error).message + tx(' Можно переключиться на системное распознавание в настройках.') : tx('Облачное распознавание недоступно: ') + ((e as Error).message || tx('нет связи')) + tx('. Переключитесь на системное в настройках.'))
 
   /** Части записи распознаются по мере готовности; в конце ждём все и склеиваем по порядку */
   const finishParts = useCallback(async (parts: Promise<Heard>[]) => {
@@ -46,7 +47,7 @@ export function useRecorder(forced?: 'ru' | 'ar') {
     setBusy(true)
     try {
       const { text: t, verify: v } = joinHeard(await Promise.all(parts))
-      if (!t && !parts.length) setError('Запись слишком короткая — попробуйте ещё раз.')
+      if (!t && !parts.length) setError(tx('Запись слишком короткая — попробуйте ещё раз.'))
       setText(t); setVerify(v)
       void useVoiceAccess.getState().load() // сколько проверок осталось
     } catch (e) { if ((e as Error & { paywall?: boolean }).paywall) setPaywall(true); setError(failText(e)); void useVoiceAccess.getState().load() }
@@ -55,7 +56,7 @@ export function useRecorder(forced?: 'ru' | 'ar') {
 
   /** Запасная запись WAV: целиком после остановки (длинную режем на части уже потом) */
   const finishWav = useCallback(async (blob: Blob) => {
-    if (blob.size < 2000) { cleanup(); setListening(false); setError('Запись слишком короткая — попробуйте ещё раз.'); return }
+    if (blob.size < 2000) { cleanup(); setListening(false); setError(tx('Запись слишком короткая — попробуйте ещё раз.')); return }
     await finishParts([transcribeLong(blob, model(), lng())])
   }, [cleanup, finishParts])
 
@@ -115,24 +116,24 @@ export function useRecorder(forced?: 'ru' | 'ar') {
 
   const start = useCallback(async (): Promise<boolean> => {
     setText(''); setVerify(null); setError(''); setPaywall(false); setLevels(Array(BARS).fill(0))
-    let fail: unknown, step = 'микрофон'
+    let fail: unknown, step = tx('микрофон')
     quietAudio()
     document.querySelectorAll('audio').forEach((a) => a.pause())
     // 1) с шумоподавлением и нужным форматом; 2) если не вышло — самый простой вариант
     for (const simple of [false, true]) {
       try {
-        step = 'микрофон'
+        step = tx('микрофон')
         setRecording() // после неудачной попытки cleanup вернул «playback»
         const s = await navigator.mediaDevices.getUserMedia({ audio: simple ? true : { echoCancellation: true, noiseSuppression: true } })
         stream.current = s
-        step = 'запись'
+        step = tx('запись')
         begin(s, simple ? undefined : pickMime())
         setListening(true)
         return true
       } catch (e) { fail = e; cleanup() }
     }
     const n = (fail as DOMException)?.name
-    setError(n === 'NotAllowedError' || n === 'SecurityError' ? 'Окно не даёт доступ к микрофону (' + n + ').' : n === 'NotFoundError' ? 'Микрофон не найден.' : 'Не удалось включить микрофон' + (n ? ' (' + n + ', шаг: ' + step + ((fail as Error)?.message ? ': ' + (fail as Error).message.slice(0, 80) : '') + ')' : '') + '.')
+    setError(n === 'NotAllowedError' || n === 'SecurityError' ? tx('Окно не даёт доступ к микрофону (') + n + ').' : n === 'NotFoundError' ? tx('Микрофон не найден.') : tx('Не удалось включить микрофон') + (n ? ' (' + n + tx(', шаг: ') + step + ((fail as Error)?.message ? ': ' + (fail as Error).message.slice(0, 80) : '') + ')' : '') + '.')
     return false
   }, [begin, cleanup])
 

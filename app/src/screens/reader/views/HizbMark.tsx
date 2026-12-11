@@ -1,5 +1,6 @@
 import { hizbOf, QUARTER_LABEL } from '../../../lib/data'
 import type { Ayah } from '../../../types/quran'
+import { t } from '../../../i18n'
 
 /** Метка начала хизба или его четверти (как ۞ на полях печатного мусхафа) */
 export function HizbMark({ a }: { a: Ayah }) {
@@ -9,7 +10,7 @@ export function HizbMark({ a }: { a: Ayah }) {
   return (
     <div className="hmark">
       <span>۞</span>
-      {quarter === 0 ? <b>Хизб {hizb}{juzStart ? ` · Джуз ${(hizb + 1) / 2}` : ''}</b> : <b>{QUARTER_LABEL[quarter]} хизба {hizb}</b>}
+      {quarter === 0 ? <b>{t('Хизб {hizb}', { hizb })}{juzStart ? t(' · Джуз {n}', { n: (hizb + 1) / 2 }) : ''}</b> : <b>{t('{n} хизба {hizb}', { n: QUARTER_LABEL[quarter], hizb })}</b>}
     </div>
   )
 }

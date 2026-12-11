@@ -5,6 +5,7 @@ import { loadNames, shortMeaning, shuffle, type AllahName, type NamesData } from
 import { haptic } from '../../lib/telegram'
 import { useStore } from '../../store/settings'
 import { Translit } from './Names'
+import { t } from '../../i18n'
 
 const QUIZ_LEN = 10
 
@@ -21,11 +22,11 @@ export default function Learn() {
   return (
     <div className="nml">
       <div className="azc-top">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
-        <div className="ttl"><b>{mode === 'quiz' ? 'Тест' : 'Карточки'}</b><span>99 имён Аллаха</span></div>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={t('Назад')}><Icon id="back" /></button>
+        <div className="ttl"><b>{mode === 'quiz' ? t('Тест') : t('Карточки')}</b><span>{t('99 имён Аллаха')}</span></div>
         <span style={{ width: 44 }} />
       </div>
-      {!data ? <div className="loading">Загрузка…</div> : mode === 'quiz' ? <Quiz names={data.names} /> : <Cards names={data.names} />}
+      {!data ? <div className="loading">{t('Загрузка…')}</div> : mode === 'quiz' ? <Quiz names={data.names} /> : <Cards names={data.names} />}
     </div>
   )
 }
@@ -53,16 +54,16 @@ function Cards({ names }: { names: AllahName[] }) {
     else setDeck((d) => [...d.slice(1), d[0]])
     setFlip(false)
   }
-  if (!card) return <Done text={`Колода пройдена · запомнено ${known}`} />
+  if (!card) return <Done text={t('Колода пройдена · запомнено {known}', { known })} />
   return (
     <div className="nml-body">
-      <div className="nml-count">Осталось {deck.length} · запомнено {known}</div>
+      <div className="nml-count">{t('Осталось {deck} · запомнено {known}', { deck: deck.length, known })}</div>
       <button className={'nml-card' + (flip ? ' flip' : '')} onClick={() => { haptic.tick(); setFlip(!flip) }}>
         <div className="face front">
           <span className="nm-no-big">{card.n}</span>
           <div className="nmc-ar">{card.ar}</div>
           <div className="nmc-tr"><Translit name={card} /></div>
-          <small>Нажмите, чтобы увидеть значение</small>
+          <small>{t('Нажмите, чтобы увидеть значение')}</small>
         </div>
         <div className="face back">
           <div className="nmc-tr"><Translit name={card} /></div>
@@ -71,8 +72,8 @@ function Cards({ names }: { names: AllahName[] }) {
         </div>
       </button>
       <div className="nml-btns">
-        <button className="again" onClick={() => answer(false)}><Icon id="repeat" />Повторить</button>
-        <button className="know" onClick={() => answer(true)}><Icon id="check" />Знаю</button>
+        <button className="again" onClick={() => answer(false)}><Icon id="repeat" />{t('Повторить')}</button>
+        <button className="know" onClick={() => answer(true)}><Icon id="check" />{t('Знаю')}</button>
       </div>
     </div>
   )
@@ -91,7 +92,7 @@ function Quiz({ names }: { names: AllahName[] }) {
   const setLearned = useStore((s) => s.setLearned)
   const q = qs[i]
 
-  if (!q) return <Done text={`Правильных ответов: ${score} из ${qs.length}`} />
+  if (!q) return <Done text={t('Правильных ответов: {score} из {qs}', { score, qs: qs.length })} />
   const pick = (o: AllahName) => {
     if (picked !== null) return
     const ok = o.n === q.n.n
@@ -101,7 +102,7 @@ function Quiz({ names }: { names: AllahName[] }) {
   }
   return (
     <div className="nml-body">
-      <div className="nml-count">Вопрос {i + 1} из {qs.length} · верно {score}</div>
+      <div className="nml-count">{t('Вопрос {n} из {qs} · верно {score}', { n: i + 1, qs: qs.length, score })}</div>
       <div className="nml-q">
         <div className="nmc-ar">{q.n.ar}</div>
         <div className="nmc-tr"><Translit name={q.n} /></div>
@@ -112,7 +113,7 @@ function Quiz({ names }: { names: AllahName[] }) {
           return <button key={o.n} className={state} onClick={() => pick(o)}>{o.ru}</button>
         })}
       </div>
-      {picked !== null && <button className="bigbtn nml-next" onClick={() => { setPicked(null); setI(i + 1) }}>{i + 1 < qs.length ? 'Дальше' : 'Результат'}<Icon id="right" /></button>}
+      {picked !== null && <button className="bigbtn nml-next" onClick={() => { setPicked(null); setI(i + 1) }}>{i + 1 < qs.length ? t('Дальше') : t('Результат')}<Icon id="right" /></button>}
     </div>
   )
 }
@@ -127,8 +128,8 @@ function Done({ text }: { text: string }) {
         <span>{learned}</span>
       </div>
       <b>{text}</b>
-      <span>Всего выучено {learned} из 99</span>
-      <button className="bigbtn" onClick={() => nav(-1)}>Готово</button>
+      <span>{t('Всего выучено {learned} из 99', { learned })}</span>
+      <button className="bigbtn" onClick={() => nav(-1)}>{t('Готово')}</button>
     </div>
   )
 }

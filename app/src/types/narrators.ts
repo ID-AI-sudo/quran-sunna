@@ -7,6 +7,9 @@ export interface Narrator {
   tz?: 1; ik?: 1; st?: 1; tq?: string | null; tr?: string | null; c?: Quote[]
 }
 
+/** Учителя и ученики передатчика по цепочкам «Сахихов»: [id, сколько раз встречается рядом] */
+export interface Kin { t: [number, number][]; s: [number, number][] }
+
 export interface RichQuote { who: string; era: string; kind: 'praise' | 'note' | 'crit'; ar: string; ru: string }
 export interface RichNarrator {
   ru: string; kunya: string; nisba: string; role: string; taq_ar: string; taq_ru: string; tab: number

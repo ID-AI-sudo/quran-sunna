@@ -9,6 +9,7 @@
 import { create } from 'zustand'
 import { Capacitor } from '@capacitor/core'
 import { cachedBuffer } from './net'
+import { t } from '../i18n'
 
 /** Какие шрифты вшиты в приложение из магазина (Android: обычный и с таджвидом; iPhone: только обычный). См. scripts/bundle-fonts.mjs */
 const platform = Capacitor.getPlatform()
@@ -59,7 +60,7 @@ export function loadPageFont(p: number, tajweed: boolean, theme: Theme): Promise
     const variant = fontVariant(tajweed, theme)
     const remote = () => cachedBuffer(fontKey(p, variant), fontUrl(p, variant))
     // вшитый шрифт берём из самого приложения (без интернета); если вдруг файла нет — как обычно из сети
-    const promise = (isBundled(variant) ? fetch(localFont(p, variant)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('нет файла')))).catch(remote) : remote())
+    const promise = (isBundled(variant) ? fetch(localFont(p, variant)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(t('нет файла'))))).catch(remote) : remote())
       .then((buf) => new FontFace(family, buf).load())
       .then((face) => {
         document.fonts.add(face)

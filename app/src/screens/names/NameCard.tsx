@@ -6,6 +6,7 @@ import { loadNames, type NamesData } from '../../lib/names'
 import { haptic, shareText } from '../../lib/telegram'
 import { useStore } from '../../store/settings'
 import { Translit } from './Names'
+import { t as tx } from '../../i18n'
 
 const REF = /\(сур[аы]?\s*(\d{1,3})\s*«[^»]*»,?\s*аяты?\s*(\d{1,3})(?:\s*[-–—]\s*\d{1,3})?\)/g
 
@@ -80,12 +81,12 @@ export default function NameCard() {
   return (
     <div className="hdk nmc">
       <div className="azc-top">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
-        <div className="ttl"><b>99 имён Аллаха</b><span>{names.length ? `${cur + 1} из ${names.length}` : ''}</span></div>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
+        <div className="ttl"><b>{tx('99 имён Аллаха')}</b><span>{names.length ? tx('{n} из {names}', { n: cur + 1, names: names.length }) : ''}</span></div>
         <span style={{ width: 44 }} />
       </div>
       <div className="hdk-progress"><i style={{ width: `${((cur + 1) / 99) * 100}%` }} /></div>
-      {!data && <div className="loading">Загрузка…</div>}
+      {!data && <div className="loading">{tx('Загрузка…')}</div>}
       <div className="azc-track" ref={track} onScroll={onScroll}>
         {names.map((n, i) => {
           if (Math.abs(i - cur) > 2) return <section key={n.n} className="azc-card" />
@@ -103,25 +104,25 @@ export default function NameCard() {
                     <div className="nmc-ru">{n.ru}</div>
                     <div className="nmc-acts">
                       <button className={done ? 'on' : ''} onClick={() => { haptic.tap(); st.setLearned(n.n, !done) }}>
-                        <Icon id="check" />{done ? 'Выучено' : 'Отметить выученным'}
+                        <Icon id="check" />{done ? tx('Выучено') : tx('Отметить выученным')}
                       </button>
-                      <button className="sq" onClick={() => shareText(`${n.ar} — ${n.tr} (${n.ru})\n\n${g.text[0]?.replace(/\*\*/g, '') ?? ''}`)} aria-label="Поделиться"><Icon id="share" /></button>
+                      <button className="sq" onClick={() => shareText(`${n.ar} — ${n.tr} (${n.ru})\n\n${g.text[0]?.replace(/\*\*/g, '') ?? ''}`)} aria-label={tx('Поделиться')}><Icon id="share" /></button>
                     </div>
                   </div>
 
                   <div className="nmc-sec">
-                    <h2><Icon id="info" />Толкование</h2>
-                    {others.length > 0 && <p className="nmc-with">Вместе с именами: {others.map((o) => `${o.tr} (${o.ru})`).join(', ')}</p>}
+                    <h2><Icon id="info" />{tx('Толкование')}</h2>
+                    {others.length > 0 && <p className="nmc-with">{tx('Вместе с именами: {n}', { n: others.map((o) => `${o.tr} (${o.ru})`).join(', ') })}</p>}
                     {g.text.map((t, k) => <Para key={k} text={t} open={open} />)}
                   </div>
 
                   {g.ayahs.length > 0 && (
                     <div className="nmc-sec">
-                      <h2><Icon id="book" />Аяты</h2>
+                      <h2><Icon id="book" />{tx('Аяты')}</h2>
                       <div className="nmc-ayahs">
                         {g.ayahs.map(([s, a]) => (
                           <button key={`${s}:${a}`} onClick={() => open(s, a)}>
-                            <b>{surahs?.[s - 1]?.name ?? `Сура ${s}`}</b><span>{s}:{a}</span>
+                            <b>{surahs?.[s - 1]?.name ?? tx('Сура {s}', { s })}</b><span>{s}:{a}</span>
                           </button>
                         ))}
                       </div>
@@ -129,9 +130,9 @@ export default function NameCard() {
                   )}
                 </div>
                 <div className="hdk-pager">
-                  <button disabled={i === 0} onClick={() => go(i - 1)} aria-label="Предыдущее имя"><Icon id="back" /></button>
+                  <button disabled={i === 0} onClick={() => go(i - 1)} aria-label={tx('Предыдущее имя')}><Icon id="back" /></button>
                   <span>{i + 1} / {names.length}</span>
-                  <button disabled={i >= names.length - 1} onClick={() => go(i + 1)} aria-label="Следующее имя"><Icon id="right" /></button>
+                  <button disabled={i >= names.length - 1} onClick={() => go(i + 1)} aria-label={tx('Следующее имя')}><Icon id="right" /></button>
                 </div>
               </article>
             </section>
