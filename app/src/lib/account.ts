@@ -12,9 +12,9 @@ const isNative = Capacitor.isNativePlatform()
 const URL = 'https://ynqbnqkihojqlawhhiqg.supabase.co'
 const KEY = 'sb_publishable_lnhFo5tywUWJZTRTuhVxKg_Y4a4nc_B'
 /** Вход через Google: включить после настройки Google в Supabase (Authentication → Providers → Google) */
-export const GOOGLE_ON: boolean = false
-/** Адрес, куда Google вернёт приложение из магазина (intent-filter в AndroidManifest.xml) */
-const NATIVE_REDIRECT = 'app.quransunna.reader://login'
+export const GOOGLE_ON: boolean = true
+/** Вход по почте (код из письма): включить после подключения своего SMTP в Supabase и шаблона письма с {{ .Token }} */
+export const EMAIL_ON: boolean = false
 
 const SYNC_T = 'sync_t_v1' // ключ → время последнего изменения на этом устройстве
 const SYNC_LAST = 'sync_last_v1' // время последней удачной синхронизации (для «Сохранено …»)
@@ -135,7 +135,7 @@ export async function initAccount() {
 
 /** Шаг 1: письмо с кодом на почту */
 export async function sendCode(email: string) {
-  const { error } = await (await sb()).auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } })
+  const { error } = await (await sb()).auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true, data: { app: 'quran' } } }) // метка: такие пользователи не попадают в CRM на том же сервере
   if (error) throw error
 }
 /** Шаг 2: код из письма */
@@ -144,7 +144,31 @@ export async function verifyCode(email: string, code: string) {
   if (error) throw error
 }
 
-/** Вход через Google: на сайте — переход на страницу Google и обратно, в приложении — во встроенном браузере */
+// Ключи Google (проект quran-sunna в Google Cloud). Веб-ключ — тот же, что настроен в Supabase:
+// на Android токен выдаётся для него, на iPhone — для ключа iOS (оба указаны в Supabase → Providers → Google).
+const GOOGLE_WEB_ID = '185059529764-a31mot3fasq074sm1rdgaf39hvtlul3p.apps.googleusercontent.com'
+const GOOGLE_IOS_ID = '185059529764-fgmlh572o6q4neg9g6u0naj7ci4rv06o.apps.googleusercontent.com'
+/** Вход через Apple — только на iPhone (Apple требует его, если в приложении есть вход через Google) */
+export const APPLE_ON = isNative && Capacitor.getPlatform() === 'ios'
+
+let social: typeof import('@capgo/capacitor-social-login').SocialLogin | null = null
+async function nativeLogin() {
+  if (social) return social
+  const { SocialLogin } = await import('@capgo/capacitor-social-login')
+  await SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_ID, iOSClientId: GOOGLE_IOS_ID, iOSServerClientId: GOOGLE_WEB_ID }, apple: {} })
+  social = SocialLogin
+  return social
+}
+/** Одноразовое число против подмены: Google/Apple получают его хеш, сервер — само число */
+async function makeNonce() {
+  const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('')
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), (b) => b.toString(16).padStart(2, '0')).join('')
+  return { raw, hash }
+}
+/** Человек закрыл окно входа сам — это не ошибка */
+export const isCancel = (e: unknown) => /cancel|dismiss|abort|closed|USER_CANCELED|16:|12501|1001/i.test(String((e as Error)?.message ?? e))
+
+/** Вход через Google: в приложении — родное окно Google (с названием приложения), на сайте — страница Google */
 export async function signInGoogle() {
   const c = await sb()
   if (!isNative) {
@@ -152,21 +176,43 @@ export async function signInGoogle() {
     if (error) throw error
     return
   }
-  const { data, error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: NATIVE_REDIRECT, skipBrowserRedirect: true } })
-  if (error || !data.url) throw error ?? new Error('no url')
-  const [{ Browser }, { App }] = await Promise.all([import('@capacitor/browser'), import('@capacitor/app')])
-  const h = await App.addListener('appUrlOpen', async ({ url }) => {
-    if (!url.startsWith(NATIVE_REDIRECT)) return
-    void h.remove()
-    void Browser.close().catch(() => {})
-    const code = new globalThis.URL(url).searchParams.get('code')
-    if (code) await c.auth.exchangeCodeForSession(code)
-  })
-  await Browser.open({ url: data.url })
+  const sl = await nativeLogin()
+  const n = await makeNonce()
+  const r = await sl.login({ provider: 'google', options: { nonce: n.hash, style: 'bottom', forcePrompt: true } })
+  const token = (r.result as { idToken?: string | null }).idToken
+  if (!token) throw new Error('no idToken')
+  const { error } = await c.auth.signInWithIdToken({ provider: 'google', token, nonce: n.raw })
+  if (error) throw error
+}
+
+/** Вход через Apple (iPhone) */
+export async function signInApple() {
+  const c = await sb()
+  const sl = await nativeLogin()
+  const n = await makeNonce()
+  const r = await sl.login({ provider: 'apple', options: { scopes: ['email', 'name'], nonce: n.hash } })
+  const token = (r.result as { idToken?: string | null }).idToken
+  if (!token) throw new Error('no idToken')
+  const { error } = await c.auth.signInWithIdToken({ provider: 'apple', token, nonce: n.raw })
+  if (error) throw error
+}
+
+/** Удалить аккаунт: сервер стирает пользователя и весь его прогресс. На этом устройстве данные остаются */
+export async function deleteAccount() {
+  const c = await sb()
+  const { error } = await c.rpc('qs_delete_account')
+  if (error) throw error
+  if (isNative && social) { try { await social.logout({ provider: 'google' }) } catch { /* ignore */ } }
+  await c.auth.signOut({ scope: 'local' })
+  dirty.clear()
+  localStorage.removeItem(SYNC_LAST)
+  session = null
+  emit()
 }
 
 export async function signOut() {
   await push()
+  if (isNative && social) { try { await social.logout({ provider: 'google' }) } catch { /* ignore */ } }
   await (await sb()).auth.signOut()
   session = null
   emit()

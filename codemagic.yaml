@@ -23,12 +23,16 @@ workflows:
           cd app
           npm ci
           npm run build
+          node scripts/strip-test-media.mjs
           node scripts/apply-store-data.mjs   # только книги и комментарии, разрешённые для магазинов
+          rm -rf dist/data/tajweed             # таджвид в магазины — с версии 1.8
           node scripts/bundle-fonts.mjs v2     # шрифты обычного текста внутрь приложения (таджвид скачивается)
           npx cap sync ios
       - name: Номер сборки
         script: |
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/" app/ios/App/App.xcodeproj/project.pbxproj
+          V=$(node -p "require('./app/public/updates.json').items.find((i) => i.version)?.version ?? '1.0'")
+          sed -i '' "s/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = $V;/" app/ios/App/App.xcodeproj/project.pbxproj
       - name: Подпись приложения
         script: xcode-project use-profiles --project app/ios/App/App.xcodeproj
       - name: Собрать .ipa
@@ -55,6 +59,7 @@ workflows:
           cd app
           npm ci
           npm run build
+          node scripts/strip-test-media.mjs
           node scripts/apply-store-data.mjs   # только книги и комментарии, разрешённые для магазинов
           node scripts/bundle-fonts.mjs v2 v4c # шрифты (обычный и с таджвидом) внутрь приложения
           npx cap sync android

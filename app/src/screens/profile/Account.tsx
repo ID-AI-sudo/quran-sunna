@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { Sheet, SheetHead } from '../../components/ui'
-import { GOOGLE_ON, sendCode, signInGoogle, signOut, syncNow, useAccount, verifyCode } from '../../lib/account'
+import { APPLE_ON, EMAIL_ON, GOOGLE_ON, deleteAccount, isCancel, sendCode, signInApple, signInGoogle, signOut, syncNow, useAccount, verifyCode } from '../../lib/account'
 import { haptic, inTelegram } from '../../lib/telegram'
 import { t } from '../../i18n'
 
@@ -15,12 +15,19 @@ export function AccountCard() {
   const a = useAccount()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const google = GOOGLE_ON && !inTelegram // Google не пускает вход во встроенном браузере Telegram
+  if (!a.signedIn && !google && !EMAIL_ON) return null // войти пока нечем (в Telegram и так есть своё облако)
   if (!a.signedIn) return (
     <>
-      <button className="qh-cur acc-card" onClick={() => { haptic.tap(); setOpen(true) }}>
+      <button className="qh-cur acc-card" disabled={busy} onClick={async () => {
+        haptic.tap()
+        if (EMAIL_ON || APPLE_ON) return setOpen(true) // выбор способа входа
+        setBusy(true) // только Google — сразу на страницу входа
+        try { await signInGoogle() } catch (e) { if (!isCancel(e)) alert(t('Не удалось войти через Google. Проверьте интернет и попробуйте снова.')) } finally { setBusy(false) }
+      }}>
         <span className="si" style={{ background: 'var(--emerald)', width: 36, height: 36, borderRadius: 12, display: 'grid', placeItems: 'center', color: '#fff' }}><Icon id="cloud" /></span>
         <div className="t">
-          <b>{t('Войти в аккаунт')}</b>
+          <b>{busy ? t('Открываю Google…') : EMAIL_ON || APPLE_ON ? t('Войти в аккаунт') : t('Войти через Google')}</b>
           <span>{t('Прогресс сохранится в аккаунте: не потеряется при переустановке и будет на всех ваших устройствах')}</span>
         </div>
         <Icon id="right" />
@@ -39,6 +46,12 @@ export function AccountCard() {
       <button className="pf-go" disabled={busy} onClick={async () => { haptic.tap(); setBusy(true); try { await syncNow() } finally { setBusy(false) } }}>
         <Icon id="repeat" />{t('Сохранить сейчас')}<Icon id="right" />
       </button>
+      <button className="dl-link acc-del" disabled={busy} onClick={async () => {
+        haptic.tap()
+        if (!confirm(t('Удалить аккаунт? С сервера будут стёрты ваш аккаунт и сохранённый в нём прогресс. Это нельзя отменить. На этом устройстве прогресс останется.'))) return
+        setBusy(true)
+        try { await deleteAccount(); alert(t('Аккаунт удалён.')) } catch { alert(t('Не удалось удалить аккаунт. Проверьте интернет и попробуйте снова.')) } finally { setBusy(false) }
+      }}>{t('Удалить аккаунт')}</button>
     </section>
   )
 }
@@ -55,6 +68,7 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
   const run = async (f: () => Promise<void>, fail: string) => {
     setBusy(true); setErr('')
     try { await f() } catch (e) {
+      if (isCancel(e)) return // окно входа закрыли сами
       const m = String((e as Error)?.message ?? '')
       setErr(/rate|seconds|too many/i.test(m) ? t('Слишком часто. Подождите минуту и попробуйте снова.') : /network|fetch/i.test(m) ? t('Нет связи с сервером. Проверьте интернет.') : fail)
       haptic.tap()
@@ -73,10 +87,16 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
               {t('Войти через Google')}
             </button>
-            <div className="acc-or"><span>{t('или по почте')}</span></div>
+            {APPLE_ON && (
+              <button className="bigbtn acc-apple" disabled={busy} onClick={() => run(async () => { await signInApple(); onClose() }, t('Не удалось войти через Apple.'))}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.4-.6 3.1-1.5z"/></svg>
+                {t('Войти через Apple')}
+              </button>
+            )}
+            {EMAIL_ON && <div className="acc-or"><span>{t('или по почте')}</span></div>}
           </>
         )}
-        {step === 'email' ? (
+        {!EMAIL_ON ? null : step === 'email' ? (
           <>
             <div className="fld"><label>{t('Почта')}</label>
               <input className="acc-in" type="email" inputMode="email" autoComplete="email" value={email} placeholder="name@mail.ru"
