@@ -13,7 +13,8 @@ import { t } from '../i18n'
 
 /** Какие шрифты вшиты в приложение из магазина (Android: обычный и с таджвидом; iPhone: только обычный). См. scripts/bundle-fonts.mjs */
 const platform = Capacitor.getPlatform()
-const BUNDLED = platform === 'android' ? ['v2', 'v4c'] : platform === 'ios' ? ['v2'] : []
+// Какие шрифты лежат внутри приложения. Сборка для Google Play кладёт только v2 (VITE_BUNDLED_FONTS=v2) — иначе файл больше 200 МБ
+const BUNDLED = import.meta.env.VITE_BUNDLED_FONTS ? String(import.meta.env.VITE_BUNDLED_FONTS).split(',') : platform === 'android' ? ['v2', 'v4c'] : platform === 'ios' ? ['v2'] : []
 export const isBundled = (variant: string) => BUNDLED.includes(variant)
 const localFont = (p: number, variant: string) => `${import.meta.env.BASE_URL}fonts/${variant}/p${p}.woff2`
 
