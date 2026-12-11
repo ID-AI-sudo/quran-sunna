@@ -9,6 +9,7 @@ import { ScreenOrientation } from '@capacitor/screen-orientation'
 import { Share } from '@capacitor/share'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { t as tx } from '../i18n'
+import { noteChange } from './account'
 
 /** Запущено как установленное приложение (App Store / Google Play), а не в браузере или Telegram */
 export const isNative = Capacitor.isNativePlatform()
@@ -330,6 +331,11 @@ export function localSet(key: string, value: string) {
 }
 
 export function cloudSet(key: string, value: string) {
+  cloudSetRaw(key, value)
+  noteChange(key) // аккаунт: отметить изменение и отправить на сервер
+}
+/** Записать на телефон и в облако Telegram, не отмечая как изменение (для данных, пришедших с сервера аккаунта) */
+export function cloudSetRaw(key: string, value: string) {
   try { localStorage.setItem(key, value) } catch { /* ignore */ }
   // лимит CloudStorage — 4096 символов на значение
   if (hasCloud() && value.length <= 4096) wa!.CloudStorage.setItem(key, value)

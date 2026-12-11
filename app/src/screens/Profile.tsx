@@ -8,6 +8,7 @@ import { haptic } from '../lib/telegram'
 import { useProfile } from '../lib/profile'
 import { ProfileEdit } from './ProfileEdit'
 import { QuranStats } from './profile/QuranStats'
+import { AccountCard } from './profile/Account'
 import { useStore, type Activity } from '../store/settings'
 import { useHifzToday } from './hifz/parts'
 import { t as tx } from '../i18n'
@@ -65,6 +66,8 @@ export default function Profile() {
         <b>{pr.full}</b>
         <span>{pr.username && !pr.own ? `@${pr.username} · ` : ''}{tx('с нами {days} {plural}', { days, plural: plural(days, 'день', 'дня', 'дней') })}</span>
       </div>
+
+      <AccountCard />
 
       <div className="pf-stats">
         <div><Icon id="flame" /><b>{st.streak}</b><span>{tx('{plural} подряд', { plural: plural(st.streak, 'день', 'дня', 'дней') })}</span>{st.bestStreak > st.streak && <small>{tx('рекорд {bestStreak}', { bestStreak: st.bestStreak })}</small>}</div>

@@ -2,6 +2,7 @@
 // Хранится на телефоне и в облаке Telegram (ключ tajweed_v1); при запуске берётся более свежая копия.
 import { create } from 'zustand'
 import { cloudGetBoth, cloudSet } from '../lib/telegram'
+import { registerSyncKeys } from '../lib/account'
 
 const KEY = 'tajweed_v1'
 
@@ -71,12 +72,15 @@ export const useTajweed = create<TjProgressState>((set, get) => ({
 
 // загрузка: из двух копий — более свежая
 const parse = (v: string | null) => { try { return v ? (JSON.parse(v) as { d?: Record<string, number>; l?: string | null; f?: number; v?: string | null; t?: Record<string, LetterMemo>; w?: boolean; q?: number; _t?: number }) : null } catch { return null } }
-cloudGetBoth(KEY).then(({ local, cloud }) => {
+/** Прочитать сохранённый прогресс (при запуске и когда с сервера аккаунта пришли более свежие данные) */
+export const loadTajweed = () => cloudGetBoth(KEY).then(({ local, cloud }) => {
   const a = parse(local)
   const b = parse(cloud)
   const v = (b?._t ?? 0) > (a?._t ?? 0) ? b : a
   if (v) useTajweed.setState({ done: v.d ?? {}, last: v.l ?? null, fs: v.f ?? 1, lv: v.v ?? null, lt: v.t ?? {}, write: v.w ?? true, qn: v.q ?? 25 })
 })
+void loadTajweed()
+registerSyncKeys(() => [KEY])
 
 /** Буквы для повторения: сначала те, что пора повторить, затем самые слабые; не больше max */
 export function lettersToReview(lt: Record<string, LetterMemo>, max = 6): { due: number; list: string[] } {

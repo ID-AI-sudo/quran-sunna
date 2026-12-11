@@ -3,6 +3,7 @@ import { baseOf, dayNum, schedule, type Grade, type HifzCard, type MyHifz, type 
 import { parseQh, qhShards, QH_KEY, QH_SHARDS } from '../lib/hifzQuran'
 import { cloudGet, cloudGetBoth, cloudSet, localSet, setHapticPolicy } from '../lib/telegram'
 import { setActiveSources } from '../lib/data'
+import { registerSyncKeys } from '../lib/account'
 import type { ReadMode, Translation, ThemePref, LastRead, TaskId, Settings, Activity } from '../types/settings'
 export type { ReadMode, Translation, ThemePref, LastRead, TaskId, Settings, Activity }
 
@@ -213,6 +214,8 @@ if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushCloud() })
   window.addEventListener('pagehide', flushCloud)
 }
+// аккаунт: какие ключи хранит этот раздел (все части заучивания Корана — даже пустые)
+registerSyncKeys(() => [...snapshot(useStore.getState()).map(([k]) => k), ...Array.from({ length: QH_SHARDS }, (_, i) => `${QH_KEY}_${i}`)])
 
 /** Избранное одной строкой — в пределах лимита облака Telegram (4096 символов); старые записи отбрасываются */
 function favString(list: string[]) {

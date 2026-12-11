@@ -88,14 +88,20 @@ import { RemindAsk } from './components/RemindAsk'
 import { BukhariAsk } from './components/BukhariAsk'
 import { WordSheet } from './screens/reader/word/WordSheet'
 import { t } from './i18n'
-import { useTajweed } from './store/tajweed'
+import { loadTajweed, useTajweed } from './store/tajweed'
+import { initAccount, setOnPulled } from './lib/account'
 
 export default function App() {
   const hydrated = useStore((s) => s.hydrated)
   useTheme()
   useWordHighlight()
   useReminders()
-  useEffect(() => { hydrateStore(); cleanupOldData(); initPlayerSettings() }, [])
+  useEffect(() => {
+    // аккаунт: если с сервера пришло более свежее — перечитать сохранённое
+    setOnPulled(() => { void hydrateStore(); void loadTajweed() })
+    hydrateStore().then(() => initAccount()).catch(() => {})
+    cleanupOldData(); initPlayerSettings()
+  }, [])
 
   return (
     <HashRouter>

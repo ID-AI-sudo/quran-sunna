@@ -1374,6 +1374,16 @@ tajweed.iqlab { color: var(--tj-iqlab); }
 .qh-cur { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; background: var(--surface); width: 100%; text-align: start; }
 .qh-cur .t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .qh-cur .t span { font-size: 13px; color: var(--text-2); }
+/* аккаунт в профиле */
+.qh-cur.acc-card { margin-bottom: 12px; }
+.acc-card .pf-kv b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.acc-google { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--surface-2, #fff); color: var(--text); border: 1px solid var(--line, rgba(0,0,0,.12)); }
+.acc-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; color: var(--text-2); font-size: 13px; }
+.acc-or::before, .acc-or::after { content: ''; flex: 1; height: 1px; background: var(--line, rgba(127,127,127,.25)); }
+.acc-err { color: #D2554F; font-size: 14px; margin: 12px 0 0; }
+.acc-in { width: 100%; height: 48px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 0 14px; font: 600 16px var(--font-ui); margin-bottom: 10px; }
+.acc-card .pf-go:disabled, .sheet .bigbtn:disabled { opacity: .45; }
+.acc-in.code { letter-spacing: 6px; font-size: 22px; text-align: center; }
 .qh-pick { padding: 0 4px; }
 .qh-hid { cursor: pointer; }
 .qw-wbw { margin: 0; }
