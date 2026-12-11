@@ -1,0 +1,48 @@
+name: Android — Google Play (.aab)
+# Файл для Google Play: основная версия без таджвида, только разрешённые для магазинов книги (store-data).
+# Подписан ключом загрузки Google Play (секреты PLAY_KEYSTORE_*; копия — D:\ключи приложения\play-upload-key.p12).
+# Это НЕ ключ APK: приложение из Play и APK — разные подписи, поверх друг друга не ставятся.
+# Номер сборки = 1000 + номер запуска, всегда растёт (Play принимает только больший номер).
+on:
+  workflow_dispatch:
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Сборка сайта для приложения и синхронизация
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+          node scripts/apply-store-data.mjs
+          rm -rf dist/data/tajweed
+          node scripts/bundle-fonts.mjs v2 v4c
+          npx cap sync android
+      - name: Ключ загрузки Google Play
+        working-directory: app/android
+        env:
+          KS_B64: ${{ secrets.PLAY_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/play-key.p12"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$RUNNER_TEMP/play-key.p12" "$KS_PASS" "$KS_PASS" > keystore.properties
+      - name: Сборка .aab
+        working-directory: app/android
+        run: |
+          export APK_VERSION_NAME=$(node -p "require('../public/updates.json').items.find((i) => i.version)?.version ?? '1.0'")
+          export APK_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          echo "Версия $APK_VERSION_NAME, сборка $APK_VERSION_CODE"
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          mv app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/quran-sunna-$APK_VERSION_NAME-$APK_VERSION_CODE.aab"
+          ls -la app/build/outputs/bundle/release/
+          rm -f keystore.properties "$RUNNER_TEMP/play-key.p12"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-sunna-aab
+          path: app/android/app/build/outputs/bundle/release/*.aab
