@@ -9,6 +9,10 @@ on:
         description: 'Включить таджвид (пока только для теста; в основную — с версии 1.8)'
         type: boolean
         default: false
+      light:
+        description: 'Лёгкий APK (~15 МБ): без данных и шрифтов внутри, всё скачивается при первом открытии'
+        type: boolean
+        default: true
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -22,12 +26,14 @@ jobs:
         working-directory: app
         env:
           VITE_TEST_FEATURES: ${{ inputs.tajweed && '1' || '' }} # таджвид; проверку голосом в APK не включаем
+          VITE_REMOTE_DATA: ${{ inputs.light && '1' || '' }}
+          VITE_BUNDLED_FONTS: ${{ inputs.light && 'none' || '' }}
         run: |
           npm ci
           npm run build
           node scripts/apply-store-data.mjs
           if [ "${{ inputs.tajweed }}" != "true" ]; then rm -rf dist/data/tajweed; else node scripts/strip-test-media.mjs; fi
-          node scripts/bundle-fonts.mjs v2 v4c
+          if [ "${{ inputs.light }}" = "true" ]; then rm -rf dist/data; else node scripts/bundle-fonts.mjs v2 v4c; fi
           npx cap sync android
       - name: Ключ подписи
         working-directory: app/android

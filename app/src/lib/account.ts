@@ -176,6 +176,7 @@ export async function signInGoogle() {
     if (error) throw error
     return
   }
+  lastNativeError = ''
   try {
     const sl = await nativeLogin()
     const n = await makeNonce()

@@ -10,13 +10,15 @@ import type { KulievIndex, KulievSurah } from '../types/kuliev'
 export type { KulievIndex, KulievSurah }
 
 export const TOTAL_PAGES = 604
-export const DATA_BASE = import.meta.env.BASE_URL + 'data/'
 const cache = new Map<string, Promise<unknown>>()
 
 // Материалы на других языках (переводы, тафсиры, хадисы, азкары, имена) в приложение из магазина не кладём, чтобы оно
 // не было тяжёлым (scripts/strip-lang-data.mjs): телефон скачивает их с сайта при первом открытии и хранит у себя.
 const REMOTE_DATA = 'https://id-ai-sudo.github.io/quran-sunna/data/'
 const LANG_PATH = /^(translations|tafsirs|hadith-lang|surah-names|names-lang|wbw-lang|hifz-lang)\/|^azkar-[a-z]{2}\.json/
+// Облегчённый APK (VITE_REMOTE_DATA=1): внутри приложения данных нет вовсе — всё с сайта при первом открытии, потом хранится на телефоне
+const REMOTE_ALL = Capacitor.isNativePlatform() && !!import.meta.env.VITE_REMOTE_DATA
+export const DATA_BASE = REMOTE_ALL ? REMOTE_DATA : import.meta.env.BASE_URL + 'data/'
 /** Адрес файла данных: языковые файлы на телефоне — с сайта, остальное — из самого приложения */
 export const dataUrl = (path: string) => (Capacitor.isNativePlatform() && LANG_PATH.test(path) ? REMOTE_DATA : DATA_BASE) + path
 

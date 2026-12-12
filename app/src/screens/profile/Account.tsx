@@ -6,7 +6,17 @@ import { haptic, inTelegram } from '../../lib/telegram'
 import { t } from '../../i18n'
 
 /** Текст ошибки для человека и для нас (если пришлёт скриншот) */
-export const errText = (e: unknown) => [String((e as Error)?.message ?? e), lastNativeError && 'Google: ' + lastNativeError].filter(Boolean).join(' · ').slice(0, 300)
+/** Понятная причина ошибки входа по-русски (технические подробности — только в конце, мелко, для нас) */
+export function errText(e: unknown) {
+  const m = [String((e as Error)?.message ?? e), lastNativeError].join(' ')
+  if (/rate|too many|seconds/i.test(m)) return t('Слишком много попыток. Подождите минуту и попробуйте снова.')
+  if (/network|fetch|timeout|timed out|unable to resolve|internet|offline|failed to connect/i.test(m)) return t('Нет связи с интернетом. Проверьте подключение и попробуйте снова.')
+  if (/no credential|no account|NoCredential|account not found/i.test(m)) return t('На телефоне нет аккаунта Google. Добавьте его: Настройки телефона → Аккаунты → Добавить аккаунт → Google, затем попробуйте снова.')
+  if (/Unable to display URL|ActivityNotFound/i.test(m)) return t('Не удалось открыть браузер для входа. Проверьте, что на телефоне включён Chrome или выбран браузер по умолчанию.')
+  if (/clientId|developer console|DEVELOPER_ERROR|10:|invalid_client|audience|nonce/i.test(m)) return t('Ошибка настройки входа в приложении. Мы уже работаем над этим — попробуйте позже.')
+  if (/expired|invalid.*(code|otp|token)/i.test(m)) return t('Код устарел или введён неверно. Запросите новый.')
+  return t('Что-то пошло не так. Попробуйте ещё раз чуть позже.') + ' (' + m.trim().slice(0, 80) + ')'
+}
 
 const ago = (ms: number) => {
   const m = Math.round((Date.now() - ms) / 60000)
@@ -72,8 +82,7 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
     setBusy(true); setErr('')
     try { await f() } catch (e) {
       if (isCancel(e)) return // окно входа закрыли сами
-      const m = String((e as Error)?.message ?? '')
-      setErr(/rate|seconds|too many/i.test(m) ? t('Слишком часто. Подождите минуту и попробуйте снова.') : /network|fetch/i.test(m) ? t('Нет связи с сервером. Проверьте интернет.') + ' (' + errText(e) + ')' : fail + ' ' + errText(e))
+      setErr(fail + ' ' + errText(e))
       haptic.tap()
     } finally { setBusy(false) }
   }
@@ -136,7 +145,7 @@ export function AccountStep() {
   const [open, setOpen] = useState(false)
   const go = async (f: () => Promise<void>) => {
     haptic.tap(); setBusy(true); setErr('')
-    try { await f(); haptic.success() } catch (e) { if (!isCancel(e)) setErr(t('Не удалось войти.') + ' ' + errText(e)) } finally { setBusy(false) }
+    try { await f(); haptic.success() } catch (e) { if (!isCancel(e)) setErr(errText(e)) } finally { setBusy(false) }
   }
   if (a.signedIn) return (
     <div className="acc-ob-done"><Icon id="check" /><div><b>{t('Вы вошли')}</b><span>{a.email}</span></div></div>
