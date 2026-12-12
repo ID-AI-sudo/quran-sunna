@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { Sheet, SheetHead } from '../../components/ui'
-import { APPLE_ON, EMAIL_ON, GOOGLE_ON, deleteAccount, isCancel, sendCode, signInApple, signInGoogle, signOut, syncNow, useAccount, verifyCode } from '../../lib/account'
+import { APPLE_ON, EMAIL_ON, GOOGLE_ON, deleteAccount, isCancel, lastNativeError, sendCode, signInApple, signInGoogle, signOut, syncNow, useAccount, verifyCode } from '../../lib/account'
 import { haptic, inTelegram } from '../../lib/telegram'
 import { t } from '../../i18n'
+
+/** Текст ошибки для человека и для нас (если пришлёт скриншот) */
+export const errText = (e: unknown) => [String((e as Error)?.message ?? e), lastNativeError && 'Google: ' + lastNativeError].filter(Boolean).join(' · ').slice(0, 300)
 
 const ago = (ms: number) => {
   const m = Math.round((Date.now() - ms) / 60000)
@@ -23,7 +26,7 @@ export function AccountCard() {
         haptic.tap()
         if (EMAIL_ON || APPLE_ON) return setOpen(true) // выбор способа входа
         setBusy(true) // только Google — сразу на страницу входа
-        try { await signInGoogle() } catch (e) { if (!isCancel(e)) alert(t('Не удалось войти через Google. Проверьте интернет и попробуйте снова.')) } finally { setBusy(false) }
+        try { await signInGoogle() } catch (e) { if (!isCancel(e)) alert(t('Не удалось войти через Google.') + ' ' + errText(e)) } finally { setBusy(false) }
       }}>
         <span className="si" style={{ background: 'var(--emerald)', width: 36, height: 36, borderRadius: 12, display: 'grid', placeItems: 'center', color: '#fff' }}><Icon id="cloud" /></span>
         <div className="t">
@@ -70,7 +73,7 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
     try { await f() } catch (e) {
       if (isCancel(e)) return // окно входа закрыли сами
       const m = String((e as Error)?.message ?? '')
-      setErr(/rate|seconds|too many/i.test(m) ? t('Слишком часто. Подождите минуту и попробуйте снова.') : /network|fetch/i.test(m) ? t('Нет связи с сервером. Проверьте интернет.') : fail)
+      setErr(/rate|seconds|too many/i.test(m) ? t('Слишком часто. Подождите минуту и попробуйте снова.') : /network|fetch/i.test(m) ? t('Нет связи с сервером. Проверьте интернет.') + ' (' + errText(e) + ')' : fail + ' ' + errText(e))
       haptic.tap()
     } finally { setBusy(false) }
   }
@@ -119,5 +122,39 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
         {err && <p className="acc-err">{err}</p>}
       </div>
     </Sheet>
+  )
+}
+
+/** Можно ли войти здесь (в Telegram — только по почте, и то когда включена) */
+export const canSignIn = () => (GOOGLE_ON && !inTelegram) || APPLE_ON || EMAIL_ON
+
+/** Шаг анкеты: войти сразу, чтобы прогресс сохранялся (или вернуть прежний, если уже пользовались) */
+export function AccountStep() {
+  const a = useAccount()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [open, setOpen] = useState(false)
+  const go = async (f: () => Promise<void>) => {
+    haptic.tap(); setBusy(true); setErr('')
+    try { await f(); haptic.success() } catch (e) { if (!isCancel(e)) setErr(t('Не удалось войти.') + ' ' + errText(e)) } finally { setBusy(false) }
+  }
+  if (a.signedIn) return (
+    <div className="acc-ob-done"><Icon id="check" /><div><b>{t('Вы вошли')}</b><span>{a.email}</span></div></div>
+  )
+  return (
+    <div className="acc-ob">
+      {GOOGLE_ON && !inTelegram && (
+        <button className="bigbtn acc-google" disabled={busy} onClick={() => go(signInGoogle)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+          {busy ? t('Открываю Google…') : t('Войти через Google')}
+        </button>
+      )}
+      {APPLE_ON && (
+        <button className="bigbtn acc-apple" disabled={busy} onClick={() => go(signInApple)}>{t('Войти через Apple')}</button>
+      )}
+      {EMAIL_ON && <button className="dl-link" style={{ marginTop: 10 }} onClick={() => setOpen(true)}>{t('Войти по почте')}</button>}
+      {err && <p className="acc-err">{err}</p>}
+      {open && <SignInSheet onClose={() => setOpen(false)} />}
+    </div>
   )
 }

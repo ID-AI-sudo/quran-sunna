@@ -176,13 +176,36 @@ export async function signInGoogle() {
     if (error) throw error
     return
   }
-  const sl = await nativeLogin()
-  const n = await makeNonce()
-  const r = await sl.login({ provider: 'google', options: { nonce: n.hash, style: 'bottom', forcePrompt: true } })
-  const token = (r.result as { idToken?: string | null }).idToken
-  if (!token) throw new Error('no idToken')
-  const { error } = await c.auth.signInWithIdToken({ provider: 'google', token, nonce: n.raw })
-  if (error) throw error
+  try {
+    const sl = await nativeLogin()
+    const n = await makeNonce()
+    const r = await sl.login({ provider: 'google', options: { nonce: n.hash, style: 'bottom', forcePrompt: true } })
+    const token = (r.result as { idToken?: string | null }).idToken
+    if (!token) throw new Error('no idToken')
+    const { error } = await c.auth.signInWithIdToken({ provider: 'google', token, nonce: n.raw })
+    if (error) throw error
+  } catch (e) {
+    if (isCancel(e)) throw e
+    console.warn('native google sign-in failed, using browser', e)
+    lastNativeError = String((e as Error)?.message ?? e)
+    await browserGoogle(c) // запасной путь: страница Google во встроенном браузере
+  }
+}
+/** Причина, по которой не сработало родное окно Google (для сообщения об ошибке) */
+export let lastNativeError = ''
+async function browserGoogle(c: SupabaseClient) {
+  const NATIVE_REDIRECT = 'app.quransunna.reader://login' // intent-filter в AndroidManifest.xml, схема в Info.plist
+  const { data, error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: NATIVE_REDIRECT, skipBrowserRedirect: true } })
+  if (error || !data.url) throw error ?? new Error('no url')
+  const [{ Browser }, { App }] = await Promise.all([import('@capacitor/browser'), import('@capacitor/app')])
+  const h = await App.addListener('appUrlOpen', async ({ url }) => {
+    if (!url.startsWith(NATIVE_REDIRECT)) return
+    void h.remove()
+    void Browser.close().catch(() => {})
+    const code = new globalThis.URL(url).searchParams.get('code')
+    if (code) await c.auth.exchangeCodeForSession(code)
+  })
+  await Browser.open({ url: data.url })
 }
 
 /** Вход через Apple (iPhone) */

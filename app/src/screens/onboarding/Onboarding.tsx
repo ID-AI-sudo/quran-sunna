@@ -20,10 +20,11 @@ import './onboarding.css'
 import { changeLang, currentLang, LANGS, t } from '../../i18n'
 import { defaultTafsir, defaultTranslation, tafsirById, translationById } from '../../lib/translations'
 import { QuranSourceList } from '../../components/QuranSourceList'
+import { AccountStep, canSignIn } from '../profile/Account'
 
-type Step = 'welcome' | 'profile' | 'sources' | 'quran' | 'hadith' | 'goals' | 'time' | 'plan' | 'download' | 'bukhari'
+type Step = 'welcome' | 'account' | 'profile' | 'sources' | 'quran' | 'hadith' | 'goals' | 'time' | 'plan' | 'download' | 'bukhari'
 // «Чей перевод Бухари» — только по-русски: вторая версия перевода есть только на русском
-const STEPS: Step[] = (['welcome', 'profile', 'sources', 'quran', 'hadith', 'goals', 'time', 'plan', 'download', 'bukhari'] as Step[]).filter((s) => s !== 'bukhari' || currentLang() === 'ru')
+const STEPS: Step[] = (['welcome', 'account', 'profile', 'sources', 'quran', 'hadith', 'goals', 'time', 'plan', 'download', 'bukhari'] as Step[]).filter((s) => (s !== 'bukhari' || currentLang() === 'ru') && (s !== 'account' || canSignIn()))
 const isIos = Capacitor.getPlatform() === 'ios'
 
 function Opt({ icon, title, sub, on, onClick }: { icon: ReactNode; title: string; sub?: string; on: boolean; onClick: () => void }) {
@@ -65,6 +66,9 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
   const shownPhoto = photo || pr.photo
 
   const skip = () => { st.set({ obSeen: true }); onClose() }
+  // вошли в аккаунт на шаге «Аккаунт»: с сервера пришли имя/фото — подставить; если анкету уже проходили на другом устройстве — закрыть
+  useEffect(() => { if (!name && st.profName) setName(st.profName); if (!photo && st.profPhoto) setPhoto(st.profPhoto) }, [st.profName, st.profPhoto]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (step === 'account' && st.obDone) { onClose(); nav('/') } }, [st.obDone]) // eslint-disable-line react-hooks/exhaustive-deps
   const next = () => { haptic.tap(); setI((n) => Math.min(STEPS.length - 1, n + 1)) }
   const back = () => { haptic.tap(); setI((n) => Math.max(0, n - 1)) }
   const toggleGoal = (g: Goal) => setA((x) => ({ ...x, goals: x.goals.includes(g) ? x.goals.filter((y) => y !== g) : [...x.goals, g] }))
@@ -125,6 +129,14 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
             <button className="ob-skip sm" onClick={skip}>{t('Пропустить')}</button>
           </div>
           <div className="ob-body">
+            {step === 'account' && (
+              <>
+                <h2>{t('Войдите в аккаунт')}</h2>
+                <p className="ob-p">{t('Прогресс сохранится в аккаунте: не потеряется при смене телефона и будет на всех ваших устройствах. Уже пользовались приложением — войдите, и всё вернётся.')}</p>
+                <AccountStep />
+                <p className="ob-p" style={{ marginTop: 14 }}>{t('Можно и без аккаунта — нажмите «Далее». Войти можно позже в профиле.')}</p>
+              </>
+            )}
             {step === 'profile' && (
               <>
                 <h2>{t('Как вас зовут?')}</h2>

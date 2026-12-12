@@ -1899,3 +1899,9 @@ button.azc-ref.link span { text-decoration: underline dotted; text-decoration-th
 .sheet .azs-card.body { background: var(--surface-2); border-radius: 18px; padding: 12px 14px 14px; }
 
 .linklike { color: var(--gold-ink); font: inherit; font-weight: 700; text-decoration: underline; padding: 0; }
+.acc-ob { margin-top: 18px; }
+.acc-ob .bigbtn { width: 100%; }
+.acc-ob-done { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: var(--surface-2, rgba(19,112,75,.08)); }
+.acc-ob-done svg { width: 26px; height: 26px; color: var(--emerald, #13704B); flex: none; }
+.acc-ob-done div { display: flex; flex-direction: column; min-width: 0; }
+.acc-ob-done span { color: var(--text-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
