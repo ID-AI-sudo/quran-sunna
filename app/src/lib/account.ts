@@ -180,7 +180,7 @@ export async function signInGoogle() {
   try {
     const sl = await nativeLogin()
     const n = await makeNonce()
-    const r = await sl.login({ provider: 'google', options: { nonce: n.hash, style: 'bottom', forcePrompt: true } })
+    const r = await sl.login({ provider: 'google', options: { nonce: n.hash, style: 'standard', forcePrompt: true } })
     const token = (r.result as { idToken?: string | null }).idToken
     if (!token) throw new Error('no idToken')
     const { error } = await c.auth.signInWithIdToken({ provider: 'google', token, nonce: n.raw })
