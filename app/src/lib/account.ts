@@ -155,7 +155,7 @@ let social: typeof import('@capgo/capacitor-social-login').SocialLogin | null = 
 async function nativeLogin() {
   if (social) return social
   const { SocialLogin } = await import('@capgo/capacitor-social-login')
-  await SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_ID, iOSClientId: GOOGLE_IOS_ID, iOSServerClientId: GOOGLE_WEB_ID }, apple: {} })
+  await SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_ID, iOSClientId: GOOGLE_IOS_ID, iOSServerClientId: GOOGLE_WEB_ID }, ...(APPLE_ON ? { apple: {} } : {}) }) // Apple — только на iPhone: на Android ему нужен свой clientId, иначе падает и вход Google
   social = SocialLogin
   return social
 }
