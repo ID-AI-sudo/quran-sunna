@@ -48,9 +48,10 @@ interface TgWebApp {
   setBackgroundColor?(c: string): void
   setBottomBarColor?(c: string): void
   openTelegramLink?(url: string): void
-  openLink?(url: string): void
+  openLink?(url: string, o?: { try_browser?: string }): void
   openInvoice?(url: string, cb?: (status: 'paid' | 'cancelled' | 'failed' | 'pending') => void): void
   shareMessage?(id: string, cb?: (sent: boolean) => void): void
+  downloadFile?(p: { url: string; file_name: string }, cb?: (accepted: boolean) => void): void
   requestWriteAccess?(cb: (allowed: boolean) => void): void
   onEvent(e: string, cb: (data?: { error?: string }) => void): void
   offEvent(e: string, cb: (data?: { error?: string }) => void): void
@@ -126,6 +127,14 @@ export const shareMessage = (id: string) => new Promise<ShareOutcome>((res) => {
   wa!.onEvent('shareMessageFailed', onFail)
   try { wa!.shareMessage!(id, (ok) => { if (ok) done('sent') }) } catch { done('unavailable') }
 })
+
+/** Умеет ли этот Telegram сохранять файл в телефон (Mini Apps 8.0+) */
+export const canSaveFile = () => at('8.0') && typeof wa!.downloadFile === 'function'
+/** Сохранить файл в телефон: Telegram сам спросит разрешение */
+export const saveFile = (url: string, name: string) => wa!.downloadFile!({ url, file_name: name })
+
+/** Открыть страницу в браузере телефона (не внутри Telegram); вызывать прямо по нажатию */
+export const openInBrowser = (url: string) => wa!.openLink!(url, { try_browser: 'chrome' })
 
 let writeGranted = false
 /** Разрешил ли человек боту писать ему (без запроса) */

@@ -5,7 +5,6 @@ import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { loadPageFont, pageFontFamily } from './fonts'
 import { inTelegram, isNative, type ShareOutcome } from './telegram'
-import { sendViaTelegram } from './tgShareImage'
 import { t as tx } from '../i18n'
 
 export interface ShareCard {
@@ -241,8 +240,7 @@ export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], text: caption }); return 'sent' } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled' }
   }
-  // в Telegram на Android отправки файлов нет, а скачивание он молча игнорирует — отправляем через бота
-  if (inTelegram) return sendViaTelegram(blob, caption)
+  if (inTelegram) return 'unavailable' // отправки файлов нет, скачивание молча игнорируется — дальше способы из lib/tgShareImage
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url; a.download = name

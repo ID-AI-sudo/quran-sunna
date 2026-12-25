@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/png" href="./icon-64.png" />
+<title>Коран и Сунна</title>
+<!-- Открывается из Telegram на Android в браузере телефона: там есть системное меню «Поделиться» со всеми приложениями.
+     Адрес: share.html#i=<путь картинки в хранилище>&t=<подпись>&l=<язык>. Готовит адрес lib/tgShareImage.ts -->
+<style>
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 24px 16px; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 560px; margin-inline: auto; background: #f5f1e8; font-family: system-ui, sans-serif; }
+  img { width: 100%; border-radius: 16px; box-shadow: 0 8px 28px rgba(60, 40, 10, .16); }
+  button, a { box-sizing: border-box; width: 100%; padding: 18px; border: 0; border-radius: 20px; font: 700 18px system-ui, sans-serif; text-align: center; text-decoration: none; }
+  button { background: #15724c; color: #fff; }
+  a { background: #e6dfcd; color: #1b2a22; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<img id="img" alt="" />
+<button id="send" hidden></button>
+<a id="save" hidden></a>
+<script>
+  var L = {"ru": ["Отправить", "Сохранить"], "en": ["Send", "Save"], "ar": ["إرسال", "حفظ"], "tr": ["Gönder", "Kaydet"], "kk": ["Жіберу", "Сақтау"], "uz": ["Yuborish", "Saqlash"], "tt": ["Җибәрү", "Саклау"], "uk": ["Надіслати", "Зберегти"], "ce": ["ДӀадахьийта", "Ларде"]}
+  var q = new URLSearchParams(location.hash.slice(1))
+  var path = q.get('i') || '', text = q.get('t') || '', lab = L[q.get('l')] || L.ru
+  // показываем только картинки приложения
+  if (/^\d{4}-\d\d-\d\d\/[0-9a-f]{16}-[0-9a-f]{24}\.jpg$/.test(path)) {
+    var url = 'https://ynqbnqkihojqlawhhiqg.supabase.co/storage/v1/object/public/share-cards/' + path
+    var img = document.getElementById('img'), send = document.getElementById('send'), save = document.getElementById('save')
+    img.src = url
+    send.textContent = lab[0]; save.textContent = lab[1]
+    save.href = url + '?download=quran-sunna.jpg'; save.hidden = false
+    // файл готовим заранее: меню «Поделиться» должно открыться сразу по нажатию
+    fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob() }).then(function (b) {
+      var file = new File([b], 'quran-sunna.jpg', { type: 'image/jpeg' })
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) return
+      send.hidden = false
+      send.onclick = function () { navigator.share({ files: [file], text: text }).catch(function () {}) }
+    }).catch(function () {})
+  }
+</script>
+</body>
+</html>

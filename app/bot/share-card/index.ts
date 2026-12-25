@@ -2,7 +2,8 @@
 // Telegram на Android не даёт мини-приложению отправлять файлы, поэтому картинку отправляет сам Telegram:
 //  1) приложение присылает готовую картинку (JPEG в base64), подпись и initData;
 //  2) картинка ложится в открытое хранилище (бакет share-cards, создаётся сам) — Telegram забирает её по адресу;
-//  3) savePreparedInlineMessage готовит сообщение, приложение по его номеру открывает выбор чата (WebApp.shareMessage).
+//  3) savePreparedInlineMessage готовит сообщение, приложение по его номеру открывает выбор чата (WebApp.shareMessage);
+//  4) путь картинки (path) нужен для «Сохранить в телефон» и «В другое приложение» (public/share.html).
 // Секрет: BOT_TOKEN (тот же, что у quran-bot). Verify JWT — выключить, как у остальных функций.
 // Защита: подпись Telegram, только JPEG до 1 МБ, не больше DAY_LIMIT разных картинок в день на человека; старше двух дней — удаляются.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -50,7 +51,7 @@ async function cleanup() {
   }
 }
 
-/** Положить картинку; вернуть её адрес или null, если на сегодня хватит */
+/** Положить картинку; вернуть её путь в хранилище или null, если на сегодня хватит */
 async function put(img: Uint8Array<ArrayBuffer>, uid: number): Promise<string | null> {
   // в адресе — не id человека, а его отпечаток
   const owner = hex(await hmac(TOKEN, `share:${uid}`)).slice(0, 16)
@@ -67,7 +68,7 @@ async function put(img: Uint8Array<ArrayBuffer>, uid: number): Promise<string | 
       if (r.error) throw r.error
     }
   }
-  return store.getPublicUrl(path).data.publicUrl
+  return path
 }
 
 Deno.serve(async (req) => {
@@ -81,8 +82,9 @@ Deno.serve(async (req) => {
     const img = decodeBase64(String(body.image ?? ''))
     if (img.length > MAX_BYTES) return json({ error: 'слишком большая картинка' }, 413)
     if (img[0] !== 0xff || img[1] !== 0xd8 || img[2] !== 0xff) return json({ error: 'нужен JPEG' }, 400)
-    const url = await put(img, uid)
-    if (!url) return json({ error: 'слишком много картинок за день' }, 429)
+    const path = await put(img, uid)
+    if (!path) return json({ error: 'слишком много картинок за день' }, 429)
+    const url = store.getPublicUrl(path).data.publicUrl
     const r = await (await fetch(`https://api.telegram.org/bot${TOKEN}/savePreparedInlineMessage`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -96,11 +98,11 @@ Deno.serve(async (req) => {
         allow_user_chats: true, allow_bot_chats: false, allow_group_chats: true, allow_channel_chats: true,
       }),
     })).json()
-    if (!r.ok) { console.error('savePreparedInlineMessage', r.description); return json({ error: 'Telegram не принял картинку' }, 502) }
+    if (!r.ok) console.error('savePreparedInlineMessage', r.description) // остальные способы отправки всё равно работают
     // deno-lint-ignore no-explicit-any
     const rt = (globalThis as any).EdgeRuntime
     rt?.waitUntil?.(cleanup().catch((e) => console.error('cleanup', e)))
-    return json({ id: r.result.id })
+    return json({ id: r.ok ? r.result.id : null, path })
   } catch (e) {
     console.error('share-card', e)
     return json({ error: 'не удалось' }, 500)

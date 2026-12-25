@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { renderShareCard, sendCardImage, SHARE_STYLES, type ShareCard } from '../lib/shareImage'
-import { haptic } from '../lib/telegram'
+import { haptic, inTelegram } from '../lib/telegram'
+import { prepareTgShare, type TgShareWays } from '../lib/tgShareImage'
 import { Icon } from './Icon'
 import { Sheet, SheetHead } from './ui'
 import { t } from '../i18n'
@@ -19,6 +20,8 @@ export function ShareSheet({ card, caption, onClose }: { card: ShareCard; captio
   const [url, setUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Telegram на Android: файл отправить нельзя, вместо кнопки «Отправить» — способы на выбор
+  const [ways, setWays] = useState<TgShareWays | null>(null)
   // картинку держим готовой: отправка должна начаться сразу по нажатию, иначе iPhone отклоняет «Поделиться»
   const cache = useRef(new Map<number, { url: string; blob: Blob }>())
   const swipe = useRef<number | null>(null)
@@ -52,9 +55,18 @@ export function ShareSheet({ card, caption, onClose }: { card: ShareCard; captio
     haptic.tap()
     setBusy(true); setFailed(false)
     sendCardImage(ready.blob, card.kind, caption)
-      .then((r) => { if (r === 'sent') onClose(); else if (r === 'unavailable') setFailed(true) })
+      .then(async (r) => {
+        if (r === 'sent') onClose()
+        else if (r === 'unavailable') { if (inTelegram) setWays(await prepareTgShare(ready.blob, caption)); else setFailed(true) }
+      })
       .catch(() => setFailed(true))
       .finally(() => setBusy(false))
+  }
+
+  /** Нажат один из способов: сбой показываем подсказкой, отправку в чат — закрытием окна */
+  const way = async (go: () => void | Promise<unknown>) => {
+    haptic.tap(); setFailed(false)
+    try { const r = await go(); if (r === 'sent') onClose(); else if (r === 'unavailable') setFailed(true) } catch { setFailed(true) }
   }
 
   return (
@@ -75,7 +87,12 @@ export function ShareSheet({ card, caption, onClose }: { card: ShareCard; captio
         <button className="sq" onClick={() => go(1)} aria-label={t('Следующий вид')}><Icon id="right" /></button>
       </div>}
       {failed && <p className="hz-tip">{t('Здесь не получается отправить файл. Сделайте снимок экрана или поделитесь текстом.')}</p>}
-      <button className="bigbtn" disabled={!url || busy} onClick={send}><Icon id="share" />{busy ? t('Загрузка…') : t('Отправить')}</button>
+      {ways ? <div className="shr-pick">
+        <button className="bigbtn" onClick={() => way(ways.apps)}><Icon id="share" />{t('В любое приложение')}</button>
+        {ways.chat && <button className="bigbtn" onClick={() => way(ways.chat!)}><Icon id="share" />{t('В чат Telegram')}</button>}
+        {ways.save && <button className="bigbtn" onClick={() => way(ways.save!)}><Icon id="download" />{t('Сохранить в телефон')}</button>}
+      </div>
+      : <button className="bigbtn" disabled={!url || busy} onClick={send}><Icon id="share" />{busy ? t('Загрузка…') : t('Отправить')}</button>}
     </Sheet>
   )
 }
