@@ -4,7 +4,7 @@
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { loadPageFont, pageFontFamily } from './fonts'
-import { inTelegram, isNative, type ShareOutcome } from './telegram'
+import { inTelegram, isNative } from './telegram'
 import { t as tx } from '../i18n'
 
 export interface ShareCard {
@@ -222,10 +222,12 @@ const base64 = (blob: Blob) => new Promise<string>((res, rej) => {
   r.readAsDataURL(blob)
 })
 
+const fileName = (kind: ShareCard['kind']) => (kind === 'ayah' ? 'ayah.png' : 'hadis.png')
+
 /** Отправить готовую картинку системным меню «Поделиться»; в обычном браузере без него — скачать.
  *  'unavailable' — отправить файл здесь нечем (часть телефонов в Telegram) */
-export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption: string): Promise<ShareOutcome> {
-  const name = kind === 'ayah' ? 'ayah.png' : 'hadis.png'
+export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption: string): Promise<'sent' | 'cancelled' | 'unavailable'> {
+  const name = fileName(kind)
   if (isNative) {
     // в приложении у встроенного браузера нет отправки файлов: кладём картинку во временную папку и отдаём системе
     try {
@@ -240,11 +242,16 @@ export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], text: caption }); return 'sent' } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled' }
   }
-  if (inTelegram) return 'unavailable' // отправки файлов нет, скачивание молча игнорируется — дальше способы из lib/tgShareImage
+  if (inTelegram) return 'unavailable' // скачивание файла из памяти Telegram молча игнорирует
+  downloadCardImage(blob, kind)
+  return 'sent'
+}
+
+/** Скачать картинку (обычный браузер) */
+export function downloadCardImage(blob: Blob, kind: ShareCard['kind']) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
-  a.href = url; a.download = name
+  a.href = url; a.download = fileName(kind)
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
-  return 'sent'
 }

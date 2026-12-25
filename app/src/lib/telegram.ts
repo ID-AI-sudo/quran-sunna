@@ -50,11 +50,9 @@ interface TgWebApp {
   openTelegramLink?(url: string): void
   openLink?(url: string, o?: { try_browser?: string }): void
   openInvoice?(url: string, cb?: (status: 'paid' | 'cancelled' | 'failed' | 'pending') => void): void
-  shareMessage?(id: string, cb?: (sent: boolean) => void): void
-  downloadFile?(p: { url: string; file_name: string }, cb?: (accepted: boolean) => void): void
   requestWriteAccess?(cb: (allowed: boolean) => void): void
-  onEvent(e: string, cb: (data?: { error?: string }) => void): void
-  offEvent(e: string, cb: (data?: { error?: string }) => void): void
+  onEvent(e: string, cb: () => void): void
+  offEvent(e: string, cb: () => void): void
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void }
   HapticFeedback: { impactOccurred(s: HapticStyle): void; selectionChanged(): void; notificationOccurred(t: 'success' | 'warning' | 'error'): void }
   CloudStorage: {
@@ -113,28 +111,11 @@ export const canPayStars = () => inTelegram && typeof wa!.openInvoice === 'funct
 /** Открыть окно оплаты по ссылке на счёт; ответ — чем кончилось */
 export const payInvoice = (url: string) => new Promise<'paid' | 'cancelled' | 'failed' | 'pending'>((res) => wa!.openInvoice!(url, res))
 
-/** Чем кончилась отправка; 'unavailable' — отправить здесь нечем или не вышло */
-export type ShareOutcome = 'sent' | 'cancelled' | 'unavailable'
-
-/** Умеет ли этот Telegram отправлять подготовленное ботом сообщение (Mini Apps 8.0+) */
-export const canShareMessage = () => at('8.0') && typeof wa!.shareMessage === 'function'
-
-/** Открыть выбор чата для сообщения, подготовленного ботом */
-export const shareMessage = (id: string) => new Promise<ShareOutcome>((res) => {
-  // причина отказа приходит событием, а в ответе — только «да/нет»
-  const onFail = (d?: { error?: string }) => done(d?.error === 'USER_DECLINED' ? 'cancelled' : 'unavailable')
-  const done = (r: ShareOutcome) => { wa!.offEvent('shareMessageFailed', onFail); res(r) }
-  wa!.onEvent('shareMessageFailed', onFail)
-  try { wa!.shareMessage!(id, (ok) => { if (ok) done('sent') }) } catch { done('unavailable') }
-})
-
-/** Умеет ли этот Telegram сохранять файл в телефон (Mini Apps 8.0+) */
-export const canSaveFile = () => at('8.0') && typeof wa!.downloadFile === 'function'
-/** Сохранить файл в телефон: Telegram сам спросит разрешение */
-export const saveFile = (url: string, name: string) => wa!.downloadFile!({ url, file_name: name })
-
-/** Открыть страницу в браузере телефона (не внутри Telegram); вызывать прямо по нажатию */
-export const openInBrowser = (url: string) => wa!.openLink!(url, { try_browser: 'chrome' })
+/** Открыть страницу в браузере телефона, а не внутри Telegram; вызывать прямо по нажатию */
+export function openInBrowser(url: string) {
+  if (at('6.1') && wa!.openLink) wa!.openLink(url, { try_browser: 'chrome' })
+  else window.open(url, '_blank')
+}
 
 let writeGranted = false
 /** Разрешил ли человек боту писать ему (без запроса) */

@@ -1560,6 +1560,11 @@ div.srow { cursor: pointer; }
 .shr-pick .bigbtn { margin: 0; }
 .shr-wrap { display: flex; justify-content: center; align-items: center; min-height: 240px; max-height: 52vh; overflow: hidden; margin: 6px 0 12px; touch-action: pan-y; }
 .shr-img { max-width: 100%; max-height: 52vh; border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.shr-page { min-height: 100dvh; box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.shr-page img { width: 100%; border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, .2); margin-bottom: 8px; }
+.shr-page .bigbtn { flex: none; }
+.shr-page .bigbtn:disabled { opacity: .45; }
+.shr-page .bigbtn.alt { background: var(--surface-2); color: var(--text); }
 .shr-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 14px; font-weight: 700; color: var(--text-2); }
 .shr-nav .sq { width: 48px; height: 48px; border-radius: 16px; background: var(--surface-2); display: grid; place-items: center; color: var(--text); }
 
