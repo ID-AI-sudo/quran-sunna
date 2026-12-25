@@ -13,4 +13,4 @@ export interface AyahActions {
   onBookmark: (key: string) => void
 }
 
-export interface ViewOpts { tajweed: boolean; translation: 'ku' | 'aa'; wbw: boolean }
+export interface ViewOpts { tajweed: boolean; translation: string; wbw: boolean }

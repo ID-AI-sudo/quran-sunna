@@ -1,3 +1,2 @@
-import type { Translation } from '../../../types/settings'
-
-export const TRANSLATIONS: Record<Translation, string> = { ku: 'Эльмир Кулиев', aa: 'Абу Адель' }
+// Переводы смыслов — каталог в lib/translations
+export { TRANSLATIONS } from '../../../lib/translations'

@@ -6,6 +6,7 @@ import { localFileUrl, useFiles } from '../lib/nativeFiles'
 import { ayahKey, loadReciteIndex, loadTiming, suraKey, surahUrl, timingNow } from '../lib/recite'
 import { glueOn, gluePos, glueSounding, glueStart, glueStop, glueSupported, glueToggle } from '../lib/glueAudio'
 import type { Reciter, PauseMode, MemoOptions, Sleep, SurahTiming } from '../types/player'
+import { t as tx } from '../i18n'
 export type { Reciter, PauseMode, MemoOptions, Sleep }
 
 // Плеер Корана. Чтец звучит одной цельной записью на всю суру — между аятами нет пауз и щелчков,
@@ -14,18 +15,35 @@ export type { Reciter, PauseMode, MemoOptions, Sleep }
 // останавливается в конце диапазона, а в заучивании повторяет аят или отрывок перемоткой к его началу.
 
 export const RECITERS: Record<string, Reciter> = {
-  alafasy: { name: 'Мишари аль-Афаси', ayahs: 'Alafasy_128kbps', glue: true },
-  husary: { name: 'Махмуд аль-Хусари', ayahs: 'Husary_128kbps' },
-  husary_m: { name: 'аль-Хусари (учебная, медленно)', ayahs: 'Husary_Muallim_128kbps' },
-  sudais: { name: 'Абдуррахман ас-Судайс', ayahs: 'Abdurrahmaan_As-Sudais_192kbps' },
-  shuraym: { name: 'Сауд аш-Шурайм', ayahs: 'Saood_ash-Shuraym_128kbps' },
-  shatri: { name: 'Абу Бакр аш-Шатри', ayahs: 'Abu_Bakr_Ash-Shaatree_128kbps' },
-  dosari: { name: 'Ясир ад-Даусари', ayahs: 'Yasser_Ad-Dussary_128kbps' },
-  muaiqly: { name: 'Махир аль-Муайкли', ayahs: 'MaherAlMuaiqly128kbps' },
-  juhani: { name: 'Абдуллах аль-Джухани', ayahs: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
-  qatami: { name: 'Насир аль-Катами', ayahs: 'Nasser_Alqatami_128kbps' },
-  ayman: { name: 'Аймен Сувейд', ayahs: 'Ayman_Sowaid_64kbps' },
-  luhaidan: { name: 'Мухаммад аль-Люхайдан' },
+  alafasy: { name: tx('Мишари аль-Афаси'), ayahs: 'Alafasy_128kbps', glue: true },
+  husary: { name: tx('Махмуд аль-Хусари'), ayahs: 'Husary_128kbps' },
+  husary_m: { name: tx('аль-Хусари (учебная, медленно)'), ayahs: 'Husary_Muallim_128kbps' },
+  sudais: { name: tx('Абдуррахман ас-Судайс'), ayahs: 'Abdurrahmaan_As-Sudais_192kbps' },
+  shuraym: { name: tx('Сауд аш-Шурайм'), ayahs: 'Saood_ash-Shuraym_128kbps' },
+  shatri: { name: tx('Абу Бакр аш-Шатри'), ayahs: 'Abu_Bakr_Ash-Shaatree_128kbps' },
+  dosari: { name: tx('Ясир ад-Даусари'), ayahs: 'Yasser_Ad-Dussary_128kbps' },
+  muaiqly: { name: tx('Махир аль-Муайкли'), ayahs: 'MaherAlMuaiqly128kbps' },
+  juhani: { name: tx('Абдуллах аль-Джухани'), ayahs: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
+  qatami: { name: tx('Насир аль-Катами'), ayahs: 'Nasser_Alqatami_128kbps' },
+  ayman: { name: tx('Аймен Сувейд'), ayahs: 'Ayman_Sowaid_64kbps' },
+  luhaidan: { name: tx('Мухаммад аль-Люхайдан') },
+  // новые чтецы (20.11.2026): сплошные записи mp3quran.net с разметкой аятов; ayahs — запасной путь на everyayah
+  abdulbasit: { name: tx('Абдуль-Басыт Абдус-Самад'), ayahs: 'Abdul_Basit_Murattal_192kbps' },
+  abdulbasit_m: { name: tx('Абдуль-Басыт Абдус-Самад (муджаввад)'), ayahs: 'Abdul_Basit_Mujawwad_128kbps' },
+  rifai: { name: tx('Хани ар-Рифаи'), ayahs: 'Hani_Rifai_192kbps' },
+  minshawi: { name: tx('Мухаммад Сиддик аль-Миншави'), ayahs: 'Minshawy_Murattal_128kbps' },
+  tablawi: { name: tx('Мухаммад ат-Таблауи'), ayahs: 'Mohammad_al_Tablaway_128kbps' },
+  hudhaify: { name: tx('Али аль-Хузайфи'), ayahs: 'Hudhaify_128kbps' },
+  basfar: { name: tx('Абдуллах Басфар'), ayahs: 'Abdullah_Basfar_192kbps' },
+  matroud: { name: tx('Абдуллах аль-Матруд'), ayahs: 'Abdullah_Matroud_128kbps' },
+  budair: { name: tx('Салах аль-Будаир'), ayahs: 'Salah_Al_Budair_128kbps' },
+  qahtani: { name: tx('Халид аль-Кахтани'), ayahs: 'Khaalid_Abdullaah_al-Qahtaanee_192kbps' },
+  bukhatir: { name: tx('Салах Бухатир'), ayahs: 'Salaah_AbdulRahman_Bukhatir_128kbps' },
+  jaber: { name: tx('Али Джабер'), ayahs: 'Ali_Jaber_64kbps' },
+  ayyub: { name: tx('Мухаммад Айюб'), ayahs: 'Muhammad_Ayyoub_128kbps' },
+  tunaiji: { name: tx('Халифа ат-Тунайджи'), ayahs: 'khalefa_al_tunaiji_64kbps' },
+  ghamdi: { name: tx('Саад аль-Гамиди') },
+  ajmi: { name: tx('Ахмад аль-Аджами'), ayahs: 'ahmed_ibn_ali_al_ajamy_128kbps' },
 }
 /** Сдвиги из настроек плеера: на сколько мс раньше границы гасим звук в конце аята и на сколько раньше начала аята включаем */
 const endLead = () => useSettings.getState().plEndCut
@@ -59,6 +77,8 @@ interface PlayerState {
   play: (queue: string[], start?: number, memo?: MemoOptions | null, opts?: { exact?: boolean }) => void
   toggle: () => void
   stop: () => void
+  /** выбрали другого чтеца: звучащий аят сразу начинается заново с ним (на паузе — при следующем «пуске») */
+  switchReciter: (r: string) => void
 }
 
 const el = new Audio()
@@ -111,7 +131,7 @@ async function sourceOf(rec: string, s: number): Promise<{ src: string; local: b
     }
   }
   const url = surahUrl(await loadReciteIndex(), rec, s)
-  if (!url) throw new Error('нет записи')
+  if (!url) throw new Error(tx('нет записи'))
   return { src: url, local: false }
 }
 
@@ -150,7 +170,15 @@ export const usePlayer = create<PlayerState>((set, get) => {
   let gen = 0 // номер запуска: устаревшие загрузки ничего не делают
   let busy = false // идёт загрузка/перемотка — конец аята пока не проверяем (иначе повтор сработает дважды)
 
+  /** чтеца сменили на паузе: загруженная запись — старая, «пуск» начнёт аят заново */
+  let stale = false
   const clearTimers = () => { clearTimeout(waitTimer); clearTimeout(edgeTimer); pending = null }
+  /** Начать текущий аят заново, не сбивая счёт повторов в заучивании */
+  function restart() {
+    const { queue, index, memo, exact, play } = get()
+    play(queue, index, memo, { exact })
+    if (memo) set({ memo })
+  }
 
   /** Конец суры: продолжать ли дальше (следующая сура / повтор) с учётом таймера сна */
   function surahEnd(): boolean {
@@ -199,7 +227,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
         // ни разметки, ни файлов аятов (аль-Люхайдан): отдельный аят не сыграть
         if (s0.memo || s0.queue.length === 1) {
           el.pause()
-          set({ status: 'paused', error: `У чтеца ${name} есть только запись суры целиком — для заучивания и повтора аятов выберите другого чтеца.` })
+          set({ status: 'paused', error: tx('У чтеца {name} есть только запись суры целиком — для заучивания и повтора аятов выберите другого чтеца.', { name }) })
           return
         }
         fromStart = true // обычное прослушивание — сура целиком с начала
@@ -225,7 +253,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
       if (get().status === 'paused') return // пока загружали, нажали паузу
       await el.play()
     } catch {
-      if (g === gen && !el.src.startsWith('data:')) set({ status: 'paused', error: 'Не удалось загрузить аудио. Проверьте интернет.' })
+      if (g === gen && !el.src.startsWith('data:')) set({ status: 'paused', error: tx('Не удалось загрузить аудио. Проверьте интернет.') })
     } finally {
       if (g === gen) busy = false
     }
@@ -333,7 +361,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
       })
       return
     }
-    set({ status: 'paused', error: 'Не удалось загрузить аудио. Проверьте интернет.' })
+    set({ status: 'paused', error: tx('Не удалось загрузить аудио. Проверьте интернет.') })
   }
   el.onended = () => {
     if (!file || el.src.startsWith('data:')) return
@@ -364,6 +392,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
     exact: false,
     error: null,
     play: (queue, start = 0, memo = null, opts) => {
+      stale = false
       applyRate(lessonRate ?? playerCfg.rate)
       window.dispatchEvent(new Event('quran-play')) // остановить аудио азкара, если играет
       glueStop()
@@ -386,7 +415,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
           gapMs: (d) => gapMs(d * 1000),
           show: (i, key) => { set({ index: i, current: key, status: glueSounding() ? 'playing' : 'paused' }); mediaSession(key) },
           done: finish,
-          fail: () => set({ status: 'paused', error: 'Не удалось загрузить аудио. Проверьте интернет.' }),
+          fail: () => set({ status: 'paused', error: tx('Не удалось загрузить аудио. Проверьте интернет.') }),
         })
         return
       }
@@ -396,6 +425,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
     },
     toggle: () => {
       const s = get()
+      if (stale && s.status === 'paused') return restart()
       if (glueOn()) { set({ status: glueToggle() ? 'playing' : 'paused' }); return }
       if (s.status === 'playing' || s.status === 'loading') {
         clearTimeout(waitTimer)
@@ -409,7 +439,20 @@ export const usePlayer = create<PlayerState>((set, get) => {
       set({ status: 'loading' })
       el.play().catch(() => startAt(s.index))
     },
+    switchReciter: (r) => {
+      setReciter(r)
+      const s = get()
+      if (!s.current || s.status === 'idle') return
+      if (s.status !== 'paused') return restart()
+      glueStop()
+      gen++
+      clearTimers()
+      el.pause()
+      stale = true
+      set({ error: null })
+    },
     stop: () => {
+      stale = false
       glueStop()
       gen++
       clearTimers()
@@ -439,7 +482,7 @@ function mediaSession(key: string) {
   // картинка на экране блокировки и в «Пункте управления» (без неё iPhone показывал иконку сайта — молнию из шаблона)
   const art = (f: string) => new URL(f, location.href).href
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: titleOf(key), artist: (RECITERS[reciter] ?? RECITERS.alafasy).name, album: 'Коран',
+    title: titleOf(key), artist: (RECITERS[reciter] ?? RECITERS.alafasy).name, album: tx('Коран'),
     artwork: [
       { src: art('./cover-256.jpg'), sizes: '256x256', type: 'image/jpeg' },
       { src: art('./cover-512.jpg'), sizes: '512x512', type: 'image/jpeg' },

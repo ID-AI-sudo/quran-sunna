@@ -4,6 +4,7 @@ import { BOT_REMIND } from '../lib/remindBot'
 import { haptic, tgWriteAccess } from '../lib/telegram'
 import { useStore } from '../store/settings'
 import './RemindAsk.css'
+import { t as tx } from '../i18n'
 
 /** Окошко посередине экрана в Telegram: «Включить напоминания?» Показывается один раз, когда человек освоился в приложении. */
 export function RemindAsk() {
@@ -34,22 +35,22 @@ export function RemindAsk() {
   }
 
   return (
-    <div className="ra-back" role="dialog" aria-modal="true" aria-label="Напоминания">
+    <div className="ra-back" role="dialog" aria-modal="true" aria-label={tx('Напоминания')}>
       <div className="ra-card">
         <div className="ra-ic" aria-hidden>🔔</div>
         {refused ? (
           <>
-            <h3>Не получилось включить</h3>
-            <p>Telegram не разрешил боту писать вам. Ничего страшного: позже включите напоминания в «Настройки → Напоминания» и нажмите «Разрешить», когда Telegram спросит.</p>
-            <button className="bigbtn" onClick={later}>Понятно</button>
+            <h3>{tx('Не получилось включить')}</h3>
+            <p>{tx('Telegram не разрешил боту писать вам. Ничего страшного: позже включите напоминания в «Настройки → Напоминания» и нажмите «Разрешить», когда Telegram спросит.')}</p>
+            <button className="bigbtn" onClick={later}>{tx('Понятно')}</button>
           </>
         ) : (
           <>
-            <h3>Включить напоминания?</h3>
-            <p>Бот пришлёт сообщение в Telegram: когда пора повторить выученное, про утренние и вечерние азкары, суру «Аль-Кахф» по пятницам и серию занятий.</p>
-            <p className="ra-small">Если сейчас не хотите — включите позже: «Настройки → Напоминания». Там же выбирается время, а любое напоминание можно выключить.</p>
-            <button className="bigbtn" disabled={busy} onClick={enable}>{busy ? 'Ждём ответа Telegram…' : 'Включить'}</button>
-            <button className="bigbtn ghost" disabled={busy} onClick={later}>Не сейчас</button>
+            <h3>{tx('Включить напоминания?')}</h3>
+            <p>{tx('Бот пришлёт сообщение в Telegram: когда пора повторить выученное, про утренние и вечерние азкары, суру «Аль-Кахф» по пятницам и серию занятий.')}</p>
+            <p className="ra-small">{tx('Если сейчас не хотите — включите позже: «Настройки → Напоминания». Там же выбирается время, а любое напоминание можно выключить.')}</p>
+            <button className="bigbtn" disabled={busy} onClick={enable}>{busy ? tx('Ждём ответа Telegram…') : tx('Включить')}</button>
+            <button className="bigbtn ghost" disabled={busy} onClick={later}>{tx('Не сейчас')}</button>
           </>
         )}
       </div>

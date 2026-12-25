@@ -9,10 +9,12 @@
 import { create } from 'zustand'
 import { Capacitor } from '@capacitor/core'
 import { cachedBuffer } from './net'
+import { t } from '../i18n'
 
 /** Какие шрифты вшиты в приложение из магазина (Android: обычный и с таджвидом; iPhone: только обычный). См. scripts/bundle-fonts.mjs */
 const platform = Capacitor.getPlatform()
-const BUNDLED = platform === 'android' ? ['v2', 'v4c'] : platform === 'ios' ? ['v2'] : []
+// Какие шрифты лежат внутри приложения. Сборка для Google Play кладёт только v2 (VITE_BUNDLED_FONTS=v2) — иначе файл больше 200 МБ
+const BUNDLED = import.meta.env.VITE_BUNDLED_FONTS ? String(import.meta.env.VITE_BUNDLED_FONTS).split(',') : platform === 'android' ? ['v2', 'v4c'] : platform === 'ios' ? ['v2'] : []
 export const isBundled = (variant: string) => BUNDLED.includes(variant)
 const localFont = (p: number, variant: string) => `${import.meta.env.BASE_URL}fonts/${variant}/p${p}.woff2`
 
@@ -59,7 +61,7 @@ export function loadPageFont(p: number, tajweed: boolean, theme: Theme): Promise
     const variant = fontVariant(tajweed, theme)
     const remote = () => cachedBuffer(fontKey(p, variant), fontUrl(p, variant))
     // вшитый шрифт берём из самого приложения (без интернета); если вдруг файла нет — как обычно из сети
-    const promise = (isBundled(variant) ? fetch(localFont(p, variant)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('нет файла')))).catch(remote) : remote())
+    const promise = (isBundled(variant) ? fetch(localFont(p, variant)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(t('нет файла'))))).catch(remote) : remote())
       .then((buf) => new FontFace(family, buf).load())
       .then((face) => {
         document.fonts.add(face)

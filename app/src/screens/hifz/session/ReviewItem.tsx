@@ -3,6 +3,7 @@ import { type QItem } from '../../../types/hifzQuran'
 import { haptic } from '../../../lib/telegram'
 import { useStore } from '../../../store/settings'
 import { Tell } from './Tell'
+import { t } from '../../../i18n'
 // Повторение отрывка
 
 export function ReviewItem({ item, onDone }: { item: QItem; onDone: () => void }) {
@@ -17,11 +18,11 @@ export function ReviewItem({ item, onDone }: { item: QItem; onDone: () => void }
     <div className="nml-body">
       <Tell item={item} review>
         <div className="hz-grades">
-          {btn('bad', 'Плохо')}
-          {btn('mid', 'Средне')}
-          {btn('good', 'Хорошо')}
+          {btn('bad', t('Плохо'))}
+          {btn('mid', t('Средне'))}
+          {btn('good', t('Хорошо'))}
         </div>
-        <p className="hz-tip">«Плохо» — запинался или забыл: отрывок начнётся сначала. «Средне» — с ошибками: тот же срок ещё раз.</p>
+        <p className="hz-tip">{t('«Плохо» — запинался или забыл: отрывок начнётся сначала. «Средне» — с ошибками: тот же срок ещё раз.')}</p>
       </Tell>
     </div>
   )

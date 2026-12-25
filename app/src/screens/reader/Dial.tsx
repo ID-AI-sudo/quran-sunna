@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent a
 import { Icon } from '../../components/Icon'
 import { TOTAL_PAGES } from '../../lib/data'
 import { haptic } from '../../lib/telegram'
+import { t } from '../../i18n'
 
 const TICK = 9
 
@@ -105,7 +106,7 @@ export function Dial({ page, juz, onChange, onOpenPicker }: { page: number; juz:
       onTouchStart={() => { touchedAt.current = Date.now() }} onTouchMove={() => { touchedAt.current = Date.now() }}>
       <div className="grip" />
       <button className="lbl" onPointerDown={(e) => e.stopPropagation()} onClick={onOpenPicker}>
-        <Icon id="up" />Стр. {shown}<em>Джуз {juz(shown)}</em>
+        <Icon id="up" />{t('Стр. {shown}', { shown })}<em>{t('Джуз {juz}', { juz: juz(shown) })}</em>
       </button>
       <div ref={ruler} className="ruler" onScroll={onScroll}>
         <div className="pad" style={{ width: pad }} />

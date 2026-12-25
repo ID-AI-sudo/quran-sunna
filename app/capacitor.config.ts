@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
   plugins: {
     LocalNotifications: { smallIcon: 'ic_stat_notify', iconColor: '#13704B' },
     SplashScreen: { launchAutoHide: true, launchShowDuration: 600, backgroundColor: '#0E1110' },
+    // Родной вход: Google (Android и iPhone) и Apple (iPhone). Остальные провайдеры в сборку не попадают
+    SocialLogin: { providers: { google: true, apple: true, facebook: false, twitter: false } },
   },
 }
 

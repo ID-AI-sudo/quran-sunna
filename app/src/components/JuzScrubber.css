@@ -1,15 +1,15 @@
 /* шкала джузов у правого края списка сур; выше боковой панели (z 19) и нижней панели (z 20) */
-.js { position: fixed; z-index: 30; right: var(--safe-right); top: calc(var(--content-top) + 150px); bottom: calc(var(--safe-bottom) + 108px); width: 34px; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+.js { position: fixed; z-index: 30; inset-inline-end: var(--safe-right); top: calc(var(--content-top) + 150px); bottom: calc(var(--safe-bottom) + 108px); width: 34px; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
 .js.on { opacity: 1; pointer-events: auto; }
 .js-track { position: absolute; inset: 0; touch-action: none; background: color-mix(in srgb, var(--surface) 88%, transparent); border-radius: 17px; box-shadow: 0 6px 22px rgba(0, 0, 0, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.js-mark { position: absolute; right: 0; left: 0; text-align: center; transform: translateY(-50%); font-size: 10px; font-weight: 800; color: var(--text-2); pointer-events: none; }
+.js-mark { position: absolute; inset-inline-end: 0; inset-inline-start: 0; text-align: center; transform: translateY(-50%); font-size: 10px; font-weight: 800; color: var(--text-2); pointer-events: none; }
 .js-mark.cur { opacity: 0; }
-.js-thumb { position: absolute; top: 0; left: 2px; right: 2px; height: 28px; border-radius: 14px; background: var(--gold); color: var(--on-gold); display: grid; place-items: center; font-size: 13px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); will-change: translate;
+.js-thumb { position: absolute; top: 0; inset-inline-start: 2px; inset-inline-end: 2px; height: 28px; border-radius: 14px; background: var(--gold); color: var(--on-gold); display: grid; place-items: center; font-size: 13px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); will-change: translate;
   /* положение — через translate (видеокарта, без пересчёта страницы); в покое плавно доезжает до своего джуза */
   translate: 0 calc(var(--y, 0px) - 50%); scale: 1; transition: translate .28s cubic-bezier(.22, 1, .36, 1), scale .15s ease; }
 /* палец на шкале: бегунок идёт прямо за пальцем (без задержки) и чуть увеличен */
 .js.held .js-thumb { scale: 1.12; transition: scale .15s ease; }
-.js-bubble { position: absolute; top: 0; right: 42px; translate: 0 calc(var(--y, 0px) - 50%); will-change: translate; background: var(--surface); border-radius: 16px; padding: 8px 14px; box-shadow: var(--shadow); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
+.js-bubble { position: absolute; top: 0; inset-inline-end: 42px; translate: 0 calc(var(--y, 0px) - 50%); will-change: translate; background: var(--surface); border-radius: 16px; padding: 8px 14px; box-shadow: var(--shadow); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
 .js-bubble b { display: block; font-size: 14px; font-weight: 800; }
 .js-bubble span { font-size: 12px; color: var(--text-2); }
 .js.held .js-bubble { opacity: 1; }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { setPlayback, setRecording } from '../lib/audioSession'
 import { attachMeter } from '../lib/micMeter'
+import { t as tx } from '../i18n'
 
 // Системное распознавание речи (Web Speech API): бесплатно, без своего сервера.
 // Работает не везде: в Telegram на iPhone и в некоторых оболочках его нет — тогда supported = false.
@@ -25,11 +26,11 @@ const Ctor = (): (new () => Rec) | null => {
 export const speechSupported = () => typeof window !== 'undefined' && !!Ctor()
 
 const ERRORS: Record<string, string> = {
-  'not-allowed': 'Нет доступа к микрофону — разрешите его в настройках.',
-  'service-not-allowed': 'Распознавание речи выключено на устройстве.',
-  'no-speech': 'Ничего не услышал — попробуйте ещё раз.',
-  'audio-capture': 'Микрофон не найден.',
-  network: 'Нет связи для распознавания речи.',
+  'not-allowed': tx('Нет доступа к микрофону — разрешите его в настройках.'),
+  'service-not-allowed': tx('Распознавание речи выключено на устройстве.'),
+  'no-speech': tx('Ничего не услышал — попробуйте ещё раз.'),
+  'audio-capture': tx('Микрофон не найден.'),
+  network: tx('Нет связи для распознавания речи.'),
 }
 
 export const BARS = 28
@@ -83,13 +84,13 @@ export function useSpeech(lang = 'ru-RU') {
       }
       setText((finals.current + interim).trim())
     }
-    r.onerror = (e) => { if (e.error !== 'aborted') setError(ERRORS[e.error] ?? 'Не удалось распознать речь.') }
+    r.onerror = (e) => { if (e.error !== 'aborted') setError(ERRORS[e.error] ?? tx('Не удалось распознать речь.')) }
     r.onend = () => {
       if (want.current) { try { r.start(); return } catch { /* не вышло — завершаем как обычно */ } }
       stopMeter(); setListening(false); if (finals.current.trim()) setText(finals.current.trim())
     }
     rec.current = r
-    try { r.start(); setListening(true) } catch { stopMeter(); setError('Не удалось включить микрофон.') }
+    try { r.start(); setListening(true) } catch { stopMeter(); setError(tx('Не удалось включить микрофон.')) }
   }, [lang, startMeter, stopMeter])
 
   const stop = useCallback(() => { want.current = false; rec.current?.stop() }, [])

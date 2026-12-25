@@ -5,6 +5,7 @@ import { Sheet, SheetHead } from '../../components/ui'
 import { autoCuts, baseOf, bodyWords, LONG3_WORDS, partsOf, ruWords, splitItem, type HifzItem, type Split } from '../../lib/hifz'
 import { haptic } from '../../lib/telegram'
 import { useStore } from '../../store/settings'
+import { t } from '../../i18n'
 
 /** Меньше стольких слов в части — разрез не ставим */
 const MIN_PART = 3
@@ -35,15 +36,15 @@ export function SplitControl({ item: given, onChange }: { item: HifzItem; onChan
     <>
       <div className="sortseg hz-split-seg">
         {presets.map((n) => (
-          <button key={n} className={!custom && partsOf(cur) === n ? 'on' : ''} onClick={() => !(!custom && partsOf(cur) === n) && pick(n)}>{n === 1 ? 'Целиком' : `${n} части`}</button>
+          <button key={n} className={!custom && partsOf(cur) === n ? 'on' : ''} onClick={() => !(!custom && partsOf(cur) === n) && pick(n)}>{n === 1 ? t('Целиком') : t('{n} части', { n })}</button>
         ))}
-        <button className={custom ? 'on' : ''} onClick={() => { haptic.tick(); setEdit(true) }}>{custom ? `Свои · ${partsOf(cur)}` : 'Свои…'}</button>
+        <button className={custom ? 'on' : ''} onClick={() => { haptic.tick(); setEdit(true) }}>{custom ? t('Свои · {partsOf}', { partsOf: partsOf(cur) }) : t('Свои…')}</button>
       </div>
       {ask !== null && (
         <div className="hz-ask">
-          <span>Прогресс по этому хадису начнётся заново.</span>
-          <button onClick={() => setAsk(null)}>Отмена</button>
-          <button className="go" onClick={() => apply(ask)}>Изменить</button>
+          <span>{t('Прогресс по этому хадису начнётся заново.')}</span>
+          <button onClick={() => setAsk(null)}>{t('Отмена')}</button>
+          <button className="go" onClick={() => apply(ask)}>{t('Изменить')}</button>
         </div>
       )}
       {edit && createPortal(<SplitEditor item={item} initial={custom ? cur : autoCuts(item, Math.max(2, partsOf(cur)))} onClose={() => setEdit(false)} onSave={(cuts) => { setEdit(false); pick(cuts.length ? cuts : 1) }} />, document.body)}
@@ -71,12 +72,12 @@ function SplitEditor({ item, initial, onClose, onSave }: { item: HifzItem; initi
   const preset = (k: number) => { haptic.tick(); setCuts(k > 1 ? autoCuts(item, k) : []) }
   return (
     <Sheet onClose={onClose} tall>
-      <SheetHead title="Свои части" sub={n > 1 ? `${n} ${n < 5 ? 'части' : 'частей'}` : 'Пока целиком'} onClose={onClose} />
-      <p className="hz-se-tip">Нажмите на слово — с него начнётся новая часть. Нажмите ещё раз, чтобы убрать разрез.</p>
+      <SheetHead title={t('Свои части')} sub={n > 1 ? `${n} ${n < 5 ? t('части') : t('частей')}` : t('Пока целиком')} onClose={onClose} />
+      <p className="hz-se-tip">{t('Нажмите на слово — с него начнётся новая часть. Нажмите ещё раз, чтобы убрать разрез.')}</p>
       <div className="hz-se-presets">
-        <span>Поровну:</span>
+        <span>{t('Поровну:')}</span>
         {[2, 3, 4].filter((k) => words.length >= k * 8).map((k) => <button key={k} onClick={() => preset(k)}>{k}</button>)}
-        <button onClick={() => preset(1)}>Сбросить</button>
+        <button onClick={() => preset(1)}>{t('Сбросить')}</button>
       </div>
       <div className="body hz-se-text">
         {item.ru.map((p, pi) => {
@@ -98,7 +99,7 @@ function SplitEditor({ item, initial, onClose, onSave }: { item: HifzItem; initi
         })}
       </div>
       <div className="hz-sheet-btns">
-        <button className="bigbtn" onClick={() => onSave(cuts)}><Icon id="check" />{n > 1 ? `Учить ${n} частями` : 'Учить целиком'}</button>
+        <button className="bigbtn" onClick={() => onSave(cuts)}><Icon id="check" />{n > 1 ? t('Учить {n} частями', { n }) : t('Учить целиком')}</button>
       </div>
     </Sheet>
   )
@@ -121,15 +122,15 @@ export function SplitBtn({ item, onChange }: { item: HifzItem; onChange: (parts:
   }
   return (
     <>
-      <button ref={btn} className={'hz-parts-btn' + (n > 1 ? ' on' : '')} onClick={() => (pos ? setPos(null) : open())} aria-label="Разделить на части">
+      <button ref={btn} className={'hz-parts-btn' + (n > 1 ? ' on' : '')} onClick={() => (pos ? setPos(null) : open())} aria-label={t('Разделить на части')}>
         <Icon id="rows" />{n > 1 && <b>{n}</b>}
       </button>
       {pos && createPortal(
         <>
           <div className="hz-pop-dim" onClick={() => setPos(null)} />
           <div className="hz-pop" style={{ left: pos.left, bottom: pos.bottom }}>
-            <b>Учить хадис</b>
-            <span>{n > 1 ? `Сейчас: ${Array.isArray(cur) ? 'свои части' : 'поровну'}, ${n} ${n < 5 ? 'части' : 'частей'}` : 'Сейчас: целиком'}</span>
+            <b>{t('Учить хадис')}</b>
+            <span>{n > 1 ? t('Сейчас: {n}, {n2} {n3}', { n: Array.isArray(cur) ? t('свои части') : t('поровну'), n2: n, n3: n < 5 ? t('части') : t('частей') }) : t('Сейчас: целиком')}</span>
             <SplitControl item={whole} onChange={(parts) => { setPos(null); onChange(parts) }} />
           </div>
         </>, document.body)}

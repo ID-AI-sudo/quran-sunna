@@ -5,6 +5,7 @@ import { parseQKey } from '../../lib/hifzQuran'
 import { learnedSurahs } from '../../lib/knownSurahs'
 import { plural } from '../../lib/plural'
 import { useStore } from '../../store/settings'
+import { t } from '../../i18n'
 
 const TOTAL_AYAHS = 6236
 
@@ -25,16 +26,16 @@ export function QuranStats() {
   const names = ids.slice(0, 8).map((s) => meta?.surahs[s - 1]?.name).filter(Boolean).join(', ')
   return (
     <section className="pf-card">
-      <div className="pf-ch"><b>Заучивание Корана</b><button onClick={() => nav('/hifz/quran')}>{started ? 'Открыть' : 'Начать'}</button></div>
+      <div className="pf-ch"><b>{t('Заучивание Корана')}</b><button onClick={() => nav('/hifz/quran')}>{started ? t('Открыть') : t('Начать')}</button></div>
       <div className="pf-bar two">
         <i className="a" style={{ width: `${(learned / TOTAL_AYAHS) * 100}%` }} />
         {started > learned && <i className="b" style={{ width: `${((started - learned) / TOTAL_AYAHS) * 100}%` }} />}
       </div>
-      <div className="pf-kv"><span>Заучено сур</span><b>{ids.length} из 114</b></div>
-      <div className="pf-kv"><span>Выучено аятов</span><b>{learned} {plural(learned, 'аят', 'аята', 'аятов')}</b></div>
-      {started > learned && <div className="pf-kv"><span>В повторении</span><b>{started - learned} {plural(started - learned, 'аят', 'аята', 'аятов')}</b></div>}
-      {ids.length > 0 && <div className="pf-small">{names}{ids.length > 8 ? ` и ещё ${ids.length - 8}` : ''}</div>}
-      {started === 0 && <div className="pf-small">Отметьте суры, которые уже знаете, в разделе «Заучивание → Коран».</div>}
+      <div className="pf-kv"><span>{t('Заучено сур')}</span><b>{t('{ids} из 114', { ids: ids.length })}</b></div>
+      <div className="pf-kv"><span>{t('Выучено аятов')}</span><b>{learned} {plural(learned, 'аят', 'аята', 'аятов')}</b></div>
+      {started > learned && <div className="pf-kv"><span>{t('В повторении')}</span><b>{started - learned} {plural(started - learned, 'аят', 'аята', 'аятов')}</b></div>}
+      {ids.length > 0 && <div className="pf-small">{names}{ids.length > 8 ? t(' и ещё {n}', { n: ids.length - 8 }) : ''}</div>}
+      {started === 0 && <div className="pf-small">{t('Отметьте суры, которые уже знаете, в разделе «Заучивание → Коран».')}</div>}
     </section>
   )
 }

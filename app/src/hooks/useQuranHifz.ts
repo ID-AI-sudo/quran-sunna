@@ -5,6 +5,7 @@ import { dayNum } from '../lib/hifz'
 import { nextStart, passageFrom, qSet, remainingWords, setProgress } from '../lib/hifzQuran'
 import { type QSet } from '../types/hifzQuran'
 import { dayStr, useStore } from '../store/settings'
+import { t as tx } from '../i18n'
 // Заучивание Корана: что на сегодня, следующий отрывок, цель
 
 /** Что на сегодня в Коране: отрывки на повтор и сколько новых аятов осталось по плану */
@@ -53,7 +54,7 @@ export function useTarget(surahs: Surah[]) {
   const st = useStore()
   const count = (s: number) => surahs[s - 1].ayahs
   const t = st.qhGoal?.t ?? (st.qhPos && !qSet(st.qhSet, st.qhMy).ranges.some((r) => r.s === st.qhPos!.s) ? 's:' + st.qhPos.s : 'set:' + st.qhSet)
-  const set: QSet = t.startsWith('s:') ? { id: t, name: 'Сура ' + surahs[+t.slice(2) - 1].name, ar: '', short: '', sub: '', ranges: [{ s: +t.slice(2) }] } : qSet(t.slice(4), st.qhMy)
+  const set: QSet = t.startsWith('s:') ? { id: t, name: tx('Сура ') + surahs[+t.slice(2) - 1].name, ar: '', short: '', sub: '', ranges: [{ s: +t.slice(2) }] } : qSet(t.slice(4), st.qhMy)
   const wordsOf = useWordsOf([...new Set(set.ranges.map((r) => r.s))])
   return { t, set, ...setProgress(st.qhifz, set, count), rem: remainingWords(st.qhifz, set, wordsOf) }
 }

@@ -4,6 +4,7 @@ import { conceptsOfAyah, loadConcepts } from '../../../lib/concepts'
 import { rememberReaderSpot } from '../../../lib/readerSpot'
 import { buildTopicTree, loadTopics, topicPath, topicsOfAyah, type TopicTree } from '../../../lib/topics'
 import type { Concept, Topic } from '../../../types/concepts'
+import { t as tx } from '../../../i18n'
 
 /** «О ком и о чём в аяте»: понятия (люди, места, существа…) из этого аята; нажатие открывает их в разделе «Слова Корана» */
 export function AyahConcepts({ surah, ayah, topics: showTopics = true, concepts: showConcepts = true }: { surah: number; ayah: number; topics?: boolean; concepts?: boolean }) {
@@ -28,13 +29,13 @@ export function AyahConcepts({ surah, ayah, topics: showTopics = true, concepts:
     <>
       {shownTopics.length > 0 && (
         <>
-          <div className="as-label">Темы аята</div>
+          <div className="as-label">{tx('Темы аята')}</div>
           <div className="fw-chips">
             {shownTopics.map(({ t, path }) => <button key={t.i} onClick={() => { rememberReaderSpot(surah, ayah, true); nav('/meaning', { state: { topic: t.i } }) }}>{path}</button>)}
           </div>
         </>
       )}
-      {shownConcepts.length > 0 && <div className="as-label">О ком и о чём в аяте</div>}
+      {shownConcepts.length > 0 && <div className="as-label">{tx('О ком и о чём в аяте')}</div>}
       <div className="fw-chips">
         {shownConcepts.slice(0, 12).map((c) => <button key={c.i} onClick={() => { rememberReaderSpot(surah, ayah, true); nav('/meaning', { state: { concept: c.i } }) }}>{c.ru}</button>)}
       </div>

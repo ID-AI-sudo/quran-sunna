@@ -1,12 +1,14 @@
 // Темы Корана (смыслы): данные public/data/topics.json (собирает scripts/build-topics.py из тематического указателя QUL).
 import { DATA_BASE } from './data'
 import type { Topic } from '../types/concepts'
+import { loadMeaningPack } from './meaningLang'
 
 let all: Promise<Topic[] | null> | null = null
 /** Все темы одним списком (около 650, грузятся один раз) */
 export function loadTopics() {
   if (!all) {
-    all = fetch(DATA_BASE + 'topics.json').then((r) => (r.ok ? (r.json() as Promise<Topic[]>) : null)).catch(() => null)
+    all = Promise.all([fetch(DATA_BASE + 'topics.json').then((r) => (r.ok ? (r.json() as Promise<Topic[]>) : null)).catch(() => null), loadMeaningPack()])
+      .then(([list, pk]) => (list && pk ? list.map((t) => ({ ...t, ru: pk.t[t.i] ?? t.ru })) : list))
     all.then((r) => { if (!r) all = null })
   }
   return all

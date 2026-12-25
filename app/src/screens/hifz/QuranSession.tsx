@@ -14,6 +14,7 @@ import { LearnItem } from './session/LearnItem'
 import { ReviewItem } from './session/ReviewItem'
 import { GearSheet } from './session/GearSheet'
 import { Finish } from './session/Finish'
+import { t } from '../../i18n'
 
 // Урок заучивания отрывка Корана (learn) и повторение (review).
 //  learn:  слушать и читать → [видно слово через одно / через два] → [продолжи аят] → по памяти (виден перевод) → «Запомнил»
@@ -73,12 +74,12 @@ function QuranSession({ mode }: { mode: 'learn' | 'review' }) {
   return (
     <div className="nml hz-s">
       <div className="azc-top">
-        <button className="icon-btn" onClick={() => nav(-1)} aria-label="Назад"><Icon id="close" /></button>
-        <div className="ttl"><b>{mode === 'learn' ? 'Новый отрывок' : 'Повторение'}</b><span>{queue && item ? `${name(item.s)} · ${item.a === item.b ? `аят ${item.a}` : `${item.a}–${item.b}`}${mode === 'review' ? ` · ${done + 1} из ${done + queue.length}` : ''}` : 'Коран'}</span></div>
-        <button className="icon-btn" onClick={() => { haptic.tap(); setGear(true) }} aria-label="Настройки"><Icon id="gear" /></button>
+        <button className="icon-btn" onClick={() => nav(-1)} aria-label={t('Назад')}><Icon id="close" /></button>
+        <div className="ttl"><b>{mode === 'learn' ? t('Новый отрывок') : t('Повторение')}</b><span>{queue && item ? `${name(item.s)} · ${item.a === item.b ? t('аят {a}', { a: item.a }) : `${item.a}–${item.b}`}${mode === 'review' ? t(' · {n} из {n2}', { n: done + 1, n2: done + queue.length }) : ''}` : t('Коран')}</span></div>
+        <button className="icon-btn" onClick={() => { haptic.tap(); setGear(true) }} aria-label={t('Настройки')}><Icon id="gear" /></button>
       </div>
       {gear && <GearSheet onClose={() => setGear(false)} />}
-      {!queue ? <div className="loading">Загрузка…</div>
+      {!queue ? <div className="loading">{t('Загрузка…')}</div>
         : !item ? <Finish mode={mode} count={done} />
           : mode === 'learn' ? <LearnItem key={item.key} item={item} onDone={next} />
             : <ReviewItem key={item.key} item={item} onDone={next} />}

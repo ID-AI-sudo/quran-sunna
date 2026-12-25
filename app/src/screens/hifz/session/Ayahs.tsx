@@ -1,3 +1,4 @@
+import { wbwAvailable } from '../../../lib/data'
 import { useEffect, useRef, useState } from 'react'
 import { type QItem } from '../../../types/hifzQuran'
 import { haptic } from '../../../lib/telegram'
@@ -9,8 +10,7 @@ import { useWbw } from '../../../hooks/useWbw'
 /** Аяты отрывка с переводом (по настройке — и пословным); hide — какие слова скрыты (нажатие — подсмотреть) */
 export function Ayahs({ item, hide }: { item: QItem; hide?: (a: QItem['ayahs'][number], i: number) => boolean }) {
   const tajweed = useStore((s) => s.tajweed)
-  const tr = useStore((s) => s.translation)
-  const wbw = useStore((s) => s.qhWbw)
+  const wbw = useStore((s) => s.qhWbw) && wbwAvailable()
   const words = useWbw(item.s)
   const current = usePlayer((s) => s.current)
   const box = useRef<HTMLDivElement>(null)
@@ -32,7 +32,7 @@ export function Ayahs({ item, hide }: { item: QItem; hide?: (a: QItem['ayahs'][n
         <div key={a.n} className={'qh-ayah' + (current === `${item.s}:${a.n}` ? ' playing' : '')}>
           <AyahWords a={a} tajweed={tajweed} ayahKey={`${item.s}:${a.n}`} tr={wbw ? words?.[a.n - 1] ?? null : undefined}
             hide={hide ? (i) => hide(a, i) && !shown.has(`${a.n}.${i}`) : undefined} onPeek={(i) => peek(`${a.n}.${i}`)} />
-          <div className="qh-tr"><b>{a.n}</b>{tr === 'aa' ? a.aa : a.ku}</div>
+          <div className="qh-tr"><b>{a.n}</b>{a.tr}</div>
         </div>
       ))}
     </div>

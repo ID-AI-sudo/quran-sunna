@@ -1,14 +1,22 @@
 // Раздел «99 имён Аллаха»: public/data/names.json (см. scripts/build-names.py)
 // Источник: Са‘ид аль-Кахтани, «Толкование прекрасных имён Аллаха в свете Корана и Сунны» (пер. Э. Кулиева)
-import { DATA_BASE } from './data'
+import { DATA_BASE, dataUrl } from './data'
+import { currentLang } from '../i18n'
 import { cachedJson, dataKey } from './net'
 import type { AllahName, NameGroup, NamesData } from '../types/names'
 export type { AllahName, NameGroup, NamesData }
 
-const NAMES_VERSION = 1
+export const NAMES_VERSION = 1
+// значения и транскрипция на языке интерфейса: public/data/names-lang/<язык>.json (scripts/build-names-lang.py);
+// чеченский — пока по-русски; толкования (groups) — только по-русски
+const NAME_LANGS = ['en', 'tr', 'kk', 'uz', 'tt', 'uk', 'ar']
 let cache: Promise<NamesData> | null = null
 export function loadNames(): Promise<NamesData> {
-  cache ??= cachedJson<NamesData>(dataKey(`names.json?v=${NAMES_VERSION}`), `${DATA_BASE}names.json?v=${NAMES_VERSION}`)
+  const lang = currentLang()
+  const base = cachedJson<NamesData>(dataKey(`names.json?v=${NAMES_VERSION}`), `${DATA_BASE}names.json?v=${NAMES_VERSION}`)
+  const path = `names-lang/${lang}.json?v=${NAMES_VERSION}`
+  cache ??= !NAME_LANGS.includes(lang) ? base : Promise.all([base, cachedJson<Record<string, [string, string]>>(dataKey(path), dataUrl(path)).catch(() => null)])
+    .then(([d, o]) => !o ? d : { ...d, names: d.names.map((n) => o[n.n] ? { ...n, tr: lang === 'ar' ? '' : o[n.n][0] || n.tr, st: o[n.n][0] || lang === 'ar' ? -1 : n.st, ru: o[n.n][1] } : n) })
   cache.catch(() => { cache = null })
   return cache
 }

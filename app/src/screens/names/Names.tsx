@@ -5,6 +5,7 @@ import { Tour } from '../../components/Tour'
 import { TabBar } from '../../components/ui'
 import { loadNames, type AllahName, type NamesData } from '../../lib/names'
 import { useStore } from '../../store/settings'
+import { t } from '../../i18n'
 
 type Filter = 'all' | 'learned' | 'new'
 const memory = { filter: 'all' as Filter, grid: true, top: 0 }
@@ -42,15 +43,15 @@ export default function Names() {
   return (
     <div className="screen az nm" ref={screen} onScroll={(e) => { memory.top = e.currentTarget.scrollTop }}>
       <div className="sticky-title">
-        {q === null ? <h1>99 имён</h1> : (
+        {q === null ? <h1>{t('99 имён')}</h1> : (
           <div className="search" style={{ flex: 1, margin: '0 12px 0 0' }}>
             <Icon id="search" />
-            <input autoFocus placeholder="Имя или значение" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input autoFocus placeholder={t('Имя или значение')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         )}
         <div style={{ display: 'flex', gap: 8 }}>
-          {q === null && <button className="icon-btn" onClick={() => setGrid(!grid)} aria-label={grid ? 'Списком' : 'Плитками'}><Icon id={grid ? 'rows' : 'grid'} /></button>}
-          <button className="icon-btn" onClick={() => setQ(q === null ? '' : null)} aria-label="Поиск"><Icon id={q === null ? 'search' : 'close'} /></button>
+          {q === null && <button className="icon-btn" onClick={() => setGrid(!grid)} aria-label={grid ? t('Списком') : t('Плитками')}><Icon id={grid ? 'rows' : 'grid'} /></button>}
+          <button className="icon-btn" onClick={() => setQ(q === null ? '' : null)} aria-label={t('Поиск')}><Icon id={q === null ? 'search' : 'close'} /></button>
         </div>
       </div>
 
@@ -62,27 +63,27 @@ export default function Names() {
               <span>{k}</span>
             </div>
             <div className="t">
-              <b>{k === 99 ? 'Все имена выучены — машаАллах!' : k ? `Выучено ${k} из 99` : 'Выучите прекрасные имена'}</b>
-              <span>«У Аллаха девяносто девять имён… Кто запомнит их, войдёт в Рай» (аль-Бухари, Муслим)</span>
+              <b>{k === 99 ? t('Все имена выучены — машаАллах!') : k ? t('Выучено {k} из 99', { k }) : t('Выучите прекрасные имена')}</b>
+              <span>{t('«У Аллаха девяносто девять имён… Кто запомнит их, войдёт в Рай» (аль-Бухари, Муслим)')}</span>
             </div>
           </div>
           <div className="nm-hero-btns">
-            <button onClick={() => nav('/names/learn?mode=cards')}><Icon id="page" />Карточки</button>
-            <button onClick={() => nav('/names/learn?mode=quiz')}><Icon id="check" />Тест</button>
+            <button onClick={() => nav('/names/learn?mode=cards')}><Icon id="page" />{t('Карточки')}</button>
+            <button onClick={() => nav('/names/learn?mode=quiz')}><Icon id="check" />{t('Тест')}</button>
           </div>
         </div>
       )}
 
       <div className="az-tabs">
         <div className="sortseg">
-          <button className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>Все</button>
-          <button className={filter === 'learned' ? 'on' : ''} onClick={() => setFilter('learned')}>Выучил{k ? ` · ${k}` : ''}</button>
-          <button className={filter === 'new' ? 'on' : ''} onClick={() => setFilter('new')}>Не выучил</button>
+          <button className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>{t('Все')}</button>
+          <button className={filter === 'learned' ? 'on' : ''} onClick={() => setFilter('learned')}>{t('Выучил')}{k ? ` · ${k}` : ''}</button>
+          <button className={filter === 'new' ? 'on' : ''} onClick={() => setFilter('new')}>{t('Не выучил')}</button>
         </div>
       </div>
       <div style={{ height: 8 }} />
 
-      {!data && <div className="loading">Загрузка…</div>}
+      {!data && <div className="loading">{t('Загрузка…')}</div>}
       {data && (grid ? (
         <div className="nm-grid">
           {list.map((n) => (
@@ -103,13 +104,13 @@ export default function Names() {
           <div className="nm-ar-s">{n.ar}</div>
         </button>
       )))}
-      {data && list.length === 0 && <div className="empty">{filter === 'learned' ? 'Пока ни одного выученного имени' : 'Ничего не найдено'}</div>}
+      {data && list.length === 0 && <div className="empty">{filter === 'learned' ? t('Пока ни одного выученного имени') : t('Ничего не найдено')}</div>}
       <TabBar />
       {q === null && <Tour id="names" ready={!!data} steps={[
-        { el: '.nm-hero', title: 'Ваш прогресс', text: 'Сколько из 99 имён Аллаха вы уже выучили.' },
-        { el: '.nm-hero-btns', title: 'Карточки и тест', text: 'Учите имена по карточкам и проверяйте себя тестом.' },
-        { el: '.az-tabs .sortseg', title: 'Фильтр', text: 'Все имена, только выученные или ещё не выученные.' },
-        { el: '[aria-label="Списком"], [aria-label="Плитками"]', title: 'Вид', text: 'Плитками или списком. Нажмите на имя — откроется его объяснение.' },
+        { el: '.nm-hero', title: t('Ваш прогресс'), text: t('Сколько из 99 имён Аллаха вы уже выучили.') },
+        { el: '.nm-hero-btns', title: t('Карточки и тест'), text: t('Учите имена по карточкам и проверяйте себя тестом.') },
+        { el: '.az-tabs .sortseg', title: t('Фильтр'), text: t('Все имена, только выученные или ещё не выученные.') },
+        { el: `[aria-label="${t('Списком')}"], [aria-label="${t('Плитками')}"]`, title: t('Вид'), text: t('Плитками или списком. Нажмите на имя — откроется его объяснение.') },
       ]} />}
     </div>
   )

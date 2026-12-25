@@ -1,5 +1,6 @@
 import { tgUser } from './telegram'
 import { useStore } from '../store/settings'
+import { t } from '../i18n'
 
 /** Имя и фото человека: своё (если менял в «Профиле») или из Telegram; иначе «Гость» */
 export function useProfile() {
@@ -7,11 +8,11 @@ export function useProfile() {
   const photo = useStore((s) => s.profPhoto)
   const u = tgUser()
   const tgName = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : ''
-  const full = name.trim() || tgName || 'Гость'
+  const full = name.trim() || tgName || t('Гость')
   return {
     full,
     first: name.trim() ? name.trim().split(/\s+/)[0] : u?.first_name ?? '',
-    initial: (name.trim() || u?.first_name || 'А')[0].toUpperCase(),
+    initial: (name.trim() || u?.first_name || t('А'))[0].toUpperCase(),
     photo: photo || u?.photo_url || '',
     username: u?.username,
     own: !!(name.trim() || photo),
@@ -31,7 +32,7 @@ export function resizeAvatar(file: File): Promise<string> {
       URL.revokeObjectURL(url)
       resolve(c.toDataURL('image/jpeg', 0.85))
     }
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('не картинка')) }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(t('не картинка'))) }
     img.src = url
   })
 }

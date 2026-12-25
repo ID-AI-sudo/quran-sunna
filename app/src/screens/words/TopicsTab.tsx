@@ -6,6 +6,7 @@ import { POPULAR_TOPICS, TOPIC_TILES } from '../../lib/topicTiles'
 import { plural } from '../../lib/plural'
 import type { Topic } from '../../types/concepts'
 import { ConceptVerses } from './ConceptVerses'
+import { t as tx } from '../../i18n'
 
 const SHOW = 60 // сколько номеров аятов показываем сразу
 interface View { title: string; ids: number[]; crumb?: string }
@@ -36,8 +37,8 @@ export function TopicsTab({ focus }: { focus?: number | null }) {
     return list.filter((t) => t.ru.toLowerCase().replace(/ё/g, 'е').includes(s)).slice(0, 40)
   }, [q, list, tree])
 
-  if (list === undefined) return <div className="loading">Загрузка…</div>
-  if (!list || !tree) return <div className="empty">Не удалось загрузить темы</div>
+  if (list === undefined) return <div className="loading">{tx('Загрузка…')}</div>
+  if (!list || !tree) return <div className="empty">{tx('Не удалось загрузить темы')}</div>
 
   const toggle = (id: number) => setOpen((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n })
   const exists = (id: number) => tree.byId.has(id)
@@ -46,7 +47,7 @@ export function TopicsTab({ focus }: { focus?: number | null }) {
   if (view) {
     return (
       <>
-        <button className="tp-back" onClick={() => setView(null)}><Icon id="back" />Все темы</button>
+        <button className="tp-back" onClick={() => setView(null)}><Icon id="back" />{tx('Все темы')}</button>
         {view.crumb && <div className="tp-crumb">{view.crumb}</div>}
         <h3 className="tp-title">{view.title}</h3>
         {view.ids.filter(exists).map((id) => <TopicNode key={id} t={tree.byId.get(id)!} tree={tree} depth={0} open={open} toggle={toggle} />)}
@@ -59,31 +60,31 @@ export function TopicsTab({ focus }: { focus?: number | null }) {
     <>
       <div className="search" style={{ margin: '0 0 8px' }}>
         <Icon id="search" />
-        <input placeholder="Терпение, развод, молитва…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input placeholder={tx('Терпение, развод, молитва…')} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {results ? (
         <>
-          {results.length === 0 && <div className="empty">Ничего не найдено</div>}
+          {results.length === 0 && <div className="empty">{tx('Ничего не найдено')}</div>}
           {results.map((t) => {
             const n = tree.total(t.i).length
             const path = topicPath(tree, t.i)
             return (
               <button key={t.i} className="tp-res" onClick={() => show({ title: t.ru, ids: [t.i], crumb: path.slice(0, -1).map((x) => x.ru).join(' › ') }, [t.i])}>
                 <b>{t.ru}</b>
-                <span>{path.slice(-3, -1).map((x) => x.ru).join(' › ') || 'Раздел'}{n ? ` · ${n} ${plural(n, 'аят', 'аята', 'аятов')}` : ''}</span>
+                <span>{path.slice(-3, -1).map((x) => x.ru).join(' › ') || tx('Раздел')}{n ? ` · ${n} ${plural(n, 'аят', 'аята', 'аятов')}` : ''}</span>
               </button>
             )
           })}
         </>
       ) : (
         <>
-          <div className="group-t">Часто ищут</div>
+          <div className="group-t">{tx('Часто ищут')}</div>
           <div className="fw-chips">
             {POPULAR_TOPICS.filter((p) => exists(p.id)).map((p) => (
               <button key={p.id} onClick={() => show({ title: tree.byId.get(p.id)!.ru, ids: [p.id], crumb: topicPath(tree, p.id).slice(0, -1).map((x) => x.ru).join(' › ') }, [p.id])}>{p.label}</button>
             ))}
           </div>
-          <div className="group-t">Разделы</div>
+          <div className="group-t">{tx('Разделы')}</div>
           <div className="tp-tiles">
             {TOPIC_TILES.map((t) => {
               const ids = t.ids.filter(exists)
@@ -125,7 +126,7 @@ function TopicNode({ t, tree, depth, open, toggle }: { t: Topic; tree: TopicTree
               {t.a.length > 3 && (
                 <div className="wd-refs" style={{ marginTop: 8 }}>
                   {refs.map((k) => <button key={k} onClick={() => { const [s, a] = k.split(':'); nav(`/read/${s}?a=${a}&from=link`) }}>{k}</button>)}
-                  {!all && t.a.length > SHOW && <button className="more" onClick={() => setAll(true)}>ещё {t.a.length - SHOW}</button>}
+                  {!all && t.a.length > SHOW && <button className="more" onClick={() => setAll(true)}>{tx('ещё {n}', { n: t.a.length - SHOW })}</button>}
                 </div>
               )}
             </>

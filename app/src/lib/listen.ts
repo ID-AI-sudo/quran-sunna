@@ -2,6 +2,7 @@
 import { useStore } from '../store/settings'
 import { playerCfg, setMediaTitle, setReciter, usePlayer } from '../store/player'
 import type { Surah } from './data'
+import { t } from '../i18n'
 
 let counts: number[] = []
 
@@ -21,7 +22,7 @@ export function listenSurah(surahs: Surah[], sid: number, from?: number) {
   counts = surahs.map((s) => s.ayahs)
   const st = useStore.getState()
   setReciter(st.reciter)
-  setMediaTitle((k) => { const [a, b] = k.split(':'); return `${surahs[+a - 1].name}, аят ${b}` })
+  setMediaTitle((k) => { const [a, b] = k.split(':'); return t('{name}, аят {b}', { name: surahs[+a - 1].name, b }) })
   const f = from ?? resumeAyah(sid, sr.ayahs)
   usePlayer.getState().play(Array.from({ length: sr.ayahs - f + 1 }, (_, i) => `${sid}:${f + i}`), 0)
 }
@@ -37,11 +38,15 @@ export function initPlayerSettings() {
   apply()
   playerCfg.surahCount = (n) => counts[n - 1] ?? 0
   useStore.subscribe(apply)
+  // выбрали другого чтеца где угодно (плеер, урок, настройки) — плеер переходит на него сразу
+  useStore.subscribe((s, prev) => { if (s.reciter !== prev.reciter) usePlayer.getState().switchReciter(s.reciter) })
   // место остановки: запоминаем, когда плеер встал на паузу или закончил (не на каждом аяте — облако не любит частые записи)
   let last: string | null = null
   usePlayer.subscribe((p) => {
+    // заучивание и проверка отдельных аятов (exact) место прослушивания суры не трогают
+    if (p.memo || (p.exact && p.current)) { last = null; return }
     if (p.current) last = p.current
-    if (p.memo || !last) return
+    if (!last) return
     if (p.status === 'paused' || p.status === 'idle') {
       const [s, a] = last.split(':').map(Number)
       const st = useStore.getState()

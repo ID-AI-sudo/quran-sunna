@@ -3,6 +3,7 @@ import { splitAudio } from './audioChunks'
 import { tgInitData } from './telegram'
 import { getVoiceContext } from './voiceContext'
 import { useStore } from '../store/settings'
+import { t } from '../i18n'
 
 const ENDPOINT = 'https://ynqbnqkihojqlawhhiqg.supabase.co/functions/v1/stt-check'
 
@@ -28,7 +29,7 @@ export async function transcribe(blob: Blob, model = 'whisper-large-v3', lang: '
   form.append('init', tgInitData()) // подпись Telegram: по ней считаются лимиты
   const r = await fetch(ENDPOINT, { method: 'POST', body: form })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw Object.assign(new Error(j.error || `Ошибка ${r.status}`), { limit: !!j.limit, paywall: !!j.paywall })
+  if (!r.ok) throw Object.assign(new Error(j.error || t('Ошибка {status}', { status: r.status })), { limit: !!j.limit, paywall: !!j.paywall })
   return { text: String(j.text ?? ''), verify: Array.isArray(j.verify) ? (j.verify as VerifyItem[]) : null }
 }
 
@@ -45,7 +46,7 @@ export async function createInvoice(plan: string): Promise<string> {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'invoice', plan, initData: tgInitData() }),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok || !j.url) throw new Error(j.error || `Ошибка ${r.status}`)
+  if (!r.ok || !j.url) throw new Error(j.error || t('Ошибка {status}', { status: r.status }))
   return String(j.url)
 }
 
@@ -65,7 +66,7 @@ export interface VoiceAccessInfo { paywall: boolean; can: boolean; free_left?: n
 export async function fetchAccess(): Promise<VoiceAccessInfo> {
   const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'access', init: tgInitData() }) })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j.error || `Ошибка ${r.status}`)
+  if (!r.ok) throw new Error(j.error || t('Ошибка {status}', { status: r.status }))
   return j
 }
 
@@ -78,6 +79,6 @@ export async function judgeWords(ref: string, said: string, flagged: Flagged[], 
     body: JSON.stringify({ action: 'judge', ref, said, flagged, syn, lang, init: tgInitData() }),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j.error || `Ошибка ${r.status}`)
+  if (!r.ok) throw new Error(j.error || t('Ошибка {status}', { status: r.status }))
   return Array.isArray(j.accept) ? j.accept : []
 }

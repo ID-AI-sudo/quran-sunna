@@ -14,6 +14,7 @@ import type { MushafPage } from '../../../types/quran'
 import { SurahStoryButton, useAsbabIndex } from '../Asbab'
 import { useKulievIndex } from '../Kuliev'
 import { Bismillah } from './Bismillah'
+import { t as tx } from '../../../i18n'
 
 // ---------- Режим «Мусхаф»: печатная страница ----------
 
@@ -157,7 +158,7 @@ export const MushafView = memo(function MushafView({ page, tajweed, playing, onA
     if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 8) cancelHold()
   }
 
-  if (!mp || !ready) return <div className="mus"><div className="loading">Загрузка страницы…</div></div>
+  if (!mp || !ready) return <div className="mus"><div className="loading">{tx('Загрузка страницы…')}</div></div>
   const family = pageFont(page, tajweed, theme)
   return (
     <div className={'mus' + (scroll || tall ? ' scroll' : '')}>
@@ -185,7 +186,7 @@ export const MushafView = memo(function MushafView({ page, tajweed, playing, onA
         <div className={'mw-tip' + (tip.top < 130 ? ' below' : '')} style={{ left: Math.min(Math.max(tip.x, 90), window.innerWidth - 90), top: tip.top < 130 ? tip.bottom + 8 : tip.top - 8 }}>
           <span className="g qpc" style={{ fontFamily: `'${family}'`, ['--pal' as string]: pagePalette(page) }}>{tip.g}</span>
           <b>{tip.text}</b>
-          {WORD_PARSE && <button className="mw-more" onClick={() => { useWordSheet.getState().open({ s: tip.s, a: tip.a, w: tip.w }); setTip(null) }}>Разбор слова ›</button>}
+          {WORD_PARSE && <button className="mw-more" onClick={() => { useWordSheet.getState().open({ s: tip.s, a: tip.a, w: tip.w }); setTip(null) }}>{tx('Разбор слова ›')}</button>}
         </div>, document.body)}
     </div>
   )

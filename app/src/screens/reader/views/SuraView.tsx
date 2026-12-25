@@ -6,6 +6,7 @@ import { AyahBlock } from './AyahBlock'
 import { HizbMark } from './HizbMark'
 import { SurahHead } from './SurahHead'
 import type { AyahActions, ViewOpts } from './types'
+import { t } from '../../../i18n'
 
 // ---------- Режим «Сура»: вся сура, листается вниз ----------
 export function SuraView({ surah, scrollTo, opts, act, onTop, prevName, nextName, onSwipe, enter }: {
@@ -63,11 +64,11 @@ export function SuraView({ surah, scrollTo, opts, act, onTop, prevName, nextName
 
   return (
     <div className="vscroll" ref={box}>
-      {nextName && <div className="swipe-hint left" ref={hintNext}>Следующая<b>{nextName}</b></div>}
-      {prevName && <div className="swipe-hint right" ref={hintPrev}>Предыдущая<b>{prevName}</b></div>}
+      {nextName && <div className="swipe-hint left" ref={hintNext}>{t('Следующая')}<b>{nextName}</b></div>}
+      {prevName && <div className="swipe-hint right" ref={hintPrev}>{t('Предыдущая')}<b>{prevName}</b></div>}
       <div className={'content' + (enter ? ' ' + enter : '')} ref={content}>
         <SurahHead s={surah} tajweed={opts.tajweed} />
-        {!ayahs && <div className="loading">Загрузка…</div>}
+        {!ayahs && <div className="loading">{t('Загрузка…')}</div>}
         {ayahs?.map((a, i) => {
           const key = `${surah.id}:${a.n}`
           const pageEnd = !ayahs[i + 1] || ayahs[i + 1].p !== a.p
@@ -75,7 +76,7 @@ export function SuraView({ surah, scrollTo, opts, act, onTop, prevName, nextName
             <div key={a.n}>
               <HizbMark a={a} />
               <AyahBlock sid={surah.id} a={a} opts={opts} act={act} playing={act.playing === key} hidden={act.hidden(key)} marked={act.bookmarked(key)} />
-              {pageEnd && <div className="pmark">{a.p} стр.</div>}
+              {pageEnd && <div className="pmark">{t('{p} стр.', { p: a.p })}</div>}
             </div>
           )
         })}

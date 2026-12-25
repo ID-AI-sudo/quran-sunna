@@ -1,9 +1,9 @@
 #!/bin/bash
 # Скачивает APK из запуска GitHub Actions с докачкой (сеть обрывает большие файлы):
 #   bash scripts/fetch-apk.sh <id запуска> <папка>
-# Результат: <папка>/app-debug.apk. Нужен gh (вход выполнен).
+# Результат: <папка>/quran-sunna-<версия>-<сборка>.apk. Нужен gh (вход выполнен).
 set -u
-run="$1"; out="$2"; repo=dinaraliev2002/quran-sunna
+run="$1"; out="$2"; repo=ID-AI-sudo/quran-sunna
 mkdir -p "$out"
 aid=$(gh api "repos/$repo/actions/runs/$run/artifacts" -q '.artifacts[0].id')
 total=$(gh api "repos/$repo/actions/runs/$run/artifacts" -q '.artifacts[0].size_in_bytes')

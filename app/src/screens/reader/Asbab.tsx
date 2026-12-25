@@ -8,6 +8,7 @@ import { haptic } from '../../lib/telegram'
 import { useKulievIndex } from './Kuliev'
 import { KvNote } from './KvFormat'
 import { Plain, useTerms } from '../../components/TermText'
+import { t as tx } from '../../i18n'
 
 // оглавление историй — одно на всё приложение; пока не загрузилось (или файлов нет) — null
 let ixReady: AsbabIndex | null = null
@@ -34,14 +35,14 @@ export function AsbabBlock({ surah, ayah }: { surah: number; ayah: number }) {
   if (!ix || !list.length) return null
   return (
     <>
-      <div className="as-label">История аята{list.length > 1 ? ` · ${list.length}` : ''}</div>
+      <div className="as-label">{tx('История аята')}{list.length > 1 ? ` · ${list.length}` : ''}</div>
       <div className="asb-list">
         {list.map((x) => (
           <Story key={x.id} x={x} ix={ix} open={open === x.id || list.length === 1}
             onToggle={() => { haptic.tap(); setOpen(open === x.id ? null : x.id) }} single={list.length === 1} />
         ))}
       </div>
-      <div className="tafsir-hint asb-ai">Истории переведены с арабского с помощью ИИ, а не человеком — в переводе возможны неточности</div>
+      <div className="tafsir-hint asb-ai">{tx('Истории переведены с арабского с помощью ИИ, а не человеком — в переводе возможны неточности')}</div>
     </>
   )
 }
@@ -57,9 +58,9 @@ export function SurahStoryButton({ sid, name, compact }: { sid: number; name?: s
   if (!n && !kix?.s[sid]?.intro) return null
   return (
     <>
-      <button className={'s-story' + (compact ? ' compact' : '')} aria-label="О суре"
+      <button className={'s-story' + (compact ? ' compact' : '')} aria-label={tx('О суре')}
         onClick={(e) => { e.stopPropagation(); haptic.tap(); setOpen(true) }}>
-        <Icon id="scroll" />{!compact && <>О суре</>}
+        <Icon id="scroll" />{!compact && <>{tx('О суре')}</>}
       </button>
       {/* окно — поверх всего экрана; нажатия в нём не доходят до читалки (не прячут панели) */}
       {open && createPortal(
@@ -83,19 +84,19 @@ function SurahStorySheet({ sid, name, onClose }: { sid: number; name?: string; o
   const list = stories?.filter((x) => x.whole) ?? []
   return (
     <Sheet onClose={onClose} tall>
-      <SheetHead title="О суре" sub={name ?? meta?.surahs[sid - 1]?.name ?? ''} onClose={onClose} />
+      <SheetHead title={tx('О суре')} sub={name ?? meta?.surahs[sid - 1]?.name ?? ''} onClose={onClose} />
       <div className="body">
-        {(!stories || !ix) && !(kv && kv.intro.length > 0) && <div className="loading" style={{ height: 56 }}>Загрузка…</div>}
+        {(!stories || !ix) && !(kv && kv.intro.length > 0) && <div className="loading" style={{ height: 56 }}>{tx('Загрузка…')}</div>}
         {kv && kv.intro.length > 0 && (
           <>
-            <div className="as-label">Вступление</div>
+            <div className="as-label">{tx('Вступление')}</div>
             <div className="kv">
               <KvNote paras={kv.intro} />
-              <div className="kv-src">Комментарии к переводу смыслов Корана, Э. Кулиев (издание Комплекса короля Фахда).</div>
+              <div className="kv-src">{tx('Комментарии к переводу смыслов Корана, Э. Кулиев (издание Комплекса короля Фахда).')}</div>
             </div>
           </>
         )}
-        {ix && list.length > 0 && <div className="as-label">Где и когда ниспослана</div>}
+        {ix && list.length > 0 && <div className="as-label">{tx('Где и когда ниспослана')}</div>}
         {ix && list.length > 0 && (
           <div className="asb-list">
             {list.map((x) => (
@@ -104,7 +105,7 @@ function SurahStorySheet({ sid, name, onClose }: { sid: number; name?: string; o
             ))}
           </div>
         )}
-        {list.length > 0 && <div className="tafsir-hint asb-ai">Истории переведены с арабского с помощью ИИ, а не человеком — в переводе возможны неточности</div>}
+        {list.length > 0 && <div className="tafsir-hint asb-ai">{tx('Истории переведены с арабского с помощью ИИ, а не человеком — в переводе возможны неточности')}</div>}
       </div>
     </Sheet>
   )
@@ -136,7 +137,7 @@ function OtherBook({ parts, chains }: { parts: AsbabPart[]; chains: boolean }) {
       <Parts parts={parts.filter((p) => p.k === 'note' || p.k === 'foot')} chains={chains} />
       {story.length > 0 && (
         <button className="asb-chain" onClick={() => setTexts(!texts)}>
-          {texts ? 'Скрыть предания в этой книге' : 'Предания в этой книге'}
+          {texts ? tx('Скрыть предания в этой книге') : tx('Предания в этой книге')}
         </button>
       )}
       {texts && <Parts parts={story} chains={chains} />}
@@ -150,23 +151,14 @@ function SuyutiNote() {
   return (
     <div className="asb-suy">
       <button className="asb-chain" onClick={() => { haptic.tap(); setOn(!on) }}>
-        {on ? 'Скрыть пояснение' : 'Почему здесь упоминается ас-Суюти?'}
+        {on ? tx('Скрыть пояснение') : tx('Почему здесь упоминается ас-Суюти?')}
       </button>
       {on && (
         <>
-          <p>Книги ас-Суюти мы не переводим. Его имя встречается здесь только как ссылка на источник.</p>
-          <p>
-            Ас-Суюти собрал в своём сборнике «ад-Дурр аль-мансур» множество преданий из книг, многие из которых до нас не дошли.
-            Часто он приводит предание без цепочки передатчиков и лишь называет, у кого оно было.
-          </p>
-          <p>
-            Учёные, чьи книги переведены в приложении, проверяют каждое предание по первоисточникам. Если предание удалось найти
-            только у ас-Суюти, они честно указывают это: «привёл ас-Суюти в „ад-Дурр аль-мансур“».
-          </p>
-          <p>
-            Такая пометка — предупреждение, а не рекомендация: цепочку передатчиков проверить нельзя, поэтому опираться
-            на такое предание нельзя.
-          </p>
+          <p>{tx('Книги ас-Суюти мы не переводим. Его имя встречается здесь только как ссылка на источник.')}</p>
+          <p>{tx('Ас-Суюти собрал в своём сборнике «ад-Дурр аль-мансур» множество преданий из книг, многие из которых до нас не дошли. Часто он приводит предание без цепочки передатчиков и лишь называет, у кого оно было.')}</p>
+          <p>{tx('Учёные, чьи книги переведены в приложении, проверяют каждое предание по первоисточникам. Если предание удалось найти только у ас-Суюти, они честно указывают это: «привёл ас-Суюти в „ад-Дурр аль-мансур“».')}</p>
+          <p>{tx('Такая пометка — предупреждение, а не рекомендация: цепочку передатчиков проверить нельзя, поэтому опираться на такое предание нельзя.')}</p>
         </>
       )}
     </div>
@@ -180,7 +172,7 @@ export function Story({ x, ix, open, single, onToggle }: {
   const [book, setBook] = useState<string | null>(null)
   const all = [x.main, ...x.opinions]
   const story = x.main.parts.filter((p) => STORY.includes(p.k))
-  const range = x.whole ? 'вся сура' : x.from === x.to ? `аят ${x.from}` : `аяты ${x.from}–${x.to}`
+  const range = x.whole ? tx('вся сура') : x.from === x.to ? tx('аят {from}', { from: x.from }) : tx('аяты {from}–{to}', { from: x.from, to: x.to })
   const hasChains = all.some((o) => o.parts.some((p) => p.k === 'isnad'))
   const suyuti = all.some((o) => [o.title, o.verdict ?? '', ...o.parts.map((p) => p.t)].some((t) => t.includes('Суюти')))
   return (
@@ -202,11 +194,11 @@ export function Story({ x, ix, open, single, onToggle }: {
           <Parts parts={story} chains={chains} />
           {hasChains && (
             <button className="asb-chain" onClick={() => setChains(!chains)}>
-              {chains ? 'Скрыть цепочки передатчиков' : 'Показать цепочки передатчиков'}
+              {chains ? tx('Скрыть цепочки передатчиков') : tx('Показать цепочки передатчиков')}
             </button>
           )}
           <div className="asb-books">
-            <div className="asb-books-h">Что говорят книги</div>
+            <div className="asb-books-h">{tx('Что говорят книги')}</div>
             {all.map((o) => {
               const b = ix.books[o.book]
               // у главной книги предание уже показано выше — здесь только её разбор
@@ -221,7 +213,7 @@ export function Story({ x, ix, open, single, onToggle }: {
                   {on && parts.length > 0 && (
                     <div className="asb-book-body">
                       {o === x.main ? <Parts parts={parts} chains={chains} /> : <OtherBook parts={parts} chains={chains} />}
-                      <div className="asb-src">«{b?.title}»{o.page ? `, с. ${o.page}` : ''}</div>
+                      <div className="asb-src">«{b?.title}»{o.page ? tx(', с. {page}', { page: o.page }) : ''}</div>
                     </div>
                   )}
                 </div>
@@ -230,7 +222,7 @@ export function Story({ x, ix, open, single, onToggle }: {
           </div>
           {suyuti && <SuyutiNote />}
           <div className="asb-src">
-            {all.map((o) => `${ix.books[o.book]?.short}, с. ${o.page ?? '—'}`).join(' · ')} · {range}
+            {all.map((o) => tx('{short}, с. {n}', { short: ix.books[o.book]?.short, n: o.page ?? '—' })).join(' · ')} · {range}
           </div>
         </div>
       )}

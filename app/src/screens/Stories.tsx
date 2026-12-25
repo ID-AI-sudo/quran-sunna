@@ -14,6 +14,7 @@ import { StoryMarks, StoryMenu, StoryOutline, StorySearch, type OutlineItem, typ
 import { useKulievIndex } from './reader/Kuliev'
 import { QpcText } from './reader/views'
 import { useSideSwipe } from '../hooks/useSideSwipe'
+import { t as tx } from '../i18n'
 
 /** Суры, у которых есть истории (у аятов или у суры целиком), по порядку */
 export const storySurahs = (ix: AsbabIndex | null) =>
@@ -29,10 +30,10 @@ export function modeSurahs(ix: AsbabIndex | null, kx: KulievIndex | null, mode: 
   return mode === 'st' ? st : mode === 'kv' ? kv : [...new Set([...st, ...kv])].sort((a, b) => a - b)
 }
 
-export const MODE_TITLE: Record<StoryMode, string> = { all: 'Истории и комментарии', st: 'Истории аятов', kv: 'Комментарии' }
+export const MODE_TITLE: Record<StoryMode, string> = { all: tx('Истории и комментарии'), st: tx('Истории аятов'), kv: tx('Комментарии') }
 
 /** Подпись режима — под названием суры и в окне выбора */
-export const MODE_LABEL: Record<StoryMode, string> = { all: 'Истории и комментарии', st: 'Только истории', kv: 'Только комментарии' }
+export const MODE_LABEL: Record<StoryMode, string> = { all: tx('Истории и комментарии'), st: tx('Только истории'), kv: tx('Только комментарии') }
 
 // длинные отрывки не выписываем целиком — они есть в самом Коране по кнопке
 const MAX_AYAHS = 5
@@ -103,14 +104,14 @@ export default function Stories() {
         )}
       </div>
       <div className="rtop">
-        <button className="sq glass" onClick={() => nav(-1)} aria-label="Назад"><Icon id="back" /></button>
+        <button className="sq glass" onClick={() => nav(-1)} aria-label={tx('Назад')}><Icon id="back" /></button>
         <div className="rtitle glass">
           <div className="t">
             <b>{surah ? surah.name : MODE_TITLE[mode]}</b>
             <span>{surah ? MODE_LABEL[mode] : ''}</span>
           </div>
         </div>
-        <button className="sq glass" onClick={() => setOverlay('menu')} aria-label="Меню"><Icon id="grid" /></button>
+        <button className="sq glass" onClick={() => setOverlay('menu')} aria-label={tx('Меню')}><Icon id="grid" /></button>
       </div>
       {surah && overlay === 'menu' && <StoryMenu surah={surah} mode={mode} hasKv={!!kx} onClose={() => setOverlay(null)} onGo={setOverlay} />}
       {surah && overlay === 'outline' && <StoryOutline surah={surah} items={outline} onClose={() => setOverlay(null)} onPick={(a) => openAt(sid, a)} />}
@@ -210,37 +211,37 @@ function StoryList({ surah, ix, mode, hasKv, enter, onSwipe, nextName, prevName,
 
   return (
     <div className="vscroll" ref={box}>
-      {nextName && <div className="swipe-hint left" ref={hintNext}>Следующая<b>{nextName}</b></div>}
-      {prevName && <div className="swipe-hint right" ref={hintPrev}>Предыдущая<b>{prevName}</b></div>}
+      {nextName && <div className="swipe-hint left" ref={hintNext}>{tx('Следующая')}<b>{nextName}</b></div>}
+      {prevName && <div className="swipe-hint right" ref={hintPrev}>{tx('Предыдущая')}<b>{prevName}</b></div>}
       <div className={'content' + (enter ? ' ' + enter : '')} ref={content}>
         <div className="s-head">
           <SurahBanner sid={surah.id} />
           <div className="s-meta">
             {[
-              mode !== 'kv' && count ? `${count} ${plural(count, 'история', 'истории', 'историй')} у аятов` : '',
-              mode !== 'kv' && whole.length ? 'история суры' : '',
+              mode !== 'kv' && count ? tx('{count} {plural} у аятов', { count, plural: plural(count, 'история', 'истории', 'историй') }) : '',
+              mode !== 'kv' && whole.length ? tx('история суры') : '',
               mode !== 'st' && kvCount ? `${kvCount} ${plural(kvCount, 'комментарий', 'комментария', 'комментариев')}` : '',
             ].filter(Boolean).join(' · ')}
           </div>
         </div>
-        {!loaded && <div className="loading">Загрузка…</div>}
+        {!loaded && <div className="loading">{tx('Загрузка…')}</div>}
         {mode !== 'st' && kv && kv.intro.length > 0 && (
           <>
-            <div className="as-label">О суре</div>
+            <div className="as-label">{tx('О суре')}</div>
             <div className="kv"><div className="kv-note"><KvNote paras={kv.intro} /></div></div>
           </>
         )}
         {whole.length > 0 && (
           <>
-            <div className="as-label">История суры</div>
+            <div className="as-label">{tx('История суры')}</div>
             <Group list={whole} ix={ix} />
           </>
         )}
         {ayahs && groups.map((g) => (
           <div key={`${g.from}-${g.to}`} className="st-group" data-from={g.from}>
             <div className="st-label">
-              <div className="as-label">{g.from === g.to ? `Аят ${g.from}` : `Аяты ${g.from}–${g.to}`}</div>
-              <button className={'st-mark' + (marks.includes(`${surah.id}:${g.from}`) ? ' on' : '')} aria-label="Закладка" onClick={() => {
+              <div className="as-label">{g.from === g.to ? tx('Аят {from}', { from: g.from }) : tx('Аяты {from}–{to}', { from: g.from, to: g.to })}</div>
+              <button className={'st-mark' + (marks.includes(`${surah.id}:${g.from}`) ? ' on' : '')} aria-label={tx('Закладка')} onClick={() => {
                 haptic.tap()
                 const k = `${surah.id}:${g.from}`
                 setMarks({ storyMarks: marks.includes(k) ? marks.filter((m) => m !== k) : [...marks, k] })
@@ -250,21 +251,19 @@ function StoryList({ surah, ix, mode, hasKv, enter, onSwipe, nextName, prevName,
             {g.list.length > 0 && <Group list={g.list} ix={ix} />}
             {g.kv.length > 0 && (
               <>
-                <div className="as-label">Комментарий</div>
+                <div className="as-label">{tx('Комментарий')}</div>
                 <div className="kv">
                   {g.kv.map((paras, i) => <div key={i} className="kv-note"><KvNote paras={paras} /></div>)}
                 </div>
               </>
             )}
-            <button className="asb-chain st-open" onClick={() => nav(`/read/${surah.id}?a=${g.from}`)}>
-              Открыть в Коране →
-            </button>
+            <button className="asb-chain st-open" onClick={() => nav(`/read/${surah.id}?a=${g.from}`)}>{tx('Открыть в Коране →')}</button>
           </div>
         ))}
-        {loaded && !ayahs && <div className="loading">Загрузка…</div>}
+        {loaded && !ayahs && <div className="loading">{tx('Загрузка…')}</div>}
         <div className="tafsir-hint asb-ai">
-          {mode !== 'kv' ? 'Истории переведены с арабского с помощью ИИ, а не человеком — в переводе возможны неточности.' : 'Комментарии Э. Кулиева (издание Комплекса короля Фахда).'}
-          {nextName ? ' Свайп вправо — следующая сура.' : ''}
+          {mode !== 'kv' ? tx('Истории переведены с арабского с помощью ИИ, а не человеком — в переводе возможны неточности.') : tx('Комментарии Э. Кулиева (издание Комплекса короля Фахда).')}
+          {nextName ? tx(' Свайп вправо — следующая сура.') : ''}
         </div>
       </div>
     </div>
@@ -280,11 +279,11 @@ function Passage({ sid, ayahs }: { sid: number; ayahs: Ayah[] }) {
       {shown.map((a) => (
         <div key={a.n} className="st-ayah">
           <QpcText page={a.p} glyphs={a.g} tajweed={st.tajweed} className="a-ar" />
-          <div className="a-tr"><span className="st-n">{sid}:{a.n}</span> {st.translation === 'aa' ? a.aa : a.ku}</div>
+          <div className="a-tr"><span className="st-n">{sid}:{a.n}</span> {a.tr}</div>
         </div>
       ))}
       {ayahs.length > shown.length && (
-        <div className="st-more">…и ещё {ayahs.length - shown.length} {plural(ayahs.length - shown.length, 'аят', 'аята', 'аятов')} — полностью в Коране</div>
+        <div className="st-more">{tx('…и ещё {n} {plural} — полностью в Коране', { n: ayahs.length - shown.length, plural: plural(ayahs.length - shown.length, 'аят', 'аята', 'аятов') })}</div>
       )}
     </div>
   )

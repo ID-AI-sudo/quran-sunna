@@ -4,6 +4,7 @@ import { useRoot } from '../../../hooks/useRoot'
 import { formLabel } from '../../../lib/morphLabels'
 import { plural } from '../../../lib/plural'
 import { useWordSheet } from '../../../store/wordSheet'
+import { t } from '../../../i18n'
 
 /** Переход к аяту (или слову) из окна разбора */
 function useGo() {
@@ -20,16 +21,16 @@ export function WhereTab({ root }: { root: string | null }) {
   const info = useRoot(root)
   const go = useGo()
   const [all, setAll] = useState(false)
-  if (!root) return <p className="wd-note">У этого слова нет корня (это частица или местоимение).</p>
-  if (info === undefined) return <div className="loading">Загрузка…</div>
-  if (!info) return <p className="wd-note">Данных об этом корне нет.</p>
+  if (!root) return <p className="wd-note">{t('У этого слова нет корня (это частица или местоимение).')}</p>
+  if (info === undefined) return <div className="loading">{t('Загрузка…')}</div>
+  if (!info) return <p className="wd-note">{t('Данных об этом корне нет.')}</p>
   const list = all ? info.v : info.v.slice(0, 48)
   return (
     <>
-      <p className="wd-note">Корень <b className="ar">{root}</b> встречается в Коране в {verbs(info.n)}, в {ayahs(info.v.length)}.</p>
+      <p className="wd-note">{t('Корень')}{' '}<b className="ar">{root}</b>{' '}{t('встречается в Коране в {verbs}, в {ayahs}.', { verbs: verbs(info.n), ayahs: ayahs(info.v.length) })}</p>
       <div className="wd-refs">
         {list.map((k) => <button key={k} onClick={() => go(k)}>{k}</button>)}
-        {!all && info.v.length > list.length && <button className="more" onClick={() => setAll(true)}>ещё {info.v.length - list.length}</button>}
+        {!all && info.v.length > list.length && <button className="more" onClick={() => setAll(true)}>{t('ещё {n}', { n: info.v.length - list.length })}</button>}
       </div>
     </>
   )
@@ -40,16 +41,16 @@ export function FormsTab({ root }: { root: string | null }) {
   const info = useRoot(root)
   const go = useGo()
   const [limit, setLimit] = useState(24)
-  if (!root) return <p className="wd-note">У этого слова нет корня, поэтому форм нет.</p>
-  if (info === undefined) return <div className="loading">Загрузка…</div>
-  if (!info) return <p className="wd-note">Данных об этом корне нет.</p>
+  if (!root) return <p className="wd-note">{t('У этого слова нет корня, поэтому форм нет.')}</p>
+  if (info === undefined) return <div className="loading">{t('Загрузка…')}</div>
+  if (!info) return <p className="wd-note">{t('Данных об этом корне нет.')}</p>
   const groups: [string, typeof info.f][] = [
-    ['Глаголы', info.f.filter((f) => f[2].startsWith('V|'))],
-    ['Имена, причастия, масдары', info.f.filter((f) => f[2].startsWith('N|'))],
+    [t('Глаголы'), info.f.filter((f) => f[2].startsWith('V|'))],
+    [t('Имена, причастия, масдары'), info.f.filter((f) => f[2].startsWith('N|'))],
   ]
   return (
     <>
-      <p className="wd-note">Формы корня <b className="ar">{root}</b>, которые встречаются в Коране. Справа — сколько раз.</p>
+      <p className="wd-note">{t('Формы корня')}{' '}<b className="ar">{root}</b>{t(', которые встречаются в Коране. Справа — сколько раз.')}</p>
       {groups.filter(([, l]) => l.length).map(([title, list]) => (
         <section key={title}>
           <div className="wd-sub">{title} · {list.length}</div>
@@ -65,7 +66,7 @@ export function FormsTab({ root }: { root: string | null }) {
           ))}
         </section>
       ))}
-      {groups.some(([, l]) => l.length > limit) && <button className="wd-more" onClick={() => setLimit((n) => n + 40)}>Показать ещё</button>}
+      {groups.some(([, l]) => l.length > limit) && <button className="wd-more" onClick={() => setLimit((n) => n + 40)}>{t('Показать ещё')}</button>}
     </>
   )
 }

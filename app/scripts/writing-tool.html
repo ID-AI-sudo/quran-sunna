@@ -1,0 +1,362 @@
+<!doctype html>
+<!-- Инструмент для прописей: из настоящей буквы шрифта вычисляет среднюю линию каждого штриха (утоньшение Чжана — Суня
+     и кратчайший путь по скелету между опорными точками). Открыть в dev-сервере: /scripts/writing-tool.html,
+     результат — в window.OUT (JSON для src/lib/tajweedWriting.json). Опорные точки — в долях рамки буквы (0..1, y вниз). -->
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400&display=swap" rel="stylesheet">
+<style>body { margin: 0; background: #fff; font: 12px sans-serif } #o { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px } figure { margin: 0 } svg { border: 1px solid #bbb; background: #fff }</style>
+<div id="o"></div>
+<script>
+const FONT = '"Scheherazade New"'
+const S = 4 // во сколько раз крупнее рисуем для расчёта
+/** буква → форма → { t: текст, s: штрихи (опорные точки), dot: точки-кружки по порядку после штрихов } */
+const CFG = {
+  'ا': {
+    iso: { t: 'ا', s: [[[0.5, 0], [0.5, 1]]] },
+    fin: { t: 'ـا', s: [[[1, 1], [0.55, 0.97], [0.27, 0.93, 1], [0.2, 0.86, 1], [0.16, 0.6], [0.5, 0]]] },
+  },
+  'ر': {
+    iso: { t: 'ر', s: [[[1, 0], [0, 1]]] },
+    fin: { t: 'ـر', s: [[[1, 0.2], [0.78, 0.2], [0.6, 0.02, 1], [0.68, 0.17, 1], [0.71, 0.33, 1], [0.66, 0.5], [0, 1]]] },
+  },
+  'ز': {
+    iso: { t: 'ز', s: [[[1, 0.35], [0, 1]]], dots: 1 },
+    fin: { t: 'ـز', s: [[[1, 0.44], [0.78, 0.44], [0.6, 0.29, 1], [0.68, 0.4, 1], [0.71, 0.53, 1], [0.66, 0.65], [0, 1]]], dots: 1 },
+  },
+}
+/** поправки к автоматическому пути: a/b — начало и конец (доли рамки), sep — отростки отдельными штрихами, s — опорные точки целиком */
+const AUTO = {
+  'م': {
+    // как в образце: от низа головки вверх по правой стороне, через верх — и влево по строке
+    ini: { s: [[[0.75, 0.58], [0.92, 0.45], [0.8, 0.15], [0.66, 0.3], [0.62, 0.5], [0.12, 0.88]]] },
+  },
+  // петля головки: от низа петли — влево, вверх, вправо и дальше по букве
+  'و': {
+    iso: { s: [[[0.72, 0.33], [0.62, 0.22], [0.8, 0.14], [0.9, 0.22], [0.9, 0.45], [0.05, 0.9]]] },
+    fin: { s: [[[0.92, 0.35], [0.5, 0.35], [0.45, 0.22], [0.6, 0.12], [0.68, 0.25], [0.66, 0.45], [0.02, 0.88]]] },
+  },
+  'ه': {
+    iso: { s: [[[0.55, 0.27], [0.1, 0.55], [0.4, 0.8], [0.85, 0.5], [0.6, 0.27]]] },
+    ini: { s: [[[0.55, 0.15], [0.62, 0.25], [0.95, 0.65], [0.6, 0.7], [0.42, 0.5], [0.55, 0.3], [0.12, 0.9]]] },
+    med: { s: [[[0.92, 0.5], [0.6, 0.4], [0.6, 0.1], [0.42, 0.4], [0.45, 0.55], [0.4, 0.75], [0.6, 0.88], [0.62, 0.68], [0.48, 0.55], [0.08, 0.52]]] },
+    fin: { s: [[[0.88, 0.88], [0.5, 0.85], [0.45, 0.6], [0.43, 0.06], [0.35, 0.3], [0.12, 0.6], [0.4, 0.62]]] },
+  },
+  'ف': {
+    iso: { s: [[[0.85, 0.57], [0.78, 0.48], [0.88, 0.39], [0.93, 0.47], [0.97, 0.65], [0.4, 0.9], [0.08, 0.57]]] },
+    ini: { s: [[[0.68, 0.65], [0.55, 0.55], [0.68, 0.45], [0.82, 0.58], [0.9, 0.75], [0.15, 0.93]]] },
+    med: { s: [[[0.88, 0.92], [0.6, 0.82], [0.68, 0.6], [0.58, 0.48], [0.42, 0.62], [0.45, 0.82], [0.1, 0.92]]] },
+    fin: { s: [[[0.92, 0.8], [0.65, 0.72], [0.78, 0.5], [0.7, 0.38], [0.6, 0.55], [0.62, 0.72], [0.3, 0.92], [0.07, 0.5]]] },
+  },
+  // ص: от левого верха овала — по овалу вправо и назад, зубчик, дальше чаша или соединительная
+  'ص': {
+    iso: { s: [[[0.62, 0.42], [0.9, 0.12], [0.97, 0.3], [0.62, 0.47], [0.5, 0.46], [0.45, 0.3], [0.48, 0.5], [0.15, 0.9], [0.08, 0.48]]] },
+    ini: { s: [[[0.5, 0.62], [0.85, 0.12], [0.97, 0.3], [0.6, 0.68], [0.45, 0.68], [0.33, 0.45], [0.27, 0.62], [0.08, 0.68]]] },
+    // в середине и в конце: 1 — соединительная справа до середины; 2 — от нижнего хвостика петля, зубчик и дальше
+    med: { s: [[[0.95, 0.65], [0.6, 0.65]], [[0.38, 0.92], [0.4, 0.66], [0.47, 0.6], [0.75, 0.15], [0.82, 0.3], [0.68, 0.55], [0.47, 0.65], [0.27, 0.4], [0.22, 0.6], [0.05, 0.62]]] },
+    fin: { s: [[[0.95, 0.45], [0.6, 0.45]], [[0.47, 0.62], [0.48, 0.45], [0.53, 0.38], [0.72, 0.08], [0.78, 0.2], [0.66, 0.4], [0.5, 0.45], [0.38, 0.33], [0.4, 0.5], [0.17, 0.93], [0.12, 0.5]]] },
+  },
+  // ط: сначала овал (по часовой) и выход влево, потом — черта сверху вниз
+  'ط': {
+    iso: { s: [[[0.45, 0.8], [0.85, 0.6], [0.92, 0.75], [0.4, 0.92], [0.05, 0.88]], [[0.4, 0.06], [0.44, 0.78]]] },
+    ini: { s: [[[0.45, 0.8], [0.85, 0.6], [0.92, 0.75], [0.4, 0.92], [0.08, 0.92]], [[0.38, 0.06], [0.42, 0.78]]] },
+    // в середине и в конце: 1 — нижняя линия справа на две трети; 2 — черта сверху вниз, петля и дальше влево
+    med: { s: [[[0.92, 0.82], [0.42, 0.82]], [[0.27, 0.04], [0.3, 0.78], [0.38, 0.72], [0.7, 0.53], [0.78, 0.62], [0.6, 0.82], [0.3, 0.82], [0.05, 0.82]]] },
+    fin: { s: [[[0.92, 0.85], [0.48, 0.85]], [[0.32, 0.05], [0.35, 0.78], [0.4, 0.72], [0.7, 0.52], [0.78, 0.62], [0.65, 0.85], [0.33, 0.85], [0.03, 0.82]]] },
+  },
+  // ح: от левого кончика вправо по верху, назад — и вниз в чашу
+  'ح': {
+    iso: { s: [[[0.08, 0.12], [0.82, 0.08], [0.45, 0.15], [0.05, 0.55], [0.95, 0.85]]] },
+    ini: { s: [[[0.25, 0.32], [0.92, 0.45], [0.6, 0.45], [0.08, 0.9]]] },
+    med: { s: [[[0.92, 0.78], [0.63, 0.75], [0.62, 0.48], [0.2, 0.3], [0.75, 0.42], [0.55, 0.48], [0.08, 0.82]]] },
+    fin: { s: [[[0.85, 0.32], [0.52, 0.3], [0.5, 0.15], [0.1, 0.12], [0.42, 0.15], [0.05, 0.55], [0.9, 0.87]]] },
+  },
+  // ع: головка от верхнего кончика влево, к правому «волоску» и назад, дальше чаша или соединительная
+  'ع': {
+    iso: { s: [[[0.42, 0.06], [0.1, 0.22], [0.3, 0.29], [0.65, 0.15], [0.3, 0.3], [0.05, 0.7], [0.5, 0.95], [0.98, 0.9]]] },
+    ini: { s: [[[0.85, 0.18], [0.4, 0.3], [0.42, 0.6], [0.5, 0.68], [0.97, 0.48], [0.5, 0.7], [0.08, 0.88]]] },
+    // головка в середине и в конце: маленькая петелька внутри — вверх справа, кружок через верх влево и вниз, пересекая свою же линию
+    med: { s: [[[0.9, 0.85], [0.62, 0.72], [0.5, 0.57, 1], [0.38, 0.42, 1], [0.35, 0.24, 1], [0.5, 0.1, 1], [0.65, 0.24, 1], [0.62, 0.42, 1], [0.5, 0.57, 1], [0.38, 0.72], [0.08, 0.85]]] },
+    fin: { s: [[[0.9, 0.35], [0.56, 0.3], [0.42, 0.22, 1], [0.34, 0.15, 1], [0.33, 0.07, 1], [0.42, 0.03, 1], [0.51, 0.08, 1], [0.49, 0.16, 1], [0.42, 0.22, 1], [0.33, 0.3, 1], [0.24, 0.37], [0.05, 0.62], [0.5, 0.95], [0.97, 0.9]]] },
+  },
+  // «близнецы»: тело то же, отличаются точки — точки опоры берём у основной буквы
+  // د ذ в конце: начинаем с соединительной справа, а не с верхушки
+  'د': { fin: { a: [1, 0.9] } }, 'ذ': { fin: { a: [1, 0.95] } },
+  'ض': { like: 'ص' }, 'ظ': { like: 'ط' }, 'غ': { like: 'ع' }, 'ج': { like: 'ح' }, 'خ': { like: 'ح' },
+  'ق': {
+    iso: { s: [[[0.75, 0.55], [0.65, 0.45], [0.78, 0.35], [0.88, 0.47], [0.93, 0.65], [0.4, 0.92], [0.17, 0.47]]] },
+    ini: { s: [[[0.67, 0.62], [0.55, 0.52], [0.68, 0.45], [0.83, 0.58], [0.9, 0.73], [0.15, 0.92]]] },
+    med: { s: [[[0.88, 0.92], [0.6, 0.82], [0.68, 0.6], [0.58, 0.5], [0.42, 0.62], [0.45, 0.82], [0.1, 0.92]]] },
+    fin: { s: [[[0.92, 0.47], [0.72, 0.45], [0.68, 0.33], [0.56, 0.4], [0.6, 0.48], [0.7, 0.6], [0.35, 0.92], [0.13, 0.45]]] },
+  },
+}
+const OUT = {}
+window.OUT = OUT
+
+function raster(text) {
+  const c = document.createElement('canvas')
+  const g = c.getContext('2d')
+  g.font = `${100 * S}px ${FONT}`
+  const m = g.measureText(text)
+  const pad = 30
+  const x0 = Math.ceil(m.actualBoundingBoxLeft) + pad, y0 = Math.ceil(m.actualBoundingBoxAscent) + pad
+  c.width = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight) + 2 * pad
+  c.height = Math.ceil(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) + 2 * pad
+  g.font = `${100 * S}px ${FONT}`
+  g.fillText(text, x0, y0)
+  const a = g.getImageData(0, 0, c.width, c.height).data
+  const W = c.width, H = c.height
+  const bin = new Uint8Array(W * H)
+  for (let i = 0; i < W * H; i++) bin[i] = a[i * 4 + 3] > 110 ? 1 : 0
+  // рамка буквы в единицах шрифта (кегль 100, начало — точка строки)
+  const box = [-m.actualBoundingBoxLeft / S, -m.actualBoundingBoxAscent / S, (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / S, (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / S]
+  return { W, H, bin, x0, y0, box }
+}
+
+/** связные куски: тело буквы и точки */
+function components({ W, H, bin }) {
+  const lab = new Int32Array(W * H).fill(-1)
+  const out = []
+  for (let i = 0; i < W * H; i++) {
+    if (!bin[i] || lab[i] >= 0) continue
+    const id = out.length, st = [i], px = []
+    lab[i] = id
+    while (st.length) {
+      const p = st.pop(); px.push(p)
+      const x = p % W, y = (p / W) | 0
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const q = (y + dy) * W + x + dx
+        if (x + dx >= 0 && x + dx < W && y + dy >= 0 && y + dy < H && bin[q] && lab[q] < 0) { lab[q] = id; st.push(q) }
+      }
+    }
+    out.push(px)
+  }
+  return out.sort((a, b) => b.length - a.length)
+}
+
+/** утоньшение до линии в один пиксель (Zhang–Suen) */
+function thin(W, H, src) {
+  const m = Uint8Array.from(src)
+  const N = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : m[y * W + x])
+  let changed = true
+  while (changed) {
+    changed = false
+    for (const step of [0, 1]) {
+      const del = []
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (!m[y * W + x]) continue
+        const p = [N(x, y - 1), N(x + 1, y - 1), N(x + 1, y), N(x + 1, y + 1), N(x, y + 1), N(x - 1, y + 1), N(x - 1, y), N(x - 1, y - 1)]
+        const b = p.reduce((s, v) => s + v, 0)
+        if (b < 2 || b > 6) continue
+        let a = 0
+        for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) a++
+        if (a !== 1) continue
+        if (step === 0 ? p[0] * p[2] * p[4] || p[2] * p[4] * p[6] : p[0] * p[2] * p[6] || p[0] * p[4] * p[6]) continue
+        del.push(y * W + x)
+      }
+      if (del.length) { changed = true; del.forEach((i) => (m[i] = 0)) }
+    }
+  }
+  return m
+}
+
+/** расстояние до края (для толщины штриха) */
+function distMap(W, H, bin) {
+  const d = new Float32Array(W * H).fill(1e9)
+  for (let i = 0; i < W * H; i++) if (!bin[i]) d[i] = 0
+  const pass = (xs, ys, nb) => { for (const y of ys) for (const x of xs) { const i = y * W + x; if (!d[i]) continue; for (const [dx, dy, c] of nb) { const X = x + dx, Y = y + dy; const v = X < 0 || Y < 0 || X >= W || Y >= H ? 0 : d[Y * W + X]; if (v + c < d[i]) d[i] = v + c } } }
+  const r = (n) => [...Array(n).keys()]
+  pass(r(W), r(H), [[-1, 0, 1], [0, -1, 1], [-1, -1, 1.414], [1, -1, 1.414]])
+  pass(r(W).reverse(), r(H).reverse(), [[1, 0, 1], [0, 1, 1], [1, 1, 1.414], [-1, 1, 1.414]])
+  return d
+}
+
+/** кратчайший путь по скелету от a до b (пиксели) */
+function bfs(W, sk, a, b) {
+  const prev = new Map([[a, -1]]), q = [a]
+  for (let h = 0; h < q.length; h++) {
+    const p = q[h]
+    if (p === b) break
+    const x = p % W, y = (p / W) | 0
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const n = (y + dy) * W + x + dx
+      if ((dx || dy) && sk[n] && !prev.has(n)) { prev.set(n, p); q.push(n) }
+    }
+  }
+  const path = []
+  for (let p = b; p !== -1 && p !== undefined; p = prev.get(p)) path.push(p)
+  return path.reverse()
+}
+
+/** упрощение ломаной (Рамер — Дуглас — Пекер) */
+function rdp(pts, eps) {
+  if (pts.length < 3) return pts
+  const [a, b] = [pts[0], pts[pts.length - 1]]
+  let best = 0, bi = 0
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i]
+    const d = Math.abs((b[1] - a[1]) * p[0] - (b[0] - a[0]) * p[1] + b[0] * a[1] - b[1] * a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1] || 1e-9)
+    if (d > best) { best = d; bi = i }
+  }
+  return best > eps ? [...rdp(pts.slice(0, bi + 1), eps).slice(0, -1), ...rdp(pts.slice(bi), eps)] : [a, b]
+}
+
+/** плавная кривая через точки (Catmull-Rom → кривые Безье): без острых углов */
+function smooth(P) {
+  const f = (v) => +v.toFixed(2)
+  if (P.length < 3) return 'M' + P.map((p) => p.join(' ')).join(' L')
+  let d = `M${P[0][0]} ${P[0][1]}`
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]} ${p2[1]}`
+  }
+  return d
+}
+
+function build(ch, pos, cfg) {
+  const r = raster(cfg.t)
+  const { W, H, bin, x0, y0, box } = r
+  const comps = components(r)
+  const body = new Uint8Array(W * H)
+  // тело буквы — самые крупные куски (сколько указано в bodies, обычно один), остальное — точки и знаки
+  const nb = cfg.bodies || 1
+  comps.slice(0, nb).forEach((c) => c.forEach((i) => (body[i] = 1)))
+  const sk = thin(W, H, body)
+  const dm = distMap(W, H, bin)
+  const skel = []
+  for (let i = 0; i < W * H; i++) if (sk[i]) skel.push(i)
+  // опорная точка (доли рамки) → ближайший пиксель скелета
+  const near = ([u, v]) => {
+    const X = x0 + (box[0] + u * box[2]) * S, Y = y0 + (box[1] + v * box[3]) * S
+    let bp = skel[0], bd = Infinity
+    for (const p of skel) { const d = Math.hypot(p % W - X, ((p / W) | 0) - Y); if (d < bd) { bd = d; bp = p } }
+    return bp
+  }
+  const toU = (x, y) => [+((x - x0) / S).toFixed(2), +((y - y0) / S).toFixed(2)]
+  const nbrs = (p) => { const x = p % W, y = (p / W) | 0, out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = (y + dy) * W + x + dx; if ((dx || dy) && sk[n]) out.push(n) } return out }
+  /** Автоматически: от начала буквы к концу по скелету, по дороге — заход в каждый «зубчик» и обратно (как ходит перо).
+   *  Начало — справа сверху (или cfg.a), конец — слева (или cfg.b); отростки у cfg.sep — отдельными штрихами после основного. */
+  function autoPaths() {
+    const live = skel.filter((p) => sk[p])
+    const ends = live.filter((p) => nbrs(p).length === 1)
+    const xy = (p) => [(p % W - x0) / S, ((p / W | 0) - y0) / S]
+    const pick = (pt, score) => pt ? near(pt) : ends.reduce((a, b) => (score(b) > score(a) ? b : a))
+    const a = pick(cfg.a, (p) => xy(p)[0] - 0.7 * xy(p)[1])
+    const b = pick(cfg.b, (p) => (p === a ? -1e9 : -xy(p)[0] + 0.2 * xy(p)[1]))
+    const main = bfs(W, sk, a, b)
+    const onMain = new Map(main.map((p, i) => [p, i]))
+    const sepEnds = (cfg.sep || []).map(near)
+    const exc = [], seps = []
+    for (const e of ends) {
+      if (onMain.has(e)) continue
+      const br = [e]; let cur = e
+      while (!nbrs(cur).some((n) => onMain.has(n))) { const nx = nbrs(cur).filter((n) => !br.includes(n)); if (!nx.length) break; cur = nx[0]; br.push(cur) }
+      const j = nbrs(cur).find((n) => onMain.has(n))
+      if (j === undefined) continue
+      // короткие отростки — следы утоньшения, не зубцы
+      if (br.length < 4 * S && !sepEnds.includes(e)) continue
+      if (sepEnds.includes(e)) seps.push([...br, j]); else exc.push({ j: onMain.get(j), br })
+    }
+    exc.sort((u, v) => u.j - v.j)
+    let path = []; let k = 0
+    for (const { j, br } of exc) { path = path.concat(main.slice(k, j + 1), [...br].reverse(), br.slice(1)); k = j }
+    path = path.concat(main.slice(k))
+    return [path, ...seps]
+  }
+  const fromPx = (px) => {
+    let pts = px.map((p) => [p % W, (p / W) | 0])
+    const thick = Math.max(...px.map((p) => dm[p]))
+    const ext = (a, b, d) => { const L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + ((a[0] - b[0]) / L) * d, a[1] + ((a[1] - b[1]) / L) * d] }
+    const k = Math.min(10, pts.length - 1)
+    pts = [ext(pts[0], pts[k], dm[px[0]] * 0.8), ...pts, ext(pts[pts.length - 1], pts[pts.length - 1 - k], dm[px[px.length - 1]] * 0.8)]
+    return { d: smooth(rdp(pts, 0.7 * S).map(([x, y]) => toU(x, y))), w: +((thick * 2 / S) * 1.35 + 1.5).toFixed(1) }
+  }
+  const strokes = !cfg.s ? autoPaths().map(fromPx) : cfg.s.map((way) => {
+    // опорная точка с третьим числом 1 — ставится как есть (головка ро, которую скелет срезает); остальные — по скелету
+    const lit = ([u, v]) => [x0 + (box[0] + u * box[2]) * S, y0 + (box[1] + v * box[3]) * S]
+    let px = [near(way[0])]
+    let pts = [[px[0] % W, (px[0] / W) | 0]]
+    for (let k = 1; k < way.length; k++) {
+      if (way[k][2]) { pts.push(lit(way[k])); continue }
+      // после точки «как есть» продолжаем со скелета у следующей опорной точки, без возврата назад
+      if (way[k - 1][2]) { const p = near(way[k]); px.push(p); pts.push([p % W, (p / W) | 0]); continue }
+      const prev = px[px.length - 1]
+      const seg = bfs(W, sk, prev, near(way[k])).slice(1)
+      px = px.concat(seg)
+      pts = pts.concat(seg.map((p) => [p % W, (p / W) | 0]))
+    }
+    const thick = Math.max(...px.map((p) => dm[p]))
+    // скелет короче буквы на полтолщины — продлеваем концы по направлению линии
+    const ext = (a, b, d) => { const L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + ((a[0] - b[0]) / L) * d, a[1] + ((a[1] - b[1]) / L) * d] }
+    const k = Math.min(10, pts.length - 1)
+    pts = [ext(pts[0], pts[k], dm[px[0]] * 0.8), ...pts, ext(pts[pts.length - 1], pts[pts.length - 1 - k], dm[px[px.length - 1]] * 0.8)]
+    const simple = rdp(pts, 0.7 * S).map(([x, y]) => toU(x, y))
+    return { d: smooth(simple), w: +((thick * 2 / S) * 1.35 + 1.5).toFixed(1) }
+  })
+  // точки — маленькие куски, по порядку справа налево
+  const groups = []
+  for (const c of comps.slice(nb).filter((c) => c.length > 30)) {
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9
+    c.forEach((i) => { const x = i % W, y = (i / W) | 0; x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y) })
+    const g = groups.find((g) => x1 < g[2] + 7 * S && x2 > g[0] - 7 * S && y1 < g[3] + 7 * S && y2 > g[1] - 7 * S)
+    if (g) { g[0] = Math.min(g[0], x1); g[1] = Math.min(g[1], y1); g[2] = Math.max(g[2], x2); g[3] = Math.max(g[3], y2) } else groups.push([x1, y1, x2, y2])
+  }
+  const dots = groups.map(([x1, y1, x2, y2]) => ({ dot: toU((x1 + x2) / 2, (y1 + y2) / 2), r: +(Math.max(x2 - x1, y2 - y1) / 2 / S + 1.5).toFixed(1) })).sort((a, b) => b.dot[0] - a.dot[0])
+  OUT[ch] = OUT[ch] || {}
+  OUT[ch][pos] = { t: cfg.t, box: box.map((v) => +v.toFixed(2)), s: [...strokes, ...dots] }
+  // картинка для проверки
+  const [bx, by, bw, bh] = box
+  const parts = [...strokes, ...dots].map((s, i) => s.dot
+    ? `<circle cx="${s.dot[0]}" cy="${s.dot[1]}" r="${s.r}" fill="none" stroke="#08f" stroke-width=".5"/><text x="${s.dot[0] + 5}" y="${s.dot[1] - 4}" font-size="5" fill="#08f">${i + 1}</text>`
+    : `<path d="${s.d}" fill="none" stroke="#e11" stroke-width="1" marker-end="url(#a)"/><path d="${s.d}" fill="none" stroke="#e11" stroke-opacity=".12" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"/><text x="${s.d.split(/[MLC ]+/)[1]}" y="${s.d.split(/[MLC ]+/)[2]}" font-size="6" fill="#e11">${i + 1}</text>`).join('')
+  document.getElementById('o').insertAdjacentHTML('beforeend', `<figure><svg width="${(bw + 30) * 3}" height="${(bh + 30) * 3}" viewBox="${bx - 15} ${by - 15} ${bw + 30} ${bh + 30}"><defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e11"/></marker></defs><line x1="${bx - 15}" x2="${bx + bw + 15}" y1="0" y2="0" stroke="#f99" stroke-width=".4"/>${[...Array(11).keys()].map((i) => `<line x1="${bx + bw * i / 10}" x2="${bx + bw * i / 10}" y1="${by}" y2="${by + bh}" stroke="#9cf" stroke-width=".15"/><line x1="${bx}" x2="${bx + bw}" y1="${by + bh * i / 10}" y2="${by + bh * i / 10}" stroke="#9cf" stroke-width=".15"/>`).join('')}<text font-family=${FONT.replace(/"/g, "'")} font-size="100" fill="#000" fill-opacity=".3">${cfg.t}</text>${parts}</svg><figcaption>${ch} ${pos}</figcaption></figure>`)
+}
+
+/** ?dbg=بتث — показать скелет и сетку для подбора опорных точек (буквы, которых нет в CFG) */
+function debug(ch) {
+  const JOIN = !'اددذرزو'.includes(ch)
+  const forms = JOIN ? { iso: ch, ini: ch + 'ـ', med: 'ـ' + ch + 'ـ', fin: 'ـ' + ch } : { iso: ch, fin: 'ـ' + ch }
+  for (const [pos, t] of Object.entries(forms)) {
+    const r = raster(t)
+    const { W, H, bin, x0, y0, box } = r
+    const comps = components(r)
+    const body = new Uint8Array(W * H)
+    comps.slice(0, 1).forEach((c) => c.forEach((i) => (body[i] = 1)))
+    const sk = thin(W, H, body)
+    const [bx, by, bw, bh] = box
+    let dots = ''
+    for (let i = 0; i < W * H; i += 1) if (sk[i]) { const x = ((i % W) - x0) / S, y = (((i / W) | 0) - y0) / S; dots += `<rect x="${x}" y="${y}" width=".3" height=".3" fill="#e11"/>` }
+    let grid = ''
+    for (let i = 0; i <= 10; i++) grid += `<line x1="${bx + bw * i / 10}" x2="${bx + bw * i / 10}" y1="${by}" y2="${by + bh}" stroke="#9cf" stroke-width=".2"/><line x1="${bx}" x2="${bx + bw}" y1="${by + bh * i / 10}" y2="${by + bh * i / 10}" stroke="#9cf" stroke-width=".2"/><text x="${bx + bw * i / 10}" y="${by - 2}" font-size="3" fill="#06c" text-anchor="middle">${i}</text><text x="${bx - 3}" y="${by + bh * i / 10 + 1}" font-size="3" fill="#06c" text-anchor="end">${i}</text>`
+    const sc = 3
+    document.getElementById('o').insertAdjacentHTML('beforeend', `<figure><svg width="${(bw + 20) * sc}" height="${(bh + 20) * sc}" viewBox="${bx - 10} ${by - 10} ${bw + 20} ${bh + 20}"><line x1="${bx - 10}" x2="${bx + bw + 10}" y1="0" y2="0" stroke="#f99" stroke-width=".4"/>${grid}<text font-family=${FONT.replace(/"/g, "'")} font-size="100" fill="#000" fill-opacity=".25">${t}</text>${dots}</svg><figcaption>${ch} ${pos} · кусков ${comps.length} (${comps.map((c) => c.length).join(', ')})</figcaption></figure>`)
+  }
+}
+
+document.fonts.load(`100px ${FONT}`, 'ابر').then(() => {
+  const dbg = new URLSearchParams(location.search).get('dbg')
+  if (dbg) { for (const ch of dbg) debug(ch); document.title = 'ready'; return }
+  const auto = new URLSearchParams(location.search).get('auto')
+  if (auto) {
+    for (const ch of auto) {
+      const JOIN = !'اددذرزو'.includes(ch)
+      const forms = JOIN ? { iso: ch, ini: ch + 'ـ', med: 'ـ' + ch + 'ـ', fin: 'ـ' + ch } : { iso: ch, fin: 'ـ' + ch }
+      for (const [pos, t] of Object.entries(forms)) {
+        const like = AUTO[ch]?.like
+        let cfg = AUTO[like || ch]?.[pos] || {}
+        if (like && cfg.s) {
+          // точки опоры в единицах шрифта по рамке основной буквы → в доли своей рамки (у «близнеца» рамка шире из-за точек)
+          const bb = (txt) => { const g = document.createElement('canvas').getContext('2d'); g.font = `100px ${FONT}`; const m = g.measureText(txt); return [-m.actualBoundingBoxLeft, -m.actualBoundingBoxAscent, m.actualBoundingBoxLeft + m.actualBoundingBoxRight, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent] }
+          const A = bb(t.replace(ch, like)), B = bb(t)
+          cfg = { ...cfg, s: cfg.s.map((way) => way.map(([u, v, l]) => { const x = A[0] + u * A[2], y = A[1] + v * A[3]; const p = [(x - B[0]) / B[2], (y - B[1]) / B[3]]; return l ? [...p, l] : p })) }
+        }
+        build(ch, pos, { t, ...cfg })
+      }
+    }
+    // для scripts/build-writing.mjs: результат прямо в страницу
+    const pre = document.createElement('pre'); pre.id = 'json'; pre.textContent = JSON.stringify(OUT); document.body.append(pre)
+    document.title = 'ready'; return
+  }
+  for (const [ch, forms] of Object.entries(CFG)) for (const [pos, cfg] of Object.entries(forms)) build(ch, pos, cfg)
+  document.title = 'ready'
+})
+</script>

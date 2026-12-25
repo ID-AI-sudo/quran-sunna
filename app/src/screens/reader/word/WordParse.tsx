@@ -3,6 +3,7 @@ import { segChips, segRole } from '../../../lib/morphLabels'
 import type { MorphWord, WordTarget } from '../../../types/morph'
 import { VerbForms } from './VerbForms'
 import { WordConcepts } from './WordConcepts'
+import { t } from '../../../i18n'
 
 /** Вкладка «Разбор»: слово, перевод, корень и части слова с грамматикой */
 export function WordParse({ word, tr, target }: { word: MorphWord; tr: string | null; target: WordTarget }) {
@@ -18,11 +19,11 @@ export function WordParse({ word, tr, target }: { word: MorphWord; tr: string | 
       <WordConcepts target={target} />
       {(root || lemma) && (
         <div className="wd-facts">
-          {root && <div><span>Корень</span><b className="ar" dir="rtl">{rootLetters(root)}</b></div>}
-          {lemma && <div><span>Исходная форма</span><b className="ar" dir="rtl">{lemma}</b></div>}
+          {root && <div><span>{t('Корень')}</span><b className="ar" dir="rtl">{rootLetters(root)}</b></div>}
+          {lemma && <div><span>{t('Исходная форма')}</span><b className="ar" dir="rtl">{lemma}</b></div>}
         </div>
       )}
-      <div className="wd-sub">Из чего состоит слово</div>
+      <div className="wd-sub">{t('Из чего состоит слово')}</div>
       {word.map((seg, i) => (
         <div className="wd-seg" key={i}>
           <div className="ar" dir="rtl">{seg[0]}</div>

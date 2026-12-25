@@ -1,0 +1,457 @@
+/* Таджвид: карта курса (.tj) и урок (.tjl). Цвета — только токены */
+
+/* ── карта курса ── */
+.tj-hero { border-radius: var(--r-tile); padding: 16px; margin-bottom: 14px; color: #F4EFE3; background: linear-gradient(150deg, var(--emerald), #145e3f); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.tj-hero .t { flex: 1; min-width: 0; }
+.tj-hero .t b { display: block; font-size: 17px; font-weight: 800; }
+.tj-hero .t span { display: block; font-size: 12.5px; line-height: 1.45; opacity: .78; margin-top: 4px; }
+.tj-hero .bigbtn { background: rgba(255, 255, 255, .14); color: #F4EFE3; height: 48px; font-size: 14.5px; }
+.tj-hero .bigbtn .icon { width: 18px; height: 18px; color: #E9C77A; }
+
+.tj-mods-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 8px; }
+.tj-mods-bar span { font-size: 13px; font-weight: 800; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.tj-mods-bar button { font-size: 13px; font-weight: 800; color: var(--gold-ink); padding: 4px 6px; }
+.tj-mod { background: var(--surface); border-radius: var(--r-card); padding: 6px; margin-bottom: 10px; transition: box-shadow .3s; }
+.tj-mod.soon { opacity: .62; }
+.tj-mod.open { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 35%, transparent); }
+.tj-mod-h { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 10px; text-align: start; border-radius: 16px; }
+.tj-mod-h:not(:disabled):active { background: var(--surface-2); }
+.tj-mod-h .no { width: 34px; height: 34px; border-radius: 11px; background: var(--surface-2); display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--gold-ink); flex: none; transition: background .3s, color .3s; }
+.tj-mod-h .no.all { background: var(--emerald); color: var(--on-emerald); }
+.tj-mod-h .no .icon { width: 16px; height: 16px; }
+.tj-mod-h .t { flex: 1; min-width: 0; }
+.tj-mod-h .t b { display: block; font-size: 15.5px; font-weight: 800; }
+.tj-mod-h .t span { display: block; font-size: 12px; color: var(--text-2); line-height: 1.35; margin-top: 2px; }
+.tj-mod-h .t .pr { color: var(--gold-ink); font-weight: 700; margin-top: 4px; }
+.tj-mod-h .chev { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); flex: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), background .3s, color .3s; }
+.tj-mod-h .chev .icon { width: 16px; height: 16px; }
+.tj-mod.open .tj-mod-h .chev { transform: rotate(180deg); background: var(--gold); color: var(--on-gold); }
+.tj-mod-h .badge { font-size: 11px; font-weight: 800; color: var(--text-2); background: var(--surface-2); border-radius: var(--r-pill); padding: 4px 9px; flex: none; }
+/* плавное раскрытие: высота через grid 0fr → 1fr, уроки чуть съезжают и проявляются */
+.tj-mod-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s cubic-bezier(.2,.8,.2,1); }
+.tj-mod.open .tj-mod-body { grid-template-rows: 1fr; }
+.tj-mod-body > .in { overflow: hidden; min-height: 0; opacity: 0; transform: translateY(-6px); transition: opacity .28s ease, transform .38s cubic-bezier(.2,.8,.2,1); }
+.tj-mod.open .tj-mod-body > .in { opacity: 1; transform: none; transition-delay: .05s; }
+.tj-mod-body .ar-line { font-family: var(--font-quran); font-size: calc(17px * var(--tj-fs, 1)); color: var(--gold-ink); text-align: center; padding: 0 10px 4px; line-height: 1.7; }
+@media (prefers-reduced-motion: reduce) { .tj-mod-body, .tj-mod-body > .in, .tj-mod-h .chev { transition: none; } }
+.tj-les { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 10px; border-radius: 16px; text-align: start; }
+.tj-les:active { background: var(--surface-2); }
+.tj-les .dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12.5px; font-weight: 800; color: var(--text-2); flex: none; margin-inline-start: 3px; }
+.tj-les.done .dot { background: var(--emerald); border-color: var(--emerald); color: var(--on-emerald); }
+.tj-les .dot .icon { width: 15px; height: 15px; }
+.tj-les .t { flex: 1; min-width: 0; }
+.tj-les .t b { display: block; font-size: 14.5px; font-weight: 700; }
+.tj-les .t span { display: block; font-size: 12px; color: var(--text-2); margin-top: 1px; }
+.tj-les .sc { font-size: 12px; font-weight: 800; color: var(--gold-ink); }
+.tj-les > .icon { width: 18px; height: 18px; color: var(--text-2); }
+.tj-note { font-size: 11.5px; color: var(--text-2); text-align: center; line-height: 1.5; padding: 10px 12px 0; }
+
+/* ── урок ── */
+.tjl { position: fixed; inset: 0; overflow-y: auto; background: var(--bg); padding-bottom: max(calc(var(--safe-bottom) + 24px), var(--mp-pad, 0px)); }
+.tjl > .loading, .tjl > .empty { margin-top: 30vh; }
+.tj-steps { display: flex; gap: 4px; padding: 6px 18px 12px; }
+.tj-steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); transition: background .3s; }
+.tj-steps span.done { background: var(--emerald); }
+.tj-steps span.on { background: var(--gold); }
+/* внизу урока: «назад к прошлой карточке» (маленькая) и «Далее» */
+.tj-nav { display: flex; gap: 10px; margin: 14px 16px 0; }
+.tj-nav .bigbtn { flex: 1; margin: 0; }
+.tj-prev { flex: none; width: 56px; height: 56px; border-radius: 18px; background: var(--surface-2); color: var(--text-2); display: grid; place-items: center; }
+.tj-prev .icon, .tj-prev svg { width: 22px; height: 22px; flex: none; }
+
+.tj-card { margin: 0 16px; background: var(--surface); border-radius: var(--r-tile); padding: 18px 18px 20px; animation: tjIn .28s ease-out; }
+@keyframes tjIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tj-card h2 { font-size: calc(19px * var(--tj-fs, 1)); font-weight: 800; letter-spacing: -.01em; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.tj-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.tj-body p { font-size: calc(15.5px * var(--tj-fs, 1)); line-height: 1.6; margin-bottom: 10px; }
+.tj-body p:last-child { margin-bottom: 0; }
+.tj-body b { font-weight: 800; }
+.tj-big { font-family: var(--font-quran); font-size: calc(42px * var(--tj-fs, 1)); line-height: 2.1; text-align: center; color: var(--gold-ink); background: var(--surface-2); border-radius: 18px; padding: 8px 12px; margin-bottom: 14px; word-spacing: .12em; }
+.tj-src { font-size: 12px; color: var(--text-2); margin-top: 10px; }
+.loading.small { height: auto; padding: 24px 0; }
+
+/* буквы по правилам */
+.tj-groups { display: flex; flex-direction: column; gap: 10px; }
+.tj-group { border-radius: 18px; background: var(--surface-2); padding: 12px 14px; border-inline-start: 4px solid var(--c); }
+.tj-group .h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tj-group .h b { font-size: 15px; font-weight: 800; color: var(--c); }
+.tj-group .h span { font-family: var(--font-quran); font-size: 15px; color: var(--text-2); }
+.tj-group .ls { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.tj-group .ls span { font-family: "Amiri", "Scheherazade New", var(--font-quran); font-size: calc(26px * var(--tj-fs, 1)); line-height: 1; min-width: calc(44px * var(--tj-fs, 1)); height: calc(44px * var(--tj-fs, 1)); border-radius: 12px; display: grid; place-items: center; background: var(--surface); color: var(--c); }
+.tj-group .n { font-size: calc(13px * var(--tj-fs, 1)); color: var(--text-2); line-height: 1.4; }
+
+/* матн */
+.tj-matn { background: var(--surface-2); border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; }
+.tj-matn .bayt { display: flex; flex-direction: column; gap: 0; font-family: var(--font-quran); font-size: calc(25px * var(--tj-fs, 1)); line-height: 2; color: var(--text); }
+.tj-matn .bayt span:last-child:not(:first-child) { text-align: left; }
+.tj-matn .bayt + .bayt { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+
+/* аят с правилами */
+.tj-ar { font-family: var(--font-quran); font-size: calc((var(--ar-size) + 2px) * var(--tj-fs, 1)); line-height: 2.15; text-align: right; direction: rtl; }
+.tj-w { border-radius: 8px; transition: background .2s; }
+.tj-w.on { background: var(--highlight); }
+.tj-focus { background: rgba(217, 164, 65, .28); border-radius: 6px; box-shadow: 0 0 0 2px rgba(217, 164, 65, .28); }
+.tj-end { color: var(--gold-ink); font-size: .8em; margin-inline-start: 4px; }
+.tj-examples { display: flex; flex-direction: column; gap: 10px; }
+.tj-ex { background: var(--surface-2); border-radius: 18px; padding: 8px 14px 10px; }
+.tj-ex .ft { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2); font-weight: 600; }
+.tj-play { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; color: var(--gold-ink); }
+.tj-play.on { background: var(--emerald); color: var(--on-emerald); }
+.tj-play .icon { width: 16px; height: 16px; }
+
+/* проверка */
+.tj-qhead { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: var(--text-2); margin-bottom: 10px; }
+.tj-q { background: var(--surface-2); border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; }
+.tj-q p { font-size: 14px; color: var(--text-2); font-weight: 600; text-align: center; }
+.tj-q .tj-big { background: none; margin: 4px 0; color: var(--text); font-family: "Amiri", "Scheherazade New", var(--font-quran); }
+.tj-q .tj-ar { text-align: center; font-size: calc(var(--ar-size) + 4px); }
+.tj-q .tj-src { text-align: center; margin-top: 2px; }
+.tj-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.tj-opt { width: 100%; text-align: start; padding: 13px 16px; border-radius: 16px; background: var(--surface-2); border: 2px solid transparent; transition: background .2s, border-color .2s, opacity .2s; }
+.tj-opt b { display: block; font-size: calc(15px * var(--tj-fs, 1)); font-weight: 800; }
+.tj-opt span { display: block; font-size: calc(12.5px * var(--tj-fs, 1)); color: var(--text-2); line-height: 1.4; margin-top: 3px; }
+.tj-opt.ok { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--surface-2)); }
+.tj-opt.bad { border-color: var(--tj-qalqala); background: color-mix(in srgb, var(--tj-qalqala) 12%, var(--surface-2)); }
+.tj-opt.faded { opacity: .5; }
+
+/* сура для практики */
+.tj-rules { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.tj-rules span { font-size: 12.5px; font-weight: 800; color: var(--c); background: var(--surface-2); border-radius: var(--r-pill); padding: 5px 11px; }
+.tj-sura { width: 100%; display: flex; align-items: center; gap: 14px; background: var(--surface-2); border-radius: 18px; padding: 12px 14px; text-align: start; }
+.tj-sura .ar { font-family: var(--font-quran); font-size: 22px; color: var(--gold-ink); }
+.tj-sura .t { flex: 1; min-width: 0; }
+.tj-sura .t b { display: block; font-size: 15.5px; font-weight: 800; }
+.tj-sura .t span { display: block; font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.tj-sura .icon { width: 18px; height: 18px; color: var(--text-2); }
+
+/* итог урока */
+.tj-end { text-align: center; }
+.tj-end .big { width: 72px; height: 72px; margin: 6px auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 800; background: var(--emerald); color: var(--on-emerald); }
+.tj-end .big .icon { width: 34px; height: 34px; }
+.tj-end .big.again { background: var(--surface-2); color: var(--gold-ink); }
+.tj-end h2 { justify-content: center; }
+.tj-end .bigbtn { margin-top: 16px; }
+.tj-link { display: block; width: 100%; margin-top: 10px; padding: 10px; font-size: 14.5px; font-weight: 800; color: var(--gold-ink); }
+
+/* арабские слова внутри русского текста — шрифтом мусхафа и крупнее */
+.tj-inar { font-family: var(--font-quran); font-size: 1.45em; line-height: 1.5; font-weight: 400; unicode-bidi: isolate; }
+.tj-group .h span { font-size: calc(17px * var(--tj-fs, 1)); }
+
+/* кнопка размера текста */
+.tj-fs { flex-direction: column; gap: 0; }
+.tj-fs span { font-size: 16px; font-weight: 800; line-height: 1; }
+.tj-fs span small { font-size: 11px; }
+.tj-fs i { font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--text-2); line-height: 1; margin-top: 2px; }
+
+/* матн: что это за книга, словарик */
+.tj-about { width: 100%; display: flex; align-items: center; gap: 10px; text-align: start; background: var(--surface-2); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+.tj-about .t { flex: 1; min-width: 0; }
+.tj-about .t b { display: block; font-size: calc(14.5px * var(--tj-fs, 1)); font-weight: 800; color: var(--gold-ink); }
+.tj-about .t span { display: block; font-size: 12px; color: var(--text-2); }
+.tj-about .q { font-size: 12.5px; font-weight: 800; color: var(--gold-ink); }
+.tj-about .icon { width: 16px; height: 16px; color: var(--text-2); }
+.tj-about-text { margin-bottom: 10px; }
+.tj-gloss { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tj-gloss span { display: inline-flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: 12px; padding: 4px 10px; font-size: calc(13px * var(--tj-fs, 1)); color: var(--text-2); }
+.tj-gloss b { font-family: var(--font-quran); font-size: calc(19px * var(--tj-fs, 1)); font-weight: 400; color: var(--text); }
+
+/* практика на суре */
+.tj-sura { flex-wrap: wrap; margin-top: 8px; }
+.tj-sura .btns { display: flex; gap: 8px; width: 100%; }
+.tj-sura .btns button { flex: 1; height: 42px; border-radius: 13px; background: var(--surface); font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--text); }
+.tj-sura .btns .icon { width: 16px; height: 16px; color: var(--gold-ink); }
+.tj-pr-bar { display: flex; align-items: center; gap: 10px; padding: 2px 16px 12px; }
+.tj-pr-bar .sortseg { flex: 1; }
+.tj-find { margin: 0 16px 10px; padding: 11px 14px; border-radius: 16px; background: var(--surface); font-size: calc(14px * var(--tj-fs, 1)); font-weight: 700; line-height: 1.45; }
+.tj-find.done { background: var(--emerald); color: var(--on-emerald); }
+.tj-pr-ayah { margin-bottom: 10px; padding: 10px 16px 12px; animation: none; }
+.tj-pr-ayah .ft { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2); font-weight: 700; }
+.tj-w.tap { cursor: pointer; }
+.tj-w.has { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.tj-w.found { background: color-mix(in srgb, var(--green) 26%, transparent); }
+.tj-w.miss { background: color-mix(in srgb, var(--tj-qalqala) 24%, transparent); }
+.tj-spots { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.tj-spot { text-align: start; background: var(--surface-2); border-radius: 13px; padding: 7px 12px; border-inline-start: 3px solid var(--c); }
+.tj-spot .h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tj-spot .h b { font-size: calc(13.5px * var(--tj-fs, 1)); font-weight: 800; color: var(--c); }
+.tj-spot .w { font-family: var(--font-quran); font-size: calc(21px * var(--tj-fs, 1)); line-height: 1.6; }
+.tj-spot .d { display: block; font-size: calc(13px * var(--tj-fs, 1)); color: var(--text-2); line-height: 1.45; margin-top: 2px; }
+
+/* Практика: пояснение места, повтор аята, запись себя */
+.tj-spot .y { display: block; font-size: calc(13px * var(--tj-fs, 1)); color: var(--text); line-height: 1.5; margin-top: 3px; }
+.tj-spot .d { border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 5px; }
+.tj-reps { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 18px; background: var(--surface); color: var(--gold-ink); font-weight: 800; font-size: 13px; }
+.tj-reps .icon { width: 15px; height: 15px; }
+.tj-hint { margin: -4px 16px 10px; font-size: 12.5px; color: var(--text-2); line-height: 1.45; }
+.tj-pr-ayah .ft .btns { display: inline-flex; align-items: center; gap: 8px; }
+.tj-mic { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; color: var(--text-2); }
+.tj-mic .icon { width: 16px; height: 16px; }
+.tj-mic.rec { background: var(--tj-qalqala); color: #fff; animation: tj-pulse 1.2s ease-in-out infinite; }
+@keyframes tj-pulse { 50% { opacity: .65; } }
+.tj-mine { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 18px; background: var(--surface); color: var(--text); font-weight: 800; font-size: 13px; }
+.tj-mine .icon { width: 14px; height: 14px; }
+.tj-mine.on { background: var(--emerald); color: var(--on-emerald); }
+
+/* Матн: перевод по словам */
+.tj-matn.wbw .bayt { gap: 6px; }
+.tj-matn.wbw .bayt span:last-child:not(:first-child) { text-align: start; }
+.tj-matn .half { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.tj-matn .half + .half { border-top: 1px dashed var(--line); padding-top: 6px; }
+.tj-matn .wd { display: inline-flex; flex-direction: column; align-items: center; text-align: center; max-width: 9em; }
+.tj-matn .wd .a { line-height: 1.7; }
+.tj-matn .wd .r { font-family: var(--font-ui); font-size: calc(11.5px * var(--tj-fs, 1)); line-height: 1.25; color: var(--text-2); }
+.tj-wbw-btn { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 12px; padding: 7px 14px; border-radius: 16px; background: var(--surface-2); color: var(--gold-ink); font-weight: 800; font-size: 13px; }
+.tj-wbw-btn .icon { width: 15px; height: 15px; }
+.tj-wbw-btn.on { background: var(--emerald); color: var(--on-emerald); }
+.tj-big.long { font-size: calc(26px * var(--tj-fs, 1)); line-height: 1.9; text-align: start; padding: 10px 14px; }
+
+/* Картинка-схема в объяснении (места выхода букв) */
+.tj-img { margin: 0 0 14px; background: #fff; border-radius: 16px; overflow: hidden; }
+.tj-img .pics { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 6px; background: #fff; }
+.tj-img .pics img { display: block; max-width: 100%; max-height: 300px; width: auto; height: auto; object-fit: contain; }
+.tj-img .pics.many img { max-height: 190px; }
+.tj-img figcaption { padding: 8px 12px 10px; font-size: 12.5px; color: var(--text-2); line-height: 1.4; background: var(--surface-2); }
+.tj-img figcaption .tmp { display: block; font-size: 11px; opacity: .8; font-style: italic; }
+
+/* Свой тест по теории */
+.tj-q .tj-qt { font-size: calc(15.5px * var(--tj-fs, 1)); color: var(--text); font-weight: 700; text-align: start; line-height: 1.45; }
+.tj-why { font-size: calc(14px * var(--tj-fs, 1)); line-height: 1.5; color: var(--text-2); background: var(--surface-2); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; }
+
+/* Таблица-сводка */
+.tj-table-wrap { overflow-x: auto; margin: 0 -4px; }
+.tj-table { width: 100%; border-collapse: collapse; font-size: calc(13.5px * var(--tj-fs, 1)); line-height: 1.4; }
+.tj-table th { text-align: start; font-size: 12px; font-weight: 800; color: var(--text-2); padding: 6px 6px; border-bottom: 1px solid var(--line); }
+.tj-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tj-table td.ar { font-family: var(--font-quran); font-size: calc(22px * var(--tj-fs, 1)); color: var(--gold-ink); text-align: right; white-space: nowrap; }
+
+/* Слова из мусхафа с озвучкой (ступень 0) */
+.tj-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.tj-word { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px 10px; border-radius: 16px; background: var(--surface-2); border: 2px solid transparent; transition: border-color .2s, background .2s; }
+.tj-word.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface-2)); }
+.tj-word .ar { font-family: var(--font-quran); font-size: calc(34px * var(--tj-fs, 1)); line-height: 1.8; color: var(--text); }
+.tj-word .tr { font-size: calc(13.5px * var(--tj-fs, 1)); font-weight: 800; color: var(--gold-ink); }
+.tj-word .ru { font-size: calc(12px * var(--tj-fs, 1)); color: var(--text-2); text-align: center; line-height: 1.3; }
+.tj-word .pl { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--gold-ink); }
+.tj-word .pl .icon { width: 13px; height: 13px; }
+
+/* Ступени курса */
+.tj-levels { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+.tj-levels::-webkit-scrollbar { display: none; }
+.tj-lv { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid transparent; text-align: start; }
+.tj-lv b { font-size: 13.5px; font-weight: 800; }
+.tj-lv span { font-size: 11px; color: var(--text-2); font-weight: 700; }
+.tj-lv.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.tj-lv-about { font-size: 13px; line-height: 1.5; color: var(--text-2); padding: 0 6px 12px; }
+.tj-inar.bare { font-family: "Scheherazade New", "Amiri", serif; font-size: 1.3em; }
+.tj-table td.ar.bare { font-family: "Scheherazade New", "Amiri", serif; font-size: calc(24px * var(--tj-fs, 1)); color: var(--text); }
+.tj-table.naskh td.ar { font-family: "Scheherazade New", "Amiri", serif; font-size: calc(30px * var(--tj-fs, 1)); text-align: center; line-height: 1.6; }
+
+/* Игровое упражнение ступени 0 */
+.tj-drill .tj-qt { margin: 4px 0 12px; }
+.tj-drill-bar { height: 8px; border-radius: 8px; background: var(--surface-2); overflow: hidden; margin-bottom: 16px; }
+.tj-drill-bar span { display: block; height: 100%; border-radius: 8px; background: var(--green); transition: width .35s ease; }
+.tj-drill-big { font-family: "Scheherazade New", "Amiri", serif; font-size: calc(76px * var(--tj-fs, 1)); line-height: 1.5; text-align: center; color: var(--gold-ink); background: var(--surface-2); border-radius: 20px; margin-bottom: 14px; }
+.tj-drill-play { display: grid; place-items: center; width: 72px; height: 72px; margin: 6px auto 16px; border-radius: 50%; background: var(--green); color: #fff; }
+.tj-drill-play svg { width: 30px; height: 30px; }
+.tj-drill-play.on { opacity: .8; }
+.tj-drill-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.tj-drill-opts.ar { display: grid; grid-template-columns: 1fr 1fr; }
+.tj-drill-opt { width: 100%; padding: 13px 16px; border-radius: 16px; background: var(--surface-2); border: 2px solid transparent; border-bottom-width: 4px; font-size: calc(16px * var(--tj-fs, 1)); font-weight: 800; color: var(--text); transition: background .2s, border-color .2s, opacity .2s, transform .1s; }
+.tj-drill-opt:active { transform: translateY(2px); }
+.tj-drill-opts.ar .tj-drill-opt, .tj-match .ar .tj-drill-opt { font-family: "Scheherazade New", "Amiri", serif; font-size: calc(40px * var(--tj-fs, 1)); font-weight: 400; line-height: 1.4; padding: 6px 10px; }
+.tj-drill-opts.words .tj-drill-opt { font-family: var(--font-quran); font-size: calc(30px * var(--tj-fs, 1)); }
+.tj-drill-opt.ok { border-color: var(--green); background: color-mix(in srgb, var(--green) 16%, var(--surface-2)); }
+.tj-drill-opt.bad { border-color: var(--tj-qalqala); background: color-mix(in srgb, var(--tj-qalqala) 14%, var(--surface-2)); animation: tj-shake .35s; }
+.tj-drill-opt.faded { opacity: .45; }
+.tj-drill-opt.sel { border-color: var(--gold-ink); }
+.tj-drill-opt.gone { opacity: .25; border-color: var(--green); }
+.tj-drill-again { font-size: 12.5px; font-weight: 800; color: var(--tj-qalqala); margin-bottom: 4px; }
+.tj-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.tj-match .col { display: flex; flex-direction: column; gap: 8px; }
+.tj-drill-end { text-align: center; }
+.tj-drill-miss { font-family: "Scheherazade New", "Amiri", serif; font-size: 40px; color: var(--gold-ink); margin: 4px 0 8px; }
+@keyframes tj-shake { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+.tj-review { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; margin: 0 0 14px; border-radius: 20px; background: var(--surface); text-align: start; color: var(--text); }
+.tj-review > .icon:first-child { width: 26px; height: 26px; color: var(--green); flex: none; }
+.tj-review > .icon:last-child { width: 18px; height: 18px; color: var(--text-2); flex: none; }
+.tj-review span { flex: 1; display: flex; flex-direction: column; }
+.tj-review b { font-size: 15px; }
+.tj-review small { font-size: 12.5px; color: var(--text-2); }
+.tj-match .tj-drill-opt { min-height: calc(64px * var(--tj-fs, 1)); display: grid; place-items: center; }
+
+/* заголовок «Таджвид» прилипает к самому верху — над ним не видно листаемых карточек */
+.screen.tj { padding-top: 0; }
+
+/* Тест: вопрос — текст без «плашки», чтобы не путался с кнопками ответа; варианты — с рамкой */
+.tj-quiz .tj-q { background: none; padding: 2px 2px 4px; }
+.tj-quiz .tj-q .tj-big { background: var(--surface-2); }
+.tj-quiz .tj-q .tj-qt { font-size: calc(17px * var(--tj-fs, 1)); font-weight: 800; }
+.tj-quiz .tj-opt { border-color: var(--line, rgba(127,127,127,.22)); }
+/* вариант — только арабские буквы: крупно, по центру, шрифтом мусхафа */
+.tj-opt.ar { text-align: center; padding: 2px 16px; }
+.tj-opt.ar b, .tj-opt.ar .tj-inar { font-family: var(--font-quran); font-size: calc(40px * var(--tj-fs, 1)); font-weight: 400; line-height: 1.5; color: var(--text); }
+.tj-opt.ar .tj-inar { font-size: 1em; }
+/* арабское в заголовках карточек и урока */
+.tj-card h2 .tj-inar, .azc-top .ttl .tj-inar { font-family: var(--font-quran); font-size: 1.4em; font-weight: 400; line-height: 1.3; }
+/* Все арабские буквы — шрифтом мусхафа (Хафс); строки, где ي стоит в конце или отдельно, — Scheherazade
+   (Хафс рисует такую ي без точек). Арабский в тексте уроков — чуть крупнее */
+.tj-inar { font-size: 1.55em; }
+.tj-inar.bare, .tj-table td.ar.bare, .tj-table.naskh td.ar, .tj-drill-big, .tj-drill-opts.ar .tj-drill-opt, .tj-match .ar .tj-drill-opt, .tj-drill-miss, .tj-q .tj-big { font-family: var(--font-quran); }
+.tj-inar.bare { font-size: 2.2em; line-height: 1; vertical-align: -0.12em; }
+.tj-inar.bare.ya, .tj-table td.ar.ya, .tj-drill-big.ya, .tj-drill-opt.ya, .tj-drill-miss.ya { font-family: "Scheherazade New", "Amiri", serif; }
+.tj-inar.bare.ya { font-size: 1.5em; }
+.tj-big { font-size: calc(46px * var(--tj-fs, 1)); }
+.tj-table.naskh td.ar { font-size: calc(32px * var(--tj-fs, 1)); }
+/* арабские вставки в вариантах теста — не мелкая подпись (.tj-opt span), а буквы в строку */
+.tj-opt .tj-inar { display: inline; margin: 0; color: inherit; line-height: inherit; }
+.tj-opt .tj-inar span { display: inline; font-size: inherit; margin: 0; color: inherit; line-height: inherit; }
+.tj-opt .tj-inar.bare { font-size: 2.2em; line-height: 1; }
+.tj-opt.ar .tj-inar { font-size: 1em; }
+/* Хафс рисует буквы мельче своего кегля: арабские вставки в тексте крупнее, отдельные буквы — ещё крупнее */
+.tj-inar { font-size: 1.75em; line-height: 1.2; }
+.tj-card h2 .tj-inar, .azc-top .ttl .tj-inar { font-size: 1.6em; line-height: 1; }
+.tj-card h2 .tj-inar.bare, .azc-top .ttl .tj-inar.bare { font-size: 2em; vertical-align: -0.15em; }
+.tj-big.bare { font-size: calc(78px * var(--tj-fs, 1)); line-height: 1.6; }
+.tj-big.bare.ya { font-family: "Scheherazade New", "Amiri", serif; font-size: calc(60px * var(--tj-fs, 1)); }
+.tj-card h2 .tj-inar.bare { font-size: 2.6em; vertical-align: -0.22em; }
+.azc-top .ttl .tj-inar.bare { font-size: 2.3em; vertical-align: -0.2em; }
+.azc-top .ttl .tj-inar, .azc-top .ttl .tj-inar span { color: inherit; font-weight: 400; }
+.azc-top .ttl .tj-inar span { font-size: inherit; line-height: 1; }
+/* твёрдые буквы в транскрипции */
+.tj-u { text-decoration-thickness: .09em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
+.tj-opt .tj-u, .tj-opt u { display: inline; }
+.azc-top .ttl .tj-inar.bare { font-size: 1.7em; vertical-align: -0.08em; line-height: 1; }
+.azc-top .ttl b { line-height: 1.6; }
+/* ﷺ в тексте — размером с буквы строки */
+.tj-saw { font-family: "Amiri", "Scheherazade New", serif; font-size: 1.15em; line-height: 1; font-weight: 400; }
+/* одиночная буква — по центру самих штрихов (Glyph) */
+.tj-big.letter { display: flex; align-items: center; justify-content: center; min-height: 140px; line-height: 1; padding: 16px 12px; }
+.tj-glyph { overflow: visible; fill: currentColor; direction: ltr; }
+.tj-glyph text { font-size: 100px; }
+.tj-big .tj-glyph { font-size: calc(96px * var(--tj-fs, 1)); }
+.tj-glyph.line { font-size: 2em; margin: 0 .06em; }
+.tj-glyph-wait { font-family: var(--font-quran); }
+/* карточки «для чтения» под текстом: слоги и слова в ряд */
+.tj-read { margin-top: 16px; }
+.tj-read h3 { font-size: calc(15px * var(--tj-fs, 1)); font-weight: 800; margin-bottom: 8px; }
+.tj-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.tj-tiles .tj-word { justify-content: flex-end; padding: 16px 4px 10px; }
+.tj-tiles .tj-word .ar { font-size: calc(32px * var(--tj-fs, 1)); white-space: nowrap; }
+/* несколько букв в заголовке («Чем различаются ب ت ث ن ي») — чуть мельче, выше и с отступом от слов */
+.tj-card h2 .tj-inar.bare { font-size: 1.7em; vertical-align: 0; margin-inline-start: .35em; white-space: nowrap; }
+.tj-card h2 .tj-inar.bare.ya { font-size: 1.45em; }
+/* «Не могу сейчас слушать» — пропуск заданий на слух */
+.tj-drill-skip { display: block; margin: 14px auto 0; padding: 8px 14px; background: none; border: 0; color: var(--text-2); font-size: calc(14px * var(--tj-fs, 1)); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* буква с озвучкой названия: нажать — прозвучит */
+.tj-big.letter.tap { position: relative; width: 100%; border: 2px solid transparent; color: var(--gold-ink); font: inherit; }
+.tj-big.letter.tap.on { border-color: var(--gold); }
+.tj-big.letter .pl { position: absolute; top: 10px; left: 10px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold-ink); }
+.tj-big.letter .pl .icon { width: 15px; height: 15px; }
+/* крупный слог в задании — по центру по самим штрихам: кясра не вылезает за карточку */
+.tj-drill-big { display: flex; align-items: center; justify-content: center; min-height: 170px; line-height: 1; padding: 18px 12px; }
+.tj-drill-big .tj-glyph { font-size: calc(84px * var(--tj-fs, 1)); }
+/* кнопка «послушать, как называется буква» справа в таблицах-сравнениях */
+.tj-table .pl { width: 44px; padding-inline: 2px; text-align: center; }
+.tj-rowplay { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold-ink); }
+.tj-rowplay.on { background: color-mix(in srgb, var(--gold) 34%, transparent); }
+.tj-rowplay .icon { width: 15px; height: 15px; }
+
+/* Прописи: обводка букв пальцем */
+.tj-top-btns { display: flex; align-items: center; gap: 8px; }
+.icon-btn.tj-wr { color: var(--text-2); }
+.icon-btn.tj-wr.on { color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 16%, var(--surface-2)); }
+.tj-write .w-forms, .tj-write .w-modes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.w-forms button { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 999px; background: var(--surface-2); font-size: calc(13px * var(--tj-fs, 1)); font-weight: 800; color: var(--text-2); }
+.w-forms button.on { background: var(--gold); color: #1a1405; }
+.w-forms button.ok:not(.on) { color: var(--green); }
+.w-forms .icon { width: 13px; height: 13px; }
+.w-modes { background: var(--surface-2); border-radius: 14px; padding: 4px; }
+.w-modes button { flex: 1; padding: 8px 6px; border-radius: 10px; font-size: calc(13.5px * var(--tj-fs, 1)); font-weight: 800; color: var(--text-2); }
+.w-modes button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.w-wrap { background: var(--surface-2); border-radius: 20px; padding: 6px; touch-action: none; }
+.w-board { display: block; width: 100%; height: auto; max-height: 52vh; touch-action: none; user-select: none; -webkit-user-select: none; }
+.w-base { stroke: var(--tj-qalqala, #d4524f); stroke-width: .7; opacity: .6; }
+.w-board text { font-size: 100px; }
+.w-ghost { fill: var(--text); fill-opacity: .12; }
+.w-ghost.ref { fill-opacity: .28; }
+.w-ink { fill: var(--text); }
+.w-path { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-dasharray: 3 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.w-arrow { fill: var(--gold); }
+.w-trail { fill: none; stroke: var(--gold); stroke-opacity: .7; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.w-mine path { fill: var(--text); stroke: none; }
+.w-mine path { stroke: var(--text); stroke-width: .5; stroke-linejoin: round; }
+.w-mine polyline { fill: none; stroke: var(--text); stroke-width: 1.4; stroke-linecap: butt; stroke-linejoin: round; }
+.w-num circle { fill: var(--gold); }
+.w-num text { fill: #1a1405; font-size: 7px; font-weight: 800; font-family: var(--font-ui, inherit); }
+.w-num.later { opacity: .45; }
+.w-num.pulse circle { animation: w-pulse .5s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
+.w-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: w-draw 1.1s ease-in-out forwards; }
+.w-dot-in { opacity: 0; animation: w-fade .3s ease forwards; }
+.w-num.in { opacity: 0; animation: w-fade .25s ease forwards; }
+@keyframes w-draw { to { stroke-dashoffset: 0; } }
+@keyframes w-fade { to { opacity: 1; } }
+@keyframes w-pulse { 50% { transform: scale(1.5); } }
+.w-next { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; background: var(--gold); color: #1a1405; font-weight: 800; }
+.w-next .icon { width: 15px; height: 15px; }
+.w-note { margin-top: 12px; font-size: calc(12.5px * var(--tj-fs, 1)); color: var(--text-2); text-align: center; }
+.w-tools { display: flex; gap: 8px; padding: 4px 4px 2px; }
+.w-tools button { flex: 1; padding: 9px 8px; border-radius: 12px; background: var(--surface); font-size: calc(13px * var(--tj-fs, 1)); font-weight: 800; }
+.w-tools button.on { background: color-mix(in srgb, var(--gold) 20%, var(--surface)); }
+.w-msg { padding: 8px 10px 4px; font-size: calc(13px * var(--tj-fs, 1)); font-weight: 700; color: var(--tj-qalqala, #d4524f); text-align: center; }
+.w-tip { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; font-size: calc(14px * var(--tj-fs, 1)); color: var(--text-2); text-align: center; line-height: 1.45; }
+.w-again { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface-2); font-weight: 800; color: var(--text); }
+.w-again .icon { width: 15px; height: 15px; }
+.w-print { width: 100%; background: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 11px; border-radius: 14px; border: 1.5px dashed var(--line); color: var(--text-2); font-weight: 800; font-size: calc(13.5px * var(--tj-fs, 1)); text-decoration: none; }
+.w-print .icon { width: 16px; height: 16px; }
+.w-ok { padding: 8px 10px 4px; font-size: calc(13.5px * var(--tj-fs, 1)); font-weight: 800; color: var(--green); text-align: center; }
+.w-acts { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+/* четыре формы — в одну строку */
+.tj-write .w-forms { flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tj-write .w-forms button { flex: none; padding: 7px 10px; font-size: calc(12.5px * var(--tj-fs, 1)); }
+/* настройки курса и листы прописей */
+.tj-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tj-set { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; }
+.tj-set h4 { margin: 8px 0 0; font-size: 13px; color: var(--text-2); font-weight: 800; }
+.tj-set p { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+.tj-seg { display: flex; gap: 6px; }
+.tj-seg button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 10px 4px; border-radius: 14px; background: var(--surface-2); border: 2px solid transparent; color: var(--text); }
+.tj-seg button b { font-size: 17px; line-height: 1.3; }
+.tj-seg button span { font-size: 11px; color: var(--text-2); font-weight: 700; text-align: center; line-height: 1.2; }
+.tj-seg button.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-2)); }
+.tj-set-row { display: flex; align-items: center; gap: 12px; padding: 12px; margin-top: 6px; border-radius: 14px; background: var(--surface-2); text-align: start; color: var(--text); }
+.tj-set-row .tx { flex: 1; } .tj-set-row b { display: block; font-size: 15px; } .tj-set-row small { font-size: 12px; color: var(--text-2); }
+.tj-pdfs { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; overflow-y: auto; }
+.tj-pdfs button { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); text-align: start; color: var(--text); }
+.tj-pdfs button.all { background: color-mix(in srgb, var(--gold) 16%, var(--surface-2)); padding: 14px; }
+.tj-pdfs .icon { width: 18px; height: 18px; color: var(--gold-ink); flex: none; }
+.tj-pdfs span { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tj-pdfs span b[dir="rtl"] { font-family: "Scheherazade New", "Amiri", serif; font-size: 24px; font-weight: 400; order: 2; }
+.tj-pdfs small { font-size: 13px; color: var(--text-2); }
+/* ء ه ة ى поодиночке шрифт опускает под строку — приподнимаем */
+.tj-inar.bare.low { position: relative; top: -.12em; }
+/* строки с ي — шрифтом с точками: он мельче мусхафного, поэтому крупнее; в вариантах ответа ي тоже с точками */
+.tj-inar.bare.ya { font-size: 2.25em; }
+.tj-card h2 .tj-inar.bare.ya { font-size: 1.7em; }
+.tj-drill-opts.ar .tj-drill-opt.ya, .tj-match .ar .tj-drill-opt.ya, .tj-opt.ar.ya { font-family: "Scheherazade New", "Amiri", serif; }
+/* арабский ноль-точку — чуть левее, чтобы не прилипал к кавычке */
+.tj-inar.zero { position: relative; left: -3px; }
+/* стих по-арабски отдельной строкой */
+.tj-body p.tj-arline { font-family: var(--font-quran); font-size: 1.45em; line-height: 2; text-align: right; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
+.tj-arline .tj-inar { margin: 0; }
+/* цвета правил в разделе таджвида — как в мусхафе с таджвидом (сняты с палитры шрифта страниц QPC V4):
+   гунна, ихфа, идгам с гунной, икляб — зелёные; калкаля — голубая; мадд 2 — золотистый, ариз — оранжевый,
+   4–5 — красный, 6 — тёмно-красный; не читаемое и идгам без гунны — серые. Чтение Корана не меняется. */
+.screen.tj, .tjl, [data-theme="dark"] .screen.tj, [data-theme="dark"] .tjl {
+  --tj-grey: #9d9999; --tj-madda: #ffc1e0; --tj-madda-arid: #ff8e3b; --tj-madda-2: #ff5e8e; --tj-madda-lazim: #e30000;
+  --tj-qalqala: #00deff; --tj-ghunna: #26b55d; --tj-ikhfa: #26b55d; --tj-idgham: #26b55d; --tj-idgham-2: #9d9999; --tj-iqlab: #26b55d;
+}
+[data-theme="light"] .screen.tj, [data-theme="light"] .tjl {
+  --tj-grey: #a5a5a5; --tj-madda: #ce9e00; --tj-madda-arid: #ff7b00; --tj-madda-2: #f40000; --tj-madda-lazim: #b50000;
+  --tj-qalqala: #2fadff; --tj-ghunna: #09b000; --tj-ikhfa: #09b000; --tj-idgham: #09b000; --tj-idgham-2: #a5a5a5; --tj-iqlab: #09b000;
+}
+.tj-ref { color: var(--gold-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+/* книга, по которой объяснены правила */
+.tj-by { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; margin: 0 0 14px; border-radius: 14px; background: var(--surface); color: var(--gold-ink); font-size: 13px; font-weight: 700; text-align: start; line-height: 1.35; }
+.tj-by span { flex: 1; }
+.tj-by .icon { width: 18px; height: 18px; flex: none; }

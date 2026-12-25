@@ -1,0 +1,100 @@
+n	lat_en	lat_tr	lat_uz	en	tr	kk	uz	tt	uk
+1	Allah	Allah	Alloh	Allah	Allah	Алла	Alloh	Аллаһ	Аллаг
+2	Al-Awwal	el-Evvel	Al-Avval	The First	İlk olan	Әуелгі	Avval	Әүвәлге	Перший
+3	Al-Akhir	el-Âhir	Al-Oxir	The Last	Son olan	Ақырғы	Oxir	Ахыргы	Останній
+4	Az-Zahir	ez-Zâhir	Az-Zohir	The Most High	Her şeyin üstünde olan	Ең жоғары	Hamma narsadan ustun	Иң өстен	Найвищий
+5	Al-Batin	el-Bâtın	Al-Botin	The Most Near	En yakın olan	Ең жақын	Eng yaqin	Иң якын	Найближчий
+6	Al-'Aliyy	el-Aliyy	Al-Aliy	The Exalted	Yüce	Аса жоғары	Oliy	Бөек	Піднесений
+7	Al-A'la	el-A'lâ	Al-A'lo	The Most High	En Yüce	Ең биік	Eng oliy	Иң бөек	Всевишній
+8	Al-Muta'ali	el-Müteâl	Al-Mutaoliy	The Supremely Exalted	Pek Yüce	Аса ұлы	Juda oliy	Олуглардан олуг	Звеличений
+9	Al-'Azim	el-Azîm	Al-Aziym	The Magnificent	Büyük	Ұлы	Buyuk	Бөек	Великий
+10	Al-Majid	el-Mecîd	Al-Majid	The Glorious	Şanı Yüce	Даңқты	Ulug'vor	Данлы	Славний
+11	Al-Kabir	el-Kebîr	Al-Kabiyr	The Great	Büyük	Ұлық	Ulug'	Олуг	Великий
+12	As-Sami'	es-Semî'	As-Samiy'	The All-Hearing	İşiten	Естуші	Eshituvchi	Ишетүче	Всечуючий
+13	Al-Basir	el-Basîr	Al-Basiyr	The All-Seeing	Gören	Көруші	Ko'ruvchi	Күрүче	Всевидючий
+14	Al-'Alim	el-Alîm	Al-Aliym	The All-Knowing	Bilen	Білуші	Biluvchi	Белүче	Всезнаючий
+15	Al-Khabir	el-Habîr	Al-Xabiyr	The All-Aware	Her şeyden haberdar	Хабардар	Xabardor	Хәбәрдар	Всевідаючий
+16	Al-Hamid	el-Hamîd	Al-Hamiyd	The Praiseworthy	Övülmeye layık	Мақтаулы	Hamdga loyiq	Мактаулы	Хвалений
+17	Al-'Aziz	el-Azîz	Al-Aziyz	The Almighty	Mutlak güç sahibi	Құдіретті	Qudratli	Кодрәтле	Могутній
+18	Al-Qadir	el-Kadîr	Al-Qodiyr	The All-Powerful	Her şeye gücü yeten	Бәріне құдіретті	Har narsaga qodir	Һәр нәрсәгә кодрәтле	Всемогутній
+19	Al-Qadir	el-Kâdir	Al-Qodir	The Able	Güç yetiren	Күші жетуші	Qodir	Көче җитүче	Спроможний
+20	Al-Muqtadir	el-Muktedir	Al-Muqtadir	The All-Determiner	Her şeye kudreti yeten	Толық құдіретті	Qudrati to'liq	Тулы кодрәтле	Всемогутній
+21	Al-Qawiyy	el-Kaviyy	Al-Qaviy	The Strong	Kuvvetli	Күшті	Kuchli	Көчле	Всесильний
+22	Al-Matin	el-Metîn	Al-Matiyn	The Firm	Sarsılmaz	Берік	Mustahkam	Нык	Міцний, Непохитний
+23	Al-Ghaniyy	el-Ganiyy	Al-G'aniy	The Self-Sufficient, the Rich	Zengin, hiçbir şeye muhtaç olmayan	Бай, ешкімге мұқтаж емес	Behojat	Бай, мохтаҗсыз	Багатий
+24	Al-Hakim	el-Hakîm	Al-Hakiym	The All-Wise	Hikmet sahibi	Дана	Hikmatli	Хикмәтле	Мудрий
+25	Al-Halim	el-Halîm	Al-Haliym	The Forbearing	Yumuşak davranan	Шыдамды	Halim	Сабыр итүче	Витриманий
+26	Al-'Afuww	el-Afüvv	Al-Afuvv	The Pardoning	Affeden	Кешірімді	Afv qiluvchi	Гафу итүче	Поблажливий
+27	Al-Ghafur	el-Gafûr	Al-G'afur	The Forgiving	Bağışlayan	Кешіруші	Kechiruvchi	Ярлыкаучы	Прощаючий
+28	Al-Ghaffar	el-Gaffâr	Al-G'affor	The Ever-Forgiving	Çok bağışlayan	Көп кешіруші	Ko'p kechiruvchi	Күп ярлыкаучы	Всепрощаючий
+29	At-Tawwab	et-Tevvâb	At-Tavvob	The Accepter of Repentance	Tövbeleri kabul eden	Тәубені қабыл етуші	Tavbalarni qabul qiluvchi	Тәүбәләрне кабул итүче	Той, хто приймає покаяння
+30	Ar-Raqib	er-Rakîb	Ar-Roqiyb	The Watchful	Gözeten	Бақылаушы	Kuzatuvchi	Күзәтүче	Спостерігач
+31	Ash-Shahid	eş-Şehîd	Ash-Shahiyd	The Witness	Şahit	Куә	Guvoh	Шаһит	Свідок
+32	Al-Hafiz	el-Hafîz	Al-Hafiyz	The Preserver	Koruyan	Сақтаушы	Saqlovchi	Саклаучы	Охоронець
+33	Al-Latif	el-Latîf	Al-Latiyf	The Subtle, the Kind	Lütfeden, en ince şeyleri bilen	Нәзік білуші, мейірлі	Latif, mehribon	Нечкәне белүче, мәрхәмәтле	Проникливий, Добрий
+34	Al-Qarib	el-Karîb	Al-Qariyb	The Near	Yakın	Жақын	Yaqin	Якын	Близький
+35	Al-Mujib	el-Mücîb	Al-Mujiyb	The Responsive	Duaları kabul eden	Дұғаны қабыл етуші	Duolarni ijobat qiluvchi	Догаларны кабул итүче	Той, хто відповідає
+36	Al-Wadud	el-Vedûd	Al-Vadud	The Loving, the Beloved	Seven ve sevilen	Сүюші, сүйікті	Sevuvchi, sevimli	Яратучы, яратылган	Люблячий, Улюблений
+37	Ash-Shakir	eş-Şâkir	Ash-Shokir	The Appreciative	Karşılık veren	Ризашылық білдіруші	Shukrni qadrlovchi	Рәхмәтне кадерләүче	Вдячний
+38	Ash-Shakur	eş-Şekûr	Ash-Shakur	The Most Appreciative	Az amele çok karşılık veren	Аз амалға көп сауап беруші	Ozga ko'p ajr beruvchi	Аз гамәлгә күп әҗер бирүче	Найвдячніший
+39	As-Sayyid	es-Seyyid	As-Sayyid	The Master	Efendi	Әмірші	Sayyid	Хуҗа	Пан
+40	As-Samad	es-Samed	As-Samad	The Self-Sufficient Master	Her şey O'na muhtaç olan	Мұңсыз, бәрі Оған мұқтаж	Behojat, hamma Unga muhtoj	Мохтаҗсыз, бар нәрсә Аңа мохтаҗ	Самодостатній
+41	Al-Qahir	el-Kâhir	Al-Qohir	The Subduer	Galip gelen	Үстем етуші	G'olib	Җиңүче	Той, хто долає
+42	Al-Qahhar	el-Kahhâr	Al-Qahhor	The All-Subduing	Her şeye galip gelen	Бәрін бағындырушы	Hammaga g'olib	Барысын буйсындыручы	Всемогутній
+43	Al-Jabbar	el-Cebbâr	Al-Jabbor	The Compeller, the Restorer	Dilediğini yaptıran, düzelten	Еркіне көндіруші, түзетуші	Jabbor, isloh qiluvchi	Теләгәнен эшләтүче, төзәтүче	Могутній, Той, хто виправляє і підкоряє
+44	Al-Hasib	el-Hasîb	Al-Hasiyb	The Reckoner	Hesaba çeken	Есеп алушы	Hisob oluvchi	Хисап алучы	Той, хто вимагає звіту
+45	Al-Hadi	el-Hâdî	Al-Hodiy	The Guide	Doğru yola ileten	Тура жолға салушы	Hidoyat qiluvchi	Туры юлга күндерүче	Той, хто наставляє
+46	Al-Hakam	el-Hakem	Al-Hakam	The Just Judge	Hüküm veren	Әділ төреші	Odil hakam	Гадел хөкемче	Справедливий Суддя
+47	Al-Quddus	el-Kuddûs	Al-Quddus	The Holy	Mukaddes	Пәк	Muqaddas	Пакь	Святий
+48	As-Salam	es-Selâm	As-Salom	The Source of Peace	Esenlik veren, her kusurdan uzak	Кемшіліктен пәк, амандық беруші	Nuqsonlardan pok, tinchlik beruvchi	Кимчелектән пакь, иминлек бирүче	Пречистий, Той, хто дарує мир
+49	Al-Barr	el-Berr	Al-Barr	The Most Kind	İyilik eden	Игілік етуші	Yaxshilik qiluvchi	Игелекле	Благодійний
+50	Al-Wahhab	el-Vehhâb	Al-Vahhob	The Bestower	Karşılıksız veren	Сыйлаушы	Hadya qiluvchi	Бүләк итүче	Той, хто дарує
+51	Ar-Rahman	er-Rahmân	Ar-Rohman	The Most Merciful	Rahmân	Аса Мейірімді	Rahmon	Рәхмәтле	Милостивий
+52	Ar-Rahim	er-Rahîm	Ar-Rohiym	The Bestower of Mercy	Rahîm	Ерекше Мейірімді	Rahim	Рәхимле	Милосердний
+53	Al-Karim	el-Kerîm	Al-Kariym	The Generous	Kerem sahibi	Жомарт	Karamli	Юмарт	Щедрий
+54	Al-Akram	el-Ekrem	Al-Akram	The Most Generous	En cömert	Ең жомарт	Eng karamli	Иң юмарт	Найщедріший
+55	Ar-Ra'uf	er-Raûf	Ar-Rauf	The Most Compassionate	Çok şefkatli	Аса жанашыр	O'ta shafqatli	Бик шәфкатьле	Співчутливий
+56	Al-Fattah	el-Fettâh	Al-Fattoh	The Judge, the Opener, the Giver of Victory	Hükmeden, açan, zafer veren	Төреші, ашушы, жеңіс беруші	Hakam, ochuvchi, g'alaba beruvchi	Хөкемче, ачучы, җиңү бирүче	Суддя, Той, хто відкриває і дарує перемогу
+57	Ar-Raziq	er-Râzık	Ar-Roziq	The Provider	Rızık veren	Ырыздық беруші	Rizq beruvchi	Ризык бирүче	Годувальник
+58	Ar-Razzaq	er-Rezzâk	Ar-Razzoq	The Ever-Providing	Bol rızık veren	Мол ырыздық беруші	Ko'p rizq beruvchi	Мул ризык бирүче	Той, хто наділяє уділом
+59	Al-Hayy	el-Hayy	Al-Hayy	The Ever-Living	Diri	Тірі	Tirik	Тере	Живий
+60	Al-Qayyum	el-Kayyûm	Al-Qayyum	The Sustainer	Her şeyi ayakta tutan	Бәрін басқарушы	Hamma narsani tutib turuvchi	Барысын тотып торучы	Вседержитель
+61	Nur as-samawati wal-ard	Nûru's-semâvâti ve'l-arz	Nurus-samovoti val-arz	The Light of the heavens and the earth	Göklerin ve yerin nuru	Көктер мен жердің нұры	Osmonlar va yerning nuri	Күкләр һәм җирнең нуры	Світло небес і землі
+62	Ar-Rabb	er-Rab	Ar-Robb	The Lord	Rab	Раббы	Robb	Раббы	Господь
+63	Al-Malik	el-Melik	Al-Malik	The King	Melik, hükümdar	Патша	Podshoh	Патша	Цар
+64	Al-Malik	el-Melîk	Al-Maliyk	The Sovereign	Mutlak hükümdar	Билеуші	Hukmdor	Хаким	Володар
+65	Malik al-mulk	Mâlikü'l-mülk	Molikul-mulk	The Owner of Sovereignty	Mülkün sahibi	Билік иесі	Mulk egasi	Хакимлек иясе	Той, хто володіє владою
+66	Al-Wahid	el-Vâhid	Al-Vohid	The One	Tek	Жалғыз	Yagona	Бердәнбер	Єдиний
+67	Al-Ahad	el-Ehad	Al-Ahad	The Unique	Bir	Бір	Yakka	Бер	Один
+68	Al-Mutakabbir	el-Mütekebbir	Al-Mutakabbir	The Supreme in Greatness	Büyüklükte eşsiz	Ұлылықта теңдесі жоқ	Ulug'likda tengsiz	Бөеклектә тиңсез	Величний
+69	Al-Khaliq	el-Hâlık	Al-Xoliq	The Creator	Yaratan	Жаратушы	Yaratuvchi	Яратучы	Творець
+70	Al-Khallaq	el-Hallâk	Al-Xalloq	The Supreme Creator	Durmadan yaratan	Үздіксіз жаратушы	Ko'p yaratuvchi	Күп яратучы	Той, хто безмежно творить
+71	Al-Bari'	el-Bâri'	Al-Bori'	The Originator	Yoktan var eden	Жоқтан бар етуші	Yo'qdan bor qiluvchi	Юктан бар итүче	Той, хто створює
+72	Al-Musawwir	el-Musavvir	Al-Musavvir	The Fashioner	Şekil veren	Бейне беруші	Surat beruvchi	Сурәт бирүче	Той, хто надає образ
+73	Al-Mu'min	el-Mü'min	Al-Mu'min	The Giver of Security	Güven veren	Қауіпсіздік беруші	Omonlik beruvchi	Иминлек бирүче	Той, хто дарує безпеку
+74	Al-Muhaymin	el-Müheymin	Al-Muhaymin	The Guardian	Gözetip koruyan	Қадағалаушы	Kuzatib turuvchi	Күзәтеп торучы	Охоронець
+75	Al-Muhit	el-Muhît	Al-Muhiyt	The All-Encompassing	Her şeyi kuşatan	Бәрін қамтушы	Hamma narsani qamrab oluvchi	Бар нәрсәне колачлаучы	Всеосяжний
+76	Al-Muqit	el-Mukît	Al-Muqiyt	The Nourisher, the Watchful	Rızık veren, gözeten	Қорек беруші, бақылаушы	Rizq beruvchi, kuzatuvchi	Ризык бирүче, күзәтүче	Той, хто дарує поживу і спостерігає
+77	Al-Wakil	el-Vekîl	Al-Vakiyl	The Trustee	Vekil	Уәкіл	Vakil	Вәкил	Опікун
+78	Dhul-jalali wal-ikram	Zü'l-celâli ve'l-ikrâm	Zul-jaloli val-ikrom	Possessor of Majesty and Generosity	Celal ve ikram sahibi	Ұлылық пен жомарттық иесі	Ulug'lik va karam egasi	Бөеклек һәм юмартлык иясе	Володар величі та щедрості
+79	Jami' an-nas	Câmiu'n-nâs	Jomi'un-nos	The Gatherer of mankind	İnsanları toplayan	Адамдарды жинаушы	Odamlarni jamlovchi	Кешеләрне җыючы	Той, хто збирає людей
+80	Badi' as-samawati wal-ard	Bedîu's-semâvâti ve'l-arz	Badiy'us-samovoti val-arz	Originator of the heavens and the earth	Gökleri ve yeri örneksiz yaratan	Көктер мен жерді үлгісіз жаратушы	Osmonlar va yerni namunasiz yaratuvchi	Күкләр һәм җирне үрнәксез яратучы	Первотворець небес і землі
+81	Al-Kafi	el-Kâfî	Al-Kofiy	The Sufficient	Yeten	Жеткілікті	Kifoya qiluvchi	Җитәрлек	Достатній
+82	Al-Wasi'	el-Vâsi'	Al-Vosi'	The All-Embracing	Geniş olan	Кең	Keng	Киң	Всеосяжний
+83	Al-Haqq	el-Hakk	Al-Haqq	The Truth	Hak	Ақиқат	Haq	Хак	Істинний
+84	Al-Jamil	el-Cemîl	Al-Jamiyl	The Beautiful	Güzel	Көркем	Go'zal	Матур	Прекрасний
+85	Ar-Rafiq	er-Refîk	Ar-Rafiyq	The Gentle	Yumuşak davranan	Жұмсақ	Muloyim	Йомшак	М'який, Добрий
+86	Al-Hayiyy	el-Hayiyy	Al-Hayiyy	The Modest	Hayâ sahibi	Ұялшақ	Hayoli	Оялчан	Сором'язливий
+87	As-Sittir	es-Sittîr	As-Sittiyr	The Concealer of faults	Ayıpları örten	Айыпты жасырушы	Ayblarni yopuvchi	Гаепләрне яшерүче	Той, хто покриває і захищає
+88	Al-Ilah	el-İlâh	Al-Iloh	The God	İlah	Құдай	Iloh	Илаһ	Бог
+89	Al-Qabid	el-Kâbız	Al-Qobiz	The Withholder	Daraltan	Тарылтушы	Toraytiruvchi	Тарайтучы	Той, хто стримує
+90	Al-Basit	el-Bâsıt	Al-Bosit	The Extender	Genişleten	Кеңейтуші	Kengaytiruvchi	Киңәйтүче	Той, хто розширює
+91	Al-Mu'ti	el-Mu'tî	Al-Mu'tiy	The Giver	Veren	Беруші	Beruvchi	Бирүче	Той, хто обдаровує
+92	Al-Muqaddim	el-Mukaddim	Al-Muqaddim	The Expediter	Öne geçiren	Алға шығарушы	Oldinga suruvchi	Алга чыгаручы	Той, хто висуває вперед
+93	Al-Mu'akhkhir	el-Muahhir	Al-Muaxxir	The Delayer	Geri bırakan	Артқа қалдырушы	Ortga suruvchi	Артка калдыручы	Той, хто відсуває назад
+94	Al-Mubin	el-Mübîn	Al-Mubiyn	The Manifest	Apaçık gösteren	Айқын етуші	Bayon qiluvchi	Ачык аңлатучы	Той, хто роз'яснює
+95	Al-Mannan	el-Mennân	Al-Mannon	The Bestower of favours	Nimet veren	Нығмет беруші	Ne'mat beruvchi	Нигъмәт бирүче	Щедрий
+96	Al-Waliyy	el-Veliyy	Al-Valiy	The Protecting Friend	Dost, koruyan	Қамқоршы	Do'st, homiy	Яклаучы дус	Покровитель
+97	Al-Mawla	el-Mevlâ	Al-Mavlo	The Master, the Protector	Mevlâ	Ие, қамқоршы	Mavlo, homiy	Хуҗа, яклаучы	Господар, Покровитель
+98	An-Nasir	en-Nasîr	An-Nasiyr	The Helper	Yardım eden	Көмекші	Yordamchi	Ярдәмче	Помічник, Захисник
+99	Ash-Shafi	eş-Şâfî	Ash-Shofiy	The Healer	Şifa veren	Шипа беруші	Shifo beruvchi	Шифа бирүче	Той, хто зцілює

@@ -10,11 +10,11 @@ import { AyahWords } from '../../reader/views'
 import { PlayDot } from './PlayDot'
 import { useVoiceCheck, VoiceCheck, VoiceErrors, VoiceScore } from '../VoiceCheck'
 import { quranMarks, quranRef } from './quranVoice'
+import { t as tx } from '../../../i18n'
 
 /** По памяти: виден перевод, арабский размыт; нажатие на аят — открыть и послушать; «Проверить себя» — открыть всё */
 export function Tell({ item, review, children }: { item: QItem; review?: boolean; children: ReactNode }) {
   const tajweed = useStore((s) => s.tajweed)
-  const tr = useStore((s) => s.translation)
   const checkAudio = useStore((s) => s.qhCheckAudio)
   const current = usePlayer((s) => s.current)
   const [open, setOpen] = useState<Set<number>>(new Set())
@@ -38,13 +38,13 @@ export function Tell({ item, review, children }: { item: QItem; review?: boolean
   return (
     <>
       <div className="hz-card">
-        <p className="hz-tip" style={{ marginTop: 0 }}>Прочитайте отрывок по памяти{review ? '' : ' — вслух или про себя'}. Подсказка — перевод. Нажмите на аят, чтобы проверить себя и послушать.</p>
+        <p className="hz-tip" style={{ marginTop: 0 }}>{review ? tx('Прочитайте отрывок по памяти. Подсказка — перевод. Нажмите на аят, чтобы проверить себя и послушать.') : tx('Прочитайте отрывок по памяти — вслух или про себя. Подсказка — перевод. Нажмите на аят, чтобы проверить себя и послушать.')}</p>
         {item.ayahs.map((a, ai) => (
           <div key={a.n} className={'qh-ayah' + (current === `${item.s}:${a.n}` ? ' playing' : '')}>
-            <div className="qh-tr"><b>{a.n}</b>{tr === 'aa' ? a.aa : a.ku}</div>
+            <div className="qh-tr"><b>{a.n}</b>{a.tr}</div>
             {open.has(a.n)
               ? <AyahWords a={a} tajweed={tajweed} after={<PlayDot k={`${item.s}:${a.n}`} />} mark={mark ? (i) => mark(ai, i) : undefined} />
-              : <div className="qh-hid" onClick={() => reveal(a.n)}><div className="qh-blur"><AyahWords a={a} tajweed={tajweed} /></div><span className="qh-reveal-l">Нажмите, чтобы открыть</span></div>}
+              : <div className="qh-hid" onClick={() => reveal(a.n)}><div className="qh-blur"><AyahWords a={a} tajweed={tajweed} /></div><span className="qh-reveal-l">{tx('Нажмите, чтобы открыть')}</span></div>}
           </div>
         ))}
       </div>
@@ -57,7 +57,7 @@ export function Tell({ item, review, children }: { item: QItem; review?: boolean
       )}
       {all ? children : (
         <div className="hz-act">
-          <button className="bigbtn" onClick={checkAll}><Icon id="open" />Проверить себя</button>
+          <button className="bigbtn" onClick={checkAll}><Icon id="open" />{tx('Проверить себя')}</button>
         </div>
       )}
     </>

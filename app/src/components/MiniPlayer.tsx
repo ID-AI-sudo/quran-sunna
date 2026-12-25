@@ -9,6 +9,7 @@ import { Icon } from './Icon'
 import { PlayerSettings } from './PlayerSettings'
 import { useQuranMeta } from '../hooks/useQuranMeta'
 import { ease, flyDot, lerp } from './playerFly'
+import { t as tx } from '../i18n'
 
 const RATES = [0.75, 1, 1.25, 1.5]
 const fmtRate = (r: number) => String(r).replace('.', ',') + '×'
@@ -254,7 +255,12 @@ export function MiniPlayer() {
     }
   }, [hidden, view])
 
-  if (hidden) return gear ? <PlayerSettings onClose={() => setGear(false)} /> : null
+  // в уроке заучивания: свои настройки и скорость, без таймера сна
+  const inLesson = loc.pathname.startsWith('/hifz/')
+  const place = (node: ReactNode) => (inRead && host ? createPortal(node, host) : node)
+  // окно настроек всегда на одном месте в дереве: плеер пропал (аят доиграл) — окно не пересоздаётся и не сбрасывается
+  const settings = gear && place(<PlayerSettings lesson={inLesson} onClose={() => setGear(false)} />)
+  if (hidden) return <>{null}{settings}</>
   const [s, a] = p.current!.split(':').map(Number)
   const sr = meta?.surahs[s - 1]
   const playing = p.status === 'playing' || p.status === 'loading'
@@ -271,6 +277,7 @@ export function MiniPlayer() {
   const setRate = (r: number) => {
     haptic.tick()
     setSpeed(false)
+    if (inLesson) return st.set({ qhRate: r }) // у урока своя скорость — применяет сам урок
     st.set({ plRate: r }) // настройки плеера подхватываются сразу (lib/listen.ts), затем применяем к звучащей записи
     refreshRate()
   }
@@ -278,11 +285,11 @@ export function MiniPlayer() {
   const goSurah = (n: number) => { haptic.tap(); if (meta) listenSurah(meta.surahs, n, 1) }
   const total = meta?.surahs.length ?? 114
   const surahBtns = !p.memo
-  const prevS = surahBtns && <button data-f="prevS" className="mp-btn mp-side mp-surah" disabled={s <= 1} onClick={() => goSurah(s - 1)} aria-label="Предыдущая сура"><Icon id="skip" className="icon mp-next" /></button>
-  const nextS = surahBtns && <button data-f="nextS" className="mp-btn mp-side mp-surah" disabled={s >= total} onClick={() => goSurah(s + 1)} aria-label="Следующая сура"><Icon id="skip" /></button>
-  const prevA = <button data-f="prevA" className="mp-btn mp-side" disabled={p.index <= 0} onClick={() => { haptic.tap(); p.play(p.queue, p.index - 1, p.memo) }} aria-label="Предыдущий аят"><Icon id="back" /></button>
-  const nextA = <button data-f="nextA" className="mp-btn mp-side" disabled={p.index >= p.queue.length - 1} onClick={() => { haptic.tap(); p.play(p.queue, p.index + 1, p.memo) }} aria-label="Следующий аят"><Icon id="back" className="icon mp-next" /></button>
-  const main = <button data-f="main" className="mp-btn mp-main" onClick={() => { haptic.tap(); p.toggle() }} aria-label={playing ? 'Пауза' : 'Слушать'}><Icon id={playing ? 'pause' : 'play'} /></button>
+  const prevS = surahBtns && <button data-f="prevS" className="mp-btn mp-side mp-surah" disabled={s <= 1} onClick={() => goSurah(s - 1)} aria-label={tx('Предыдущая сура')}><Icon id="skip" className="icon mp-next" /></button>
+  const nextS = surahBtns && <button data-f="nextS" className="mp-btn mp-side mp-surah" disabled={s >= total} onClick={() => goSurah(s + 1)} aria-label={tx('Следующая сура')}><Icon id="skip" /></button>
+  const prevA = <button data-f="prevA" className="mp-btn mp-side" disabled={p.index <= 0} onClick={() => { haptic.tap(); p.play(p.queue, p.index - 1, p.memo) }} aria-label={tx('Предыдущий аят')}><Icon id="back" /></button>
+  const nextA = <button data-f="nextA" className="mp-btn mp-side" disabled={p.index >= p.queue.length - 1} onClick={() => { haptic.tap(); p.play(p.queue, p.index + 1, p.memo) }} aria-label={tx('Следующий аят')}><Icon id="back" className="icon mp-next" /></button>
+  const main = <button data-f="main" className="mp-btn mp-main" onClick={() => { haptic.tap(); p.toggle() }} aria-label={playing ? tx('Пауза') : tx('Слушать')}><Icon id={playing ? 'pause' : 'play'} /></button>
 
   // Закрытие крестиком — как выключение настоящего телевизора с электронно-лучевой трубкой:
   //  1) картинка на миг вспыхивает белым и схлопывается по высоте в яркую линию;
@@ -322,21 +329,21 @@ export function MiniPlayer() {
   }
   const expand = () => { haptic.tap(); setPinFull(true) } // из кружка — сразу в большой плеер
 
-  const place = (node: ReactNode) => (inRead && host ? createPortal(node, host) : node)
+  const shownRate = inLesson ? st.qhRate : st.plRate
 
   const cls = 'miniplayer glass' + (view === 'bar' ? ' mp-bar' : '') + (view === 'dot' ? ' mp-circle' : '') + (view === 'dot' && inCard ? ' mp-dock-card' : '') + (view === 'dot' && playing ? ' mp-on' : '') + (inReader ? ' in-reader' : hasTab ? ' has-tab' : '') + (enter ? ' mp-enter' : '')
-  return place(
-    <>
+  return <>
+    {place(
       <div ref={rootRef} className={cls}>
         {/* большой и узкий вид — одни и те же элементы: положение меняет CSS, а кнопки плавно переезжают (FLIP выше) */}
         <div className="mp-card" aria-hidden={view === 'dot'}>
           <div className="mp-top">
             <button className="mp-info" tabIndex={small ? -1 : 0} onClick={() => { haptic.tap(); nav(`/read/${s}?a=${a}`) }}>
-              <b>{sr?.name ?? `Сура ${s}`}</b>
-              <span>Аят {a} из {sr?.ayahs ?? ''}{sl ? ` · сон ${sl.mode === 'time' ? `${left} мин` : `${sl.left} ${sl.left === 1 ? 'сура' : 'суры'}`}` : ''}</span>
+              <b>{sr?.name ?? tx('Сура {s}', { s })}</b>
+              <span>{tx('Аят {a} из {n}', { a, n: sr?.ayahs ?? '' })}{sl ? tx(' · сон {n}', { n: sl.mode === 'time' ? tx('{left} мин', { left }) : `${sl.left} ${sl.left === 1 ? tx('сура') : tx('суры')}` }) : ''}</span>
             </button>
-            <button data-f="fold" className="mp-btn mp-x mp-fold" tabIndex={view === 'dot' ? -1 : 0} onClick={fold} aria-label={inDua ? 'Свернуть в кружок' : mini ? 'Развернуть плеер' : 'Свернуть плеер'}><Icon id={mini && !inDua ? 'up' : 'down'} /></button>
-            <button data-f="close" className="mp-btn mp-x mp-close" tabIndex={view === 'dot' ? -1 : 0} onClick={closePlayer} aria-label="Закрыть плеер"><Icon id="close" /></button>
+            <button data-f="fold" className="mp-btn mp-x mp-fold" tabIndex={view === 'dot' ? -1 : 0} onClick={fold} aria-label={inDua ? tx('Свернуть в кружок') : mini ? tx('Развернуть плеер') : tx('Свернуть плеер')}><Icon id={mini && !inDua ? 'up' : 'down'} /></button>
+            <button data-f="close" className="mp-btn mp-x mp-close" tabIndex={view === 'dot' ? -1 : 0} onClick={closePlayer} aria-label={tx('Закрыть плеер')}><Icon id="close" /></button>
           </div>
           <div className="mp-mid">
             {prevS}{prevA}{main}{nextA}{nextS}
@@ -344,18 +351,18 @@ export function MiniPlayer() {
           {!p.memo && (
             <div className="mp-bot" aria-hidden={small}>
               <div className="mp-rate">
-                <button className="mp-chip" tabIndex={small ? -1 : 0} onClick={() => setSpeed(!speed)} aria-label="Скорость">{fmtRate(st.plRate)}</button>
+                <button className="mp-chip" tabIndex={small ? -1 : 0} onClick={() => setSpeed(!speed)} aria-label={tx('Скорость')}>{fmtRate(shownRate)}</button>
                 {speed && !small && (
                   <>
                     {createPortal(<div className="mp-away" onClick={() => setSpeed(false)} />, document.body)}
                     <div className="mp-pop glass">
-                      {RATES.map((r) => <button key={r} className={r === st.plRate ? 'on' : ''} onClick={() => setRate(r)}>{fmtRate(r)}</button>)}
+                      {RATES.map((r) => <button key={r} className={r === shownRate ? 'on' : ''} onClick={() => setRate(r)}>{fmtRate(r)}</button>)}
                     </div>
                   </>
                 )}
               </div>
-              <button className={'mp-btn mp-x mp-sleep' + (sl ? ' on' : '')} tabIndex={small ? -1 : 0} onClick={toggleSleep} aria-label="Таймер сна"><Icon id="moon" /></button>
-              <button className="mp-btn mp-x" tabIndex={small ? -1 : 0} onClick={() => { haptic.tap(); setGear(true) }} aria-label="Настройки плеера"><Icon id="gear" /></button>
+              {!inLesson && <button className={'mp-btn mp-x mp-sleep' + (sl ? ' on' : '')} tabIndex={small ? -1 : 0} onClick={toggleSleep} aria-label={tx('Таймер сна')}><Icon id="moon" /></button>}
+              <button className="mp-btn mp-x" tabIndex={small ? -1 : 0} onClick={() => { haptic.tap(); setGear(true) }} aria-label={tx('Настройки плеера')}><Icon id="gear" /></button>
             </div>
           )}
         </div>
@@ -363,13 +370,13 @@ export function MiniPlayer() {
         <div className="mp-dot" aria-hidden={view !== 'dot'}>
           <button ref={dotRef} className="mp-dot-btn" tabIndex={view === 'dot' ? 0 : -1}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.toggle() } }}
-            aria-label={playing ? 'Пауза. Смахните вправо, чтобы закрыть' : 'Слушать. Смахните вправо, чтобы закрыть'}>
+            aria-label={playing ? tx('Пауза. Смахните вправо, чтобы закрыть') : tx('Слушать. Смахните вправо, чтобы закрыть')}>
             <Icon id={playing ? 'pause' : 'play'} />
           </button>
-          <button className="mp-dot-up" tabIndex={view === 'dot' ? 0 : -1} onClick={expand} aria-label="Развернуть плеер"><Icon id="up" /></button>
+          <button className="mp-dot-up" tabIndex={view === 'dot' ? 0 : -1} onClick={expand} aria-label={tx('Развернуть плеер')}><Icon id="up" /></button>
         </div>
       </div>
-      {gear && <PlayerSettings onClose={() => setGear(false)} />}
-    </>
-  )
+    )}
+    {settings}
+  </>
 }

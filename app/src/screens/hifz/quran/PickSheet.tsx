@@ -4,6 +4,7 @@ import { surahGlyph } from '../../../lib/data'
 import { type Surah } from '../../../types/quran'
 import { haptic } from '../../../lib/telegram'
 import { useStore } from '../../../store/settings'
+import { t } from '../../../i18n'
 
 /** Выбор, откуда учить: 30-й джуз с конца или любая сура */
 export function PickSheet({ surahs, onClose, onPick, title }: { surahs: Surah[]; onClose: () => void; onPick?: (s: number) => void; title?: string }) {
@@ -11,7 +12,7 @@ export function PickSheet({ surahs, onClose, onPick, title }: { surahs: Surah[];
   const choose = (pos: { s: number; a: number } | null) => { haptic.tick(); if (onPick && pos) onPick(pos.s); else set({ qhPos: pos }); onClose() }
   return (
     <Sheet onClose={onClose} tall>
-      <SheetHead title={title ?? 'Выберите суру'} sub={onPick ? 'Сура добавится целиком' : 'Новые аяты будут браться отсюда, с первого аята'} onClose={onClose} />
+      <SheetHead title={title ?? t('Выберите суру')} sub={onPick ? t('Сура добавится целиком') : t('Новые аяты будут браться отсюда, с первого аята')} onClose={onClose} />
       <div className="body qh-pick">
         {surahs.map((s) => (
           <button key={s.id} className="srow" onClick={() => choose({ s: s.id, a: 1 })}>

@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { haptic } from '../lib/telegram'
 import { useStore } from '../store/settings'
+import { useUi } from '../store/ui'
+import { t as tx } from '../i18n'
 
 /** Шаг экскурса: el — что подсветить (CSS-селектор; нет на экране — шаг пропускается),
  *  без el — пояснение по центру экрана (жест, общий смысл раздела) */
@@ -20,6 +22,16 @@ const visible = (sel: string, scroll: boolean) => {
   return null
 }
 
+/** Отметить экскурс показанным: основной (id) и все версии, что были в этом списке шагов */
+function markSeen(id: string, steps: TourStep[], shown: TourStep[]) {
+  const st = useStore.getState()
+  const mark = [id, ...steps.filter((s) => s.v).map((s) => `${id}#${s.v}:${s.title}`)]
+  // только ДОБАВЛЯЕМ показанное. Раньше список версий сначала вычищался целиком — и шаг, показанный в прошлый раз,
+  // но сейчас пропущенный (его кнопки нет на экране), терял отметку: подсказки чередовались при каждом заходе
+  const add = mark.filter((x) => x === id || shown.some((s) => x.endsWith(':' + s.title)))
+  st.set({ tours: [...st.tours.filter((x) => !add.includes(x)), ...add] })
+}
+
 /**
  * Экскурс по разделу: при первом заходе по очереди подсвечивает кнопки и объясняет, что они делают.
  * Показывается один раз (id запоминается в настройках); «Показать подсказки снова» — в настройках приложения.
@@ -34,13 +46,19 @@ export function Tour({ id, steps, ready = true, scroll = true }: { id: string; s
   const [list, setList] = useState<TourStep[] | null>(null)
   const [i, setI] = useState(0)
   const [rect, setRect] = useState<DOMRect | null>(null)
+  const news = useUi((s) => s.news)
 
   // начать чуть позже — пока экран дорисуется; шаги без своего элемента на экране отбрасываем
   useEffect(() => {
-    if (seen || !ready) return
-    const t = setTimeout(() => setList(pending.filter((s) => !s.el || visible(s.el, scroll))), 700)
+    if (seen || !ready || news) return
+    const t = setTimeout(() => {
+      const l = pending.filter((s) => !s.el || visible(s.el, scroll))
+      // отмечаем показанным СРАЗУ, а не по кнопке: закрыли приложение, ушли жестом «назад» или на другой экран посреди экскурса — второй раз он не покажется
+      if (l.length) markSeen(id, steps, l)
+      setList(l)
+    }, 700)
     return () => clearTimeout(t)
-  }, [seen, ready]) // steps пересоздаются на каждой отрисовке — берём те, что были на момент старта
+  }, [seen, ready, news]) // steps пересоздаются на каждой отрисовке — берём те, что были на момент старта
 
   const step = list?.[i]
   // подсвечиваемый элемент — прокрутить в видимую часть и измерить
@@ -56,14 +74,8 @@ export function Tour({ id, steps, ready = true, scroll = true }: { id: string; s
     return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
   }, [step])
 
-  if (seen || !list || !step) return null
-  const finish = () => {
-    const st = useStore.getState()
-    // отмечаем и основной экскурс, и все версии, что были в этом списке шагов
-    const mark = [id, ...steps.filter((s) => s.v).map((s) => `${id}#${s.v}:${s.title}`)]
-    st.set({ tours: [...st.tours.filter((x) => !mark.includes(x)), ...mark.filter((x) => x === id || list?.some((s) => x.endsWith(':' + s.title)))] })
-    setList(null)
-  }
+  if (news || !list || !step) return null // seen не смотрим: экскурс уже отмечен показанным, но должен доиграть до конца
+  const finish = () => setList(null)
   const next = () => { haptic.tap(); if (i + 1 < list.length) setI(i + 1); else finish() }
 
   // карточка с пояснением — под элементом, а если внизу мало места — над ним
@@ -79,12 +91,12 @@ export function Tour({ id, steps, ready = true, scroll = true }: { id: string; s
         ? <div className="tour-hole" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
         : <div className="tour-dim" />}
       <div className="tour-card" style={cardStyle} onClick={(e) => e.stopPropagation()}>
-        <div className="tour-n">{i + 1} из {list.length}</div>
+        <div className="tour-n">{tx('{n} из {list}', { n: i + 1, list: list.length })}</div>
         <b>{step.title}</b>
         <p>{step.text}</p>
         <div className="tour-btns">
-          {i + 1 < list.length && <button className="skip" onClick={() => { haptic.tap(); finish() }}>Пропустить</button>}
-          <button className="go" onClick={next}>{i + 1 < list.length ? 'Далее' : 'Понятно'}</button>
+          {i + 1 < list.length && <button className="skip" onClick={() => { haptic.tap(); finish() }}>{tx('Пропустить')}</button>}
+          <button className="go" onClick={next}>{i + 1 < list.length ? tx('Далее') : tx('Понятно')}</button>
         </div>
       </div>
     </div>,

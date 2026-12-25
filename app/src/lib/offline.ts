@@ -1,12 +1,17 @@
-// Загрузки для работы без интернета: текст Корана, шрифты страниц, аудио чтеца.
+// Загрузки для работы без интернета: текст Корана, шрифты страниц, аудио чтеца, материалы на языке интерфейса.
 import { create } from 'zustand'
-import { DATA_BASE, TOTAL_PAGES, type Surah } from './data'
+import { DATA_BASE, dataUrl, TOTAL_PAGES, type Surah, activeTafsir, activeTranslation } from './data'
 import { fontKey, fontUrl, isBundled } from './fonts'
 import { idbDeletePrefix, idbKeys, idbPut, requestPersistence } from './idb'
 import { cachedBuffer, cachedJson, dataKey, DATA_VERSION, downloadBlob } from './net'
 import { downloadToFile, useFiles } from './nativeFiles'
 import { ayahKey, loadReciteIndex, loadTiming, suraKey, surahBytes, surahUrl } from './recite'
 import { isGlue, RECITERS } from '../store/player'
+import { t as tx, currentLang } from '../i18n'
+import { AZKAR_VERSION } from './azkar'
+import { NAMES_VERSION } from './names'
+import { HADITH_LANG_VERSION } from './hadithLang'
+import { HIFZ_LANG_VERSION } from './hifz'
 
 export type JobKind = 'data' | 'fonts' | 'audio'
 /** done/total — число файлов, а у аудио — байты (записи сур большие, прогресс виден внутри файла) */
@@ -25,7 +30,14 @@ const pad = (n: number) => String(n).padStart(3, '0')
 /** Все файлы текста: список сур, аяты, тафсир, раскладка страниц */
 export function dataFiles(): string[] {
   const f = ['surahs.json', 'meta.json']
-  for (let i = 1; i <= 114; i++) f.push(`quran/${pad(i)}.json`, `tafsir/${pad(i)}.json`)
+  // названия сур на языке интерфейса — тоже без интернета
+  if (currentLang() !== 'ru') f.push(`surah-names/${currentLang()}.json`)
+  const tr = activeTranslation(), tf = activeTafsir()
+  for (let i = 1; i <= 114; i++) {
+    f.push(`quran/${pad(i)}.json`, tf === 'ru_saadi' ? `tafsir/${pad(i)}.json` : `tafsirs/${tf}/${pad(i)}.json`)
+    // выбранный перевод (не из файлов сур) — тоже без интернета
+    if (tr !== 'ku' && tr !== 'aa') f.push(`translations/${tr}/${pad(i)}.json`)
+  }
   for (let p = 1; p <= TOTAL_PAGES; p++) f.push(`mushaf/${pad(p)}.json`)
   return f
 }
@@ -40,7 +52,7 @@ async function run(id: string, kind: JobKind, title: string, tasks: Task[], sura
     cur.tasks.push(...tasks)
     cur.job.total += weightOf(tasks)
     cur.job.queued = [...new Set([...(cur.job.queued ?? []), ...(surahIds ?? [])])]
-    cur.job.title = 'Несколько сур'
+    cur.job.title = tx('Несколько сур')
     useDownloads.setState({ job: { ...cur.job } })
     cur.spawn()
     return
@@ -87,14 +99,14 @@ export const cancelDownload = () => abort?.abort()
 export async function downloadData() {
   const have = new Set(await idbKeys(`data:${DATA_VERSION}:`))
   const todo = dataFiles().filter((f) => !have.has(dataKey(f)))
-  return run('data', 'data', 'Текст Корана', todo.map((f) => simple(() => cachedJson(dataKey(f), DATA_BASE + f, abort?.signal))))
+  return run('data', 'data', tx('Текст Корана'), todo.map((f) => simple(() => cachedJson(dataKey(f), dataUrl(f), abort?.signal))))
 }
 
 export async function downloadFonts(variant: string) {
   if (isBundled(variant)) return // шрифты этого варианта уже внутри приложения
   const have = new Set(await idbKeys(`font:${variant}:`))
   const todo = Array.from({ length: TOTAL_PAGES }, (_, i) => i + 1).filter((p) => !have.has(fontKey(p, variant)))
-  return run('fonts:' + variant, 'fonts', 'Страницы мусхафа', todo.map((p) => simple(() => cachedBuffer(fontKey(p, variant), fontUrl(p, variant), abort?.signal))))
+  return run('fonts:' + variant, 'fonts', tx('Страницы мусхафа'), todo.map((p) => simple(() => cachedBuffer(fontKey(p, variant), fontUrl(p, variant), abort?.signal))))
 }
 
 /** Аудио: запись каждой суры целиком (и её разметка — чтобы без интернета подсвечивались аяты) */
@@ -107,9 +119,9 @@ export async function downloadAudio(reciter: string, surahs: Surah[], title: str
     weight: Math.max(1, surahBytes(ix, reciter, s.id)),
     run: isGlue(reciter) ? (onBytes) => downloadAyahs(reciter, s, surahBytes(ix, reciter, s.id), onBytes) : async (onBytes) => {
       const url = surahUrl(ix, reciter, s.id)
-      if (!url) throw new Error('нет записи')
+      if (!url) throw new Error(tx('нет записи'))
       await loadTiming(reciter, s.id)
-      if (abort?.signal.aborted) throw new Error('отменено')
+      if (abort?.signal.aborted) throw new Error(tx('отменено'))
       if (useFiles) await downloadToFile(suraKey(reciter, s.id), url, onBytes)
       else await downloadBlob(suraKey(reciter, s.id), url, abort?.signal, onBytes)
     },
@@ -123,7 +135,7 @@ async function downloadAyahs(reciter: string, s: Surah, weight: number, onBytes:
   let sum = 0
   const sig = abort?.signal
   for (let a = 1; a <= s.ayahs; a++) {
-    if (sig?.aborted) throw new Error('отменено')
+    if (sig?.aborted) throw new Error(tx('отменено'))
     const key = ayahKey(reciter, s.id, a)
     if (!have.has(key)) {
       const url = `https://everyayah.com/data/${RECITERS[reciter]?.ayahs}/${pad(s.id)}${pad(a)}.mp3`
@@ -164,4 +176,47 @@ export async function deleteDownloads(kind: 'fonts' | 'audio' | 'all', key?: str
   else if (kind === 'audio') { await idbDeletePrefix(`sura:${key}:`); await idbDeletePrefix(`ayah:${key}:`) }
   else { await idbDeletePrefix('font:'); await idbDeletePrefix('sura:'); await idbDeletePrefix('audio:'); await idbDeletePrefix('ayah:') }
   useDownloads.setState((s) => ({ version: s.version + 1 }))
+}
+
+// ---------- «языковой пакет»: материалы на языке интерфейса одним разом (public/data/lang-packs.json) ----------
+interface LangPacks { sources: Record<string, { dir: string; n: number; bytes: number }>; langs: Record<string, { files: string[]; bytes: number }> }
+let packs: Promise<LangPacks> | null = null
+const loadPacks = () => (packs ??= fetch(DATA_BASE + 'lang-packs.json').then((r) => r.json() as Promise<LangPacks>).catch((e) => { packs = null; throw e }))
+// ключи на телефоне — те же, что у загрузчиков (с версией файла в адресе)
+const versioned = (f: string) => f.startsWith('hadith-lang/') ? `${f}?v=${HADITH_LANG_VERSION}` : /^azkar-[a-z]{2}\.json$/.test(f) ? `${f}?v=${AZKAR_VERSION}` : f.startsWith('names-lang/') ? `${f}?v=${NAMES_VERSION}` : f.startsWith('hifz-lang/') ? `${f}?v=${HIFZ_LANG_VERSION}` : f
+
+/** Файлы пакета для текущего языка, перевода и тафсира; bytes — сколько скачивать */
+export async function langPackFiles(): Promise<{ files: string[]; bytes: number }> {
+  const p = await loadPacks()
+  const lang = p.langs[currentLang()] ?? { files: [], bytes: 0 }
+  const files = lang.files.map(versioned)
+  let bytes = lang.bytes
+  for (const id of [activeTranslation(), activeTafsir()]) {
+    const s = p.sources[id]
+    if (!s) continue // русские переводы и ас-Саади — внутри приложения
+    for (let i = 1; i <= 114; i++) files.push(`${s.dir}/${id}/${pad(i)}.json`)
+    bytes += s.bytes
+  }
+  return { files, bytes }
+}
+
+export async function langPackStatus() {
+  const [{ files, bytes }, have] = await Promise.all([langPackFiles(), idbKeys(`data:${DATA_VERSION}:`)])
+  const got = new Set(have)
+  return { done: files.filter((f) => got.has(dataKey(f))).length, total: files.length, bytes }
+}
+
+export async function downloadLangPack() {
+  const { files } = await langPackFiles()
+  const have = new Set(await idbKeys(`data:${DATA_VERSION}:`))
+  const todo = files.filter((f) => !have.has(dataKey(f)))
+  return run('lang', 'data', tx('Материалы на вашем языке'), todo.map((f) => simple(() => cachedJson(dataKey(f), dataUrl(f), abort?.signal))))
+}
+
+// пакет, заказанный в анкете: после неё приложение может перезапуститься (смена перевода) — тогда качаем после запуска
+const PENDING = 'langPackPending'
+export const queueLangPack = () => { try { localStorage.setItem(PENDING, '1') } catch { /* нет хранилища — скачается по мере чтения */ } }
+export function resumeLangPack() {
+  try { if (localStorage.getItem(PENDING) !== '1') return; localStorage.removeItem(PENDING) } catch { return }
+  downloadLangPack().catch(() => {})
 }

@@ -22,6 +22,8 @@ export interface Ayah {
   tj: string // текст с разметкой таджвида
   ku: string // перевод Кулиева
   aa: string // перевод Абу Аделя
+  /** текст выбранного перевода (заполняет loadSurah) */
+  tr: string
   w: string[] // слова
   g: string // глифы слов для шрифта страницы QPC (через пробел, в конце — знак конца аята)
 }
@@ -36,7 +38,8 @@ export interface MushafPage {
 }
 
 /** Запись словаря; n — в скольких аятах термин встречается в переводе, h — первые из них («сура:аят») */
-export interface GlossaryItem { ar: string; tr: string; mean: string; n?: number; h?: string[] }
+/** tr — название на экране; ru — привычное русское написание (по нему ищем и подсвечиваем в тексте) */
+export interface GlossaryItem { ar: string; tr: string; ru?: string; mean: string; n?: number; h?: string[] }
 
 export interface SajdaData {
   places: { n: number; juz: number; surah: number; name: string; ayah: number; disputed: boolean }[]

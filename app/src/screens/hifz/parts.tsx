@@ -5,13 +5,14 @@ import { Icon } from '../../components/Icon'
 
 import { arForFont, hadithFontCss } from '../../lib/arabicFont'
 import { Sheet, SheetHead } from '../../components/ui'
-import { dayNum, hadithProgress, loadTimings, MAX_NEW, partsOf, setById, type HifzItem } from '../../lib/hifz'
+import { AZKAR_SET, dayNum, hadithProgress, loadTimings, MAX_NEW, partsOf, setById, type HifzItem } from '../../lib/hifz'
 import { analyzeAr, arSpan, arTokens } from '../../lib/arabicSpeech'
 import { normWord, type CheckedWord, type VoiceLang } from '../../lib/speechCheck'
 import { haptic } from '../../lib/telegram'
 import { dayStr, useStore } from '../../store/settings'
 import { WORD_PARSE } from '../../store/wordSheet'
 import { HoldRate } from './HoldRate'
+import { currentLang, t } from '../../i18n'
 
 /** Что на сегодня: хадисы на повтор (из всех наборов), сколько новых осталось по плану (из выбранного набора) */
 export function useHifzToday() {
@@ -21,8 +22,8 @@ export function useHifzToday() {
   const my = useStore((s) => s.myHifz)
   const set = setById(useStore((s) => s.hzSet))
   const d = dayNum()
-  const due = Object.entries(hifz).filter(([, c]) => c.d <= d).map(([k]) => k)
-  const learnedToday = today.d === dayStr() ? (today.hz?.length ?? 0) : 0
+  const due = Object.entries(hifz).filter(([k, c]) => c.d <= d && k[0] !== 'z').map(([k]) => k)
+  const learnedToday = today.d === dayStr() ? (today.hz?.filter((k) => k[0] !== 'z').length ?? 0) : 0
   const split = useStore((s) => s.hzSplit)
   const total = set.size ?? my.length
   const { started, learned } = hadithProgress(hifz, set.prefix, split)
@@ -30,8 +31,26 @@ export function useHifzToday() {
   const units = total + Object.entries(split).filter(([k]) => k.startsWith(set.prefix)).reduce((a, [, v]) => a + partsOf(v) - 1, 0)
   const unitsStarted = Object.keys(hifz).filter((k) => k.startsWith(set.prefix)).length
   const newLeft = Math.max(0, Math.min(plan - learnedToday, units - unitsStarted))
-  const anyStarted = Object.keys(hifz).length > 0
+  const anyStarted = Object.keys(hifz).some((k) => k[0] !== 'z')
   return { due, newLeft, learnedToday, plan, started, learned, total, set, anyStarted, allStarted: unitsStarted >= units }
+}
+
+/** Что на сегодня в разделе «Азкары»: повтор выученных и новые по своему плану (azPerDay) */
+export function useAzkarToday() {
+  const hifz = useStore((s) => s.hifz)
+  const plan = useStore((s) => s.azPerDay)
+  const today = useStore((s) => s.today)
+  const split = useStore((s) => s.hzSplit)
+  const d = dayNum()
+  const due = Object.entries(hifz).filter(([k, c]) => k[0] === 'z' && c.d <= d).map(([k]) => k)
+  const learnedToday = today.d === dayStr() ? (today.hz?.filter((k) => k[0] === 'z').length ?? 0) : 0
+  const set = AZKAR_SET
+  const total = set.size!
+  const { started, learned } = hadithProgress(hifz, 'z', split)
+  const units = total + Object.entries(split).filter(([k]) => k[0] === 'z').reduce((a, [, v]) => a + partsOf(v) - 1, 0)
+  const unitsStarted = Object.keys(hifz).filter((k) => k[0] === 'z').length
+  const newLeft = Math.max(0, Math.min(plan - learnedToday, units - unitsStarted))
+  return { due, newLeft, learnedToday, plan, started, learned, total, set, anyStarted: unitsStarted > 0, allStarted: unitsStarted >= units }
 }
 
 /** Предупреждение: больше 5 новых хадисов в день */
@@ -40,10 +59,10 @@ export function WarnSheet({ onOk, onClose }: { onOk: () => void; onClose: () => 
     <Sheet onClose={onClose}>
       <div className="hz-warn">
         <span className="hz-warn-ic"><Icon id="info" /></span>
-        <b>Больше {MAX_NEW} хадисов в день — это много</b>
-        <p>Когда учишь сразу много, хадисы плохо закрепляются, а через несколько дней накапливается слишком много повторений. Лучше меньше, но каждый день.</p>
-        <button className="bigbtn" onClick={onClose}>Хорошо, не буду</button>
-        <button className="hz-warn-go" onClick={() => { onOk(); onClose() }}>Всё равно продолжить</button>
+        <b>{t('Больше {MAX_NEW} хадисов в день — это много', { MAX_NEW })}</b>
+        <p>{t('Когда учишь сразу много, хадисы плохо закрепляются, а через несколько дней накапливается слишком много повторений. Лучше меньше, но каждый день.')}</p>
+        <button className="bigbtn" onClick={onClose}>{t('Хорошо, не буду')}</button>
+        <button className="hz-warn-go" onClick={() => { onOk(); onClose() }}>{t('Всё равно продолжить')}</button>
       </div>
     </Sheet>
   )
@@ -66,10 +85,12 @@ export function HadithBody({ item, ar, marks }: { item: HifzItem; ar?: boolean; 
   const an = arMode ? analyzeAr(toks.slice(sa, sb)) : []
   let g = 0
   let ak = 0
-  const say = (m: CheckedWord) => <p className="hz-voice-say">{m.state === 'wrong' ? <>Вы сказали: <b dir="rtl">«{m.said}»</b></> : <>Это слово вы пропустили</>}</p>
+  // в арабском интерфейсе заучивается сам арабский текст (он в item.ru) — отдельный арабский блок не нужен
+  const arUi = currentLang() === 'ar'
+  const say = (m: CheckedWord) => <p className="hz-voice-say">{m.state === 'wrong' ? <>{t('Вы сказали:')}{' '}<b dir="rtl">«{m.said}»</b></> : <>{t('Это слово вы пропустили')}</>}</p>
   return (
     <div className="hz-text" style={{ ['--az-font' as string]: hadithFontCss(font), ['--hd-ar' as string]: size + 'px' }}>
-      {(ar || arMode) && item.ar.map((p, i) => {
+      {(ar || arMode) && !arUi && item.ar.map((p, i) => {
         if (!arMode || !marks) return <p key={'a' + i} className="hz-ar" dir="rtl">{arForFont(p, font)}</p>
         const k0 = ak
         const para = (
@@ -94,8 +115,8 @@ export function HadithBody({ item, ar, marks }: { item: HifzItem; ar?: boolean; 
       {item.ru.map((p, pi) => {
         const k0 = k
         const para = (
-        <p key={pi}>
-          {!mk ? p : p.split(/\s+/).filter(Boolean).map((w, wi) => {
+        <p key={pi} className={arUi ? 'hz-ar' : undefined} dir={arUi ? 'rtl' : undefined}>
+          {!mk ? (arUi ? arForFont(p, font) : p) : p.split(/\s+/).filter(Boolean).map((w, wi) => {
             const inRange = mk.all || pi > item.start[0] || (pi === item.start[0] && wi >= item.start[1])
             if (!inRange || !normWord(w)) return <Fragment key={wi}>{arForFont(w, font)} </Fragment>
             const i = k++
@@ -161,7 +182,7 @@ export function ListenBtn({ src, range, lead }: { src?: string; range?: [number,
     <div className="hz-listen-row">
       {lead}
       <button className={'hz-listen' + (state === 'play' ? ' on' : '')} onClick={toggle}>
-        <Icon id={state === 'play' ? 'pause' : 'sound'} />{state === 'play' ? 'Пауза' : state === 'load' ? 'Загрузка…' : range ? 'Слушать часть' : 'Слушать'}
+        <Icon id={state === 'play' ? 'pause' : 'sound'} />{state === 'play' ? t('Пауза') : state === 'load' ? t('Загрузка…') : range ? t('Слушать часть') : t('Слушать')}
       </button>
       <HoldRate value={rate} onChange={(r) => set({ hzRate: r })} />
     </div>
@@ -183,7 +204,7 @@ export function HifzAddBtn({ hadithRef, suggest }: { hadithRef: string; suggest:
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button className={inSet ? 'on' : ''} onClick={() => { haptic.tap(); setOpen(true) }} aria-label={inSet ? 'В наборе для заучивания' : 'Добавить к заучиванию'}>
+      <button className={inSet ? 'on' : ''} onClick={() => { haptic.tap(); setOpen(true) }} aria-label={inSet ? t('В наборе для заучивания') : t('Добавить к заучиванию')}>
         <Icon id="brain" />
       </button>
       {/* окно — поверх страницы, а не внутри ряда кнопок у хадиса (иначе наследует их стиль) */}
@@ -207,32 +228,33 @@ function HifzAddSheet({ hadithRef, suggest, onClose }: { hadithRef: string; sugg
   }
   return (
     <Sheet onClose={onClose}>
-      <SheetHead title={mine ? 'В моём наборе' : 'Учить этот хадис'} sub="Мой набор для заучивания" onClose={onClose} />
+      <SheetHead title={mine ? t('В моём наборе') : t('Учить этот хадис')} sub={t('Мой набор для заучивания')} onClose={onClose} />
       <div className="hz-add">
-        <label>О чём этот хадис?</label>
-        <p>Эта подсказка появится при повторении: «Расскажи хадис …». Текст хадиса будет скрыт.</p>
+        <label>{t('О чём этот хадис?')}</label>
+        <p>{t('Эта подсказка появится при повторении: «Расскажи хадис …». Текст хадиса будет скрыт.')}</p>
         <div className="hz-add-in">
-          <span>Расскажи хадис</span>
-          <textarea rows={2} value={q} onChange={(e) => setQ(e.target.value)} placeholder={suggest || 'например: о важности намерения'} maxLength={90} />
+          <span>{t('Расскажи хадис')}</span>
+          <textarea rows={2} value={q} onChange={(e) => setQ(e.target.value)} placeholder={suggest || t('например: о важности намерения')} maxLength={90} />
         </div>
-        {full && <p className="hz-add-full">Набор заполнен: в нём помещается около 40 хадисов. Уберите выученные, чтобы добавить новые.</p>}
-        <button className="bigbtn" onClick={save} disabled={!q.trim() && !suggest}><Icon id="check" />{mine ? 'Сохранить' : 'Добавить в мой набор'}</button>
-        {mine && <button className="hz-warn-go" onClick={() => { st.set({ hzSet: 'my' }); nav('/hifz') }}>Открыть «Мой набор»</button>}
-        {mine && <button className="hz-warn-go danger" onClick={() => { st.myHifzRemove(hadithRef); onClose() }}>Убрать из набора</button>}
+        {full && <p className="hz-add-full">{t('Набор заполнен: в нём помещается около 40 хадисов. Уберите выученные, чтобы добавить новые.')}</p>}
+        <button className="bigbtn" onClick={save} disabled={!q.trim() && !suggest}><Icon id="check" />{mine ? t('Сохранить') : t('Добавить в мой набор')}</button>
+        {mine && <button className="hz-warn-go" onClick={() => { st.set({ hzSet: 'my' }); nav('/hifz') }}>{t('Открыть «Мой набор»')}</button>}
+        {mine && <button className="hz-warn-go danger" onClick={() => { st.myHifzRemove(hadithRef); onClose() }}>{t('Убрать из набора')}</button>}
       </div>
     </Sheet>
   )
 }
 
 /** Переключатель «Хадисы / Коран» в разделе «Заучивание» */
-export function HifzTabs({ on }: { on: 'hadith' | 'quran' | 'words' }) {
+export function HifzTabs({ on }: { on: 'hadith' | 'quran' | 'words' | 'azkar' }) {
   const nav = useNavigate()
   const go = (to: string) => { haptic.tick(); nav(to, { replace: true }) }
   return (
     <div className="qh-tabs">
-      <button className={on === 'hadith' ? 'on' : ''} onClick={() => on !== 'hadith' && go('/hifz')}>Хадисы</button>
-      <button className={on === 'quran' ? 'on' : ''} onClick={() => on !== 'quran' && go('/hifz/quran')}>Коран</button>
-      {WORD_PARSE && <button className={on === 'words' ? 'on' : ''} onClick={() => on !== 'words' && go('/hifz/words')}>Слова</button>}
+      <button className={on === 'hadith' ? 'on' : ''} onClick={() => on !== 'hadith' && go('/hifz')}>{t('Хадисы')}</button>
+      <button className={on === 'quran' ? 'on' : ''} onClick={() => on !== 'quran' && go('/hifz/quran')}>{t('Коран')}</button>
+      <button className={on === 'azkar' ? 'on' : ''} onClick={() => on !== 'azkar' && go('/hifz/azkar')}>{t('Азкары')}</button>
+      {WORD_PARSE && <button className={on === 'words' ? 'on' : ''} onClick={() => on !== 'words' && go('/hifz/words')}>{t('Слова')}</button>}
     </div>
   )
 }

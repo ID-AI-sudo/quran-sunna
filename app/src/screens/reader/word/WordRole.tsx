@@ -5,6 +5,7 @@ import { loadSyntax, loadSyntaxLabels } from '../../../lib/syntax'
 import { roleInfo } from '../../../lib/syntaxLabels'
 import { useWordSheet } from '../../../store/wordSheet'
 import type { MorphSurah, MorphWord, SyntaxSurah, WordTarget } from '../../../types/morph'
+import { t } from '../../../i18n'
 
 interface Data { labels: string[]; syn: SyntaxSurah; morph: MorphSurah | null; tr: string[][] | null }
 
@@ -20,12 +21,12 @@ export function RoleTab({ target, word }: { target: WordTarget; word: MorphWord 
     return () => { alive = false }
   }, [target.s])
 
-  if (d === undefined) return <div className="loading">Загрузка…</div>
-  if (d === null) return <p className="wd-note">Для этого слова нет разбора роли.</p>
+  if (d === undefined) return <div className="loading">{t('Загрузка…')}</div>
+  if (d === null) return <p className="wd-note">{t('Для этого слова нет разбора роли.')}</p>
 
   const { labels, syn, morph, tr } = d
   const mine = syn[String(target.a)]?.[target.w - 1] ?? []
-  if (!mine.length) return <p className="wd-note">У этого слова нет самостоятельной роли в предложении: оно входит в состав соседнего слова.</p>
+  if (!mine.length) return <p className="wd-note">{t('У этого слова нет самостоятельной роли в предложении: оно входит в состав соседнего слова.')}</p>
 
   const isVerb = word.some((g) => g[1] === 'V')
   // слово аята: арабский текст и русская подпись (пустая подпись — слово переведено вместе с предыдущим)
@@ -44,7 +45,7 @@ export function RoleTab({ target, word }: { target: WordTarget; word: MorphWord 
 
   return (
     <>
-      <p className="wd-note">Роль слова в предложении по традиции ирааба: кто что делает и к чему относится каждое слово.</p>
+      <p className="wd-note">{t('Роль слова в предложении по традиции ирааба: кто что делает и к чему относится каждое слово.')}</p>
       {mine.map((g, i) => {
         const label = labels[g[0]]
         const r = roleInfo(label, isVerb)
@@ -60,11 +61,11 @@ export function RoleTab({ target, word }: { target: WordTarget; word: MorphWord 
               </div>
             </div>
             {r.hint && <p>{r.hint}</p>}
-            {g[1] === 0 && <p className="wd-dim">Это главное слово предложения.</p>}
-            {g[1] === -1 && <p className="wd-dim">Относится к слову, которое подразумевается, но в тексте не написано (например, «начинаю», «пребывает»).</p>}
+            {g[1] === 0 && <p className="wd-dim">{t('Это главное слово предложения.')}</p>}
+            {g[1] === -1 && <p className="wd-dim">{t('Относится к слову, которое подразумевается, но в тексте не написано (например, «начинаю», «пребывает»).')}</p>}
             {head && (
               <button className="wd-link" onClick={() => go(g[2] || target.a, g[1])}>
-                <span className="wd-dim">Относится к слову{g[2] ? ` в аяте ${g[2]}` : ''}</span>
+                <span className="wd-dim">{g[2] ? t('Относится к слову в аяте {n}', { n: g[2] }) : t('Относится к слову')}</span>
                 <span className="ar" dir="rtl">{head.ar}</span>
                 <span>{head.tr}</span>
               </button>
@@ -74,7 +75,7 @@ export function RoleTab({ target, word }: { target: WordTarget; word: MorphWord 
       })}
       {deps.length > 0 && (
         <>
-          <div className="wd-sub">Зависят от этого слова</div>
+          <div className="wd-sub">{t('Зависят от этого слова')}</div>
           {deps.map((x) => {
             const f = info(target.a, x.w)
             return (

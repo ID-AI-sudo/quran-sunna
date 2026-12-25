@@ -64,6 +64,18 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.185059529764-fgmlh572o6q4neg9g6u0naj7ci4rv06o</string>
+				<string>app.quransunna.reader</string>
+			</array>
+		</dict>
+	</array>
+	<key>GIDClientID</key>
+	<string>185059529764-fgmlh572o6q4neg9g6u0naj7ci4rv06o.apps.googleusercontent.com</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIBackgroundModes</key>
