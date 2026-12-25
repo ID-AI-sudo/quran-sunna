@@ -2,8 +2,7 @@
 // Поэтому открываем в браузере нашу же страницу (screens/SharePage), а карточку передаём прямо в адресе — браузер рисует её сам.
 import { currentLang } from '../i18n'
 import type { Lang } from '../types/i18n'
-import { pageFontFamily } from './fonts'
-import type { ShareCard } from './shareImage'
+import { cardTajweed, type ShareCard } from './shareImage'
 
 const MARK = '#share='
 
@@ -11,9 +10,7 @@ export interface SharePayload { card: ShareCard; caption: string; style: number;
 
 /** Адрес страницы с этой карточкой */
 export function shareLink(card: ShareCard, caption: string, style: number): string {
-  const theme = (document.documentElement.dataset.theme ?? 'light') as SharePayload['theme']
-  const tajweed = !!card.page && card.arabicFont === pageFontFamily(card.page, true, theme)
-  const data: SharePayload = { card, caption, style, theme, tajweed, lang: currentLang() }
+  const data: SharePayload = { card, caption, style, theme: 'light', tajweed: cardTajweed(card), lang: currentLang() } // картинка и страница всегда светлые
   const bytes = new TextEncoder().encode(JSON.stringify(data))
   let bin = ''
   for (const b of bytes) bin += String.fromCharCode(b)

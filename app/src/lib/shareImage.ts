@@ -93,8 +93,22 @@ function drawBackground(ctx: CanvasRenderingContext2D, w: number, h: number, sty
   }
 }
 
-function css(name: string, fallback: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+/** Цвета светлой темы: картинка всегда светлая, даже если приложение в тёмной */
+function lightColors() {
+  const el = document.createElement('i')
+  el.dataset.theme = 'light'
+  document.body.appendChild(el)
+  const st = getComputedStyle(el)
+  const names = ['--bg', '--surface', '--text', '--text-2', '--gold', '--gold-ink', '--emerald-bright']
+  const got = new Map(names.map((n) => [n, st.getPropertyValue(n).trim()]))
+  el.remove()
+  return (name: string, fallback: string) => got.get(name) || fallback
+}
+
+/** Включён ли на карточке цветной таджвид (видно по её шрифту) */
+export function cardTajweed(c: ShareCard) {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+  return !!c.page && c.arabicFont === pageFontFamily(c.page, true, theme)
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
@@ -120,6 +134,7 @@ function corner(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number,
 /** styleIdx: 0 — цвета темы, как на главной; 1… — фон из списка (см. SHARE_STYLES) */
 export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob> {
   const pal = styleIdx > 0 ? paletteOf(styleIdx) : null
+  const css = lightColors()
   const bg = css('--bg', '#F7F2E7')
   const surface = css('--surface', '#FFFFFF')
   const text = pal ? (pal.light ? '#1F2A24' : '#F7F3E8') : css('--text', '#1d2a24')
@@ -131,6 +146,10 @@ export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob>
   const inner = W - PAD * 2
   // цветной таджвид рассчитан на фон темы приложения; на своих фонах цвет букв берём из палитры
   let af = c.arabicFont
+  if (!pal && c.page && af) { // у цветного таджвида на iPhone для светлой темы свой файл шрифта
+    const tj = cardTajweed(c)
+    af = await loadPageFont(c.page, tj, 'light').then(() => pageFontFamily(c.page!, tj, 'light'), () => undefined)
+  }
   if (pal && c.page) {
     await loadPageFont(c.page, false, 'dark').catch(() => {})
     af = pageFontFamily(c.page, false, 'dark')
