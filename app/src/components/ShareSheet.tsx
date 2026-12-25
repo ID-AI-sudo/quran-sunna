@@ -18,6 +18,7 @@ export function ShareSheet({ card, caption, onClose }: { card: ShareCard; captio
   const [idx, setIdx] = useState(readIdx)
   const [url, setUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
+  const [busy, setBusy] = useState(false)
   // картинку держим готовой: отправка должна начаться сразу по нажатию, иначе iPhone отклоняет «Поделиться»
   const cache = useRef(new Map<number, { url: string; blob: Blob }>())
   const swipe = useRef<number | null>(null)
@@ -47,11 +48,13 @@ export function ShareSheet({ card, caption, onClose }: { card: ShareCard; captio
 
   const send = () => {
     const ready = cache.current.get(idx)
-    if (!ready) return
+    if (!ready || busy) return
     haptic.tap()
+    setBusy(true); setFailed(false)
     sendCardImage(ready.blob, card.kind, caption)
       .then((r) => { if (r === 'sent') onClose(); else if (r === 'unavailable') setFailed(true) })
       .catch(() => setFailed(true))
+      .finally(() => setBusy(false))
   }
 
   return (
@@ -72,7 +75,7 @@ export function ShareSheet({ card, caption, onClose }: { card: ShareCard; captio
         <button className="sq" onClick={() => go(1)} aria-label={t('Следующий вид')}><Icon id="right" /></button>
       </div>}
       {failed && <p className="hz-tip">{t('Здесь не получается отправить файл. Сделайте снимок экрана или поделитесь текстом.')}</p>}
-      <button className="bigbtn" disabled={!url} onClick={send}><Icon id="share" />{t('Отправить')}</button>
+      <button className="bigbtn" disabled={!url || busy} onClick={send}><Icon id="share" />{busy ? t('Загрузка…') : t('Отправить')}</button>
     </Sheet>
   )
 }

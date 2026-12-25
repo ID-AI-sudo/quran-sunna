@@ -4,7 +4,8 @@
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { loadPageFont, pageFontFamily } from './fonts'
-import { inTelegram, isNative } from './telegram'
+import { inTelegram, isNative, type ShareOutcome } from './telegram'
+import { sendViaTelegram } from './tgShareImage'
 import { t as tx } from '../i18n'
 
 export interface ShareCard {
@@ -224,7 +225,7 @@ const base64 = (blob: Blob) => new Promise<string>((res, rej) => {
 
 /** Отправить готовую картинку системным меню «Поделиться»; в обычном браузере без него — скачать.
  *  'unavailable' — отправить файл здесь нечем (часть телефонов в Telegram) */
-export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption: string): Promise<'sent' | 'cancelled' | 'unavailable'> {
+export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption: string): Promise<ShareOutcome> {
   const name = kind === 'ayah' ? 'ayah.png' : 'hadis.png'
   if (isNative) {
     // в приложении у встроенного браузера нет отправки файлов: кладём картинку во временную папку и отдаём системе
@@ -240,7 +241,8 @@ export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], text: caption }); return 'sent' } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled' }
   }
-  if (inTelegram) return 'unavailable' // скачивание файла из памяти Telegram молча игнорирует
+  // в Telegram на Android отправки файлов нет, а скачивание он молча игнорирует — отправляем через бота
+  if (inTelegram) return sendViaTelegram(blob, caption)
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url; a.download = name

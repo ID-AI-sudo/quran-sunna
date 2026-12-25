@@ -50,9 +50,10 @@ interface TgWebApp {
   openTelegramLink?(url: string): void
   openLink?(url: string): void
   openInvoice?(url: string, cb?: (status: 'paid' | 'cancelled' | 'failed' | 'pending') => void): void
+  shareMessage?(id: string, cb?: (sent: boolean) => void): void
   requestWriteAccess?(cb: (allowed: boolean) => void): void
-  onEvent(e: string, cb: () => void): void
-  offEvent(e: string, cb: () => void): void
+  onEvent(e: string, cb: (data?: { error?: string }) => void): void
+  offEvent(e: string, cb: (data?: { error?: string }) => void): void
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void }
   HapticFeedback: { impactOccurred(s: HapticStyle): void; selectionChanged(): void; notificationOccurred(t: 'success' | 'warning' | 'error'): void }
   CloudStorage: {
@@ -110,6 +111,21 @@ export const canPayStars = () => inTelegram && typeof wa!.openInvoice === 'funct
 
 /** Открыть окно оплаты по ссылке на счёт; ответ — чем кончилось */
 export const payInvoice = (url: string) => new Promise<'paid' | 'cancelled' | 'failed' | 'pending'>((res) => wa!.openInvoice!(url, res))
+
+/** Чем кончилась отправка; 'unavailable' — отправить здесь нечем или не вышло */
+export type ShareOutcome = 'sent' | 'cancelled' | 'unavailable'
+
+/** Умеет ли этот Telegram отправлять подготовленное ботом сообщение (Mini Apps 8.0+) */
+export const canShareMessage = () => at('8.0') && typeof wa!.shareMessage === 'function'
+
+/** Открыть выбор чата для сообщения, подготовленного ботом */
+export const shareMessage = (id: string) => new Promise<ShareOutcome>((res) => {
+  // причина отказа приходит событием, а в ответе — только «да/нет»
+  const onFail = (d?: { error?: string }) => done(d?.error === 'USER_DECLINED' ? 'cancelled' : 'unavailable')
+  const done = (r: ShareOutcome) => { wa!.offEvent('shareMessageFailed', onFail); res(r) }
+  wa!.onEvent('shareMessageFailed', onFail)
+  try { wa!.shareMessage!(id, (ok) => { if (ok) done('sent') }) } catch { done('unavailable') }
+})
 
 let writeGranted = false
 /** Разрешил ли человек боту писать ему (без запроса) */
