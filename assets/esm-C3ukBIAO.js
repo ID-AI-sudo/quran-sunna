@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-CL_TpIre.js","./dist-DXcRWg6V.js"])))=>i.map(i=>d[i]);
+import{n as e}from"./rolldown-runtime-hePW80VL.js";import{t}from"./preload-helper-uBIymjUX.js";import{o as n}from"./dist-DXcRWg6V.js";var r=e({App:()=>i}),i=n(`App`,{web:()=>t(()=>import(`./web-CL_TpIre.js`).then(e=>new e.AppWeb),__vite__mapDeps([0,1]),import.meta.url)});export{r as n,i as t};
