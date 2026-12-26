@@ -14,6 +14,53 @@ function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return inflight.get(key) as Promise<T>
 }
 
+/** Хранилище телефона иногда не отвечает вовсе (бывает во встроенных браузерах) — тогда не ждём вечно, а идём в сеть */
+const stored = <T>(key: string) => Promise.race([idbGet<T>(key), new Promise<undefined>((r) => setTimeout(r, 5000, undefined))])
+
+const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((res, rej) => {
+  const stop = () => { clearTimeout(id); rej(new DOMException('aborted', 'AbortError')) }
+  const id = setTimeout(() => { signal?.removeEventListener('abort', stop); res() }, ms)
+  if (signal?.aborted) stop(); else signal?.addEventListener('abort', stop, { once: true })
+})
+
+/** Скачать файл целиком. Если STALL мс не пришло ни байта — обрываем: медленная, но живая загрузка не прерывается */
+const STALL = 12000
+async function fetchWhole(url: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  const ac = new AbortController()
+  const stop = () => ac.abort()
+  if (signal?.aborted) stop(); else signal?.addEventListener('abort', stop, { once: true })
+  let id = setTimeout(stop, STALL)
+  const alive = () => { clearTimeout(id); id = setTimeout(stop, STALL) }
+  try {
+    const r = await net(url, ac.signal)
+    if (!r.body) return await r.arrayBuffer()
+    const reader = r.body.getReader()
+    const parts: Uint8Array[] = []
+    let n = 0
+    for (;;) {
+      alive()
+      const { done, value } = await reader.read()
+      if (done) break
+      parts.push(value); n += value.length
+    }
+    const out = new Uint8Array(n)
+    let at = 0
+    for (const p of parts) { out.set(p, at); at += p.length }
+    return out.buffer
+  } finally { clearTimeout(id); signal?.removeEventListener('abort', stop) }
+}
+
+/** То же с повторами: зависло или оборвалось — пробуем ещё раз, по очереди со всех адресов */
+async function fetchRetry(urls: string[], signal?: AbortSignal, tries = 4): Promise<ArrayBuffer> {
+  for (let i = 0; ; i++) {
+    try { return await fetchWhole(urls[i % urls.length], signal) } catch (e) {
+      const missing = urls.length === 1 && / 4\d\d$/.test((e as Error).message) // файла нет — повторять незачем
+      if (signal?.aborted || missing || i + 1 >= tries || navigator.onLine === false) throw e
+      await wait(700 * 2 ** i, signal)
+    }
+  }
+}
+
 async function net(url: string, signal?: AbortSignal): Promise<Response> {
   const r = await fetch(url, { signal })
   if (!r.ok) throw new Error(`${url}: ${r.status}`)
@@ -23,20 +70,20 @@ async function net(url: string, signal?: AbortSignal): Promise<Response> {
 /** JSON: всегда сохраняем на телефоне (тексты небольшие, а открываться должны мгновенно) */
 export function cachedJson<T>(key: string, url: string, signal?: AbortSignal): Promise<T> {
   return once(key, async () => {
-    const hit = await idbGet<T>(key)
+    const hit = await stored<T>(key)
     if (hit !== undefined) return hit
-    const data = (await (await net(url, signal)).json()) as T
+    const data = JSON.parse(new TextDecoder().decode(await fetchRetry([url], signal))) as T
     idbPut(key, data)
     return data
   })
 }
 
-/** Файл (шрифт): сохраняем на телефоне после первой загрузки */
-export function cachedBuffer(key: string, url: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+/** Файл (шрифт): сохраняем на телефоне после первой загрузки. Адресов может быть несколько — запасные на случай, если первый недоступен */
+export function cachedBuffer(key: string, urls: string[], signal?: AbortSignal): Promise<ArrayBuffer> {
   return once(key, async () => {
-    const hit = await idbGet<ArrayBuffer>(key)
+    const hit = await stored<ArrayBuffer>(key)
     if (hit) return hit
-    const buf = await (await net(url, signal)).arrayBuffer()
+    const buf = await fetchRetry(urls, signal)
     idbPut(key, buf)
     return buf
   })

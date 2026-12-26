@@ -3,6 +3,7 @@ import { Sheet, SheetHead } from '../../components/ui'
 import { haptic } from '../../lib/telegram'
 import { useStore } from '../../store/settings'
 import { Onboarding } from './Onboarding'
+import { ACADEMY } from '../../lib/features'
 import { t } from '../../i18n'
 
 /** Показывает опросник: новым пользователям сразу, тем, кто уже пользуется, предложением (один раз) */
@@ -11,7 +12,7 @@ export function OnboardingGate() {
   const [open, setOpen] = useState(false)
   const existing = !!st.lastRead || st.streak > 0 || Object.keys(st.hifz).length > 0 || st.bookmarks.length > 0
   if (open || (!st.obSeen && !st.obDone && !existing)) return <Onboarding onClose={() => setOpen(false)} />
-  if (st.obSeen || st.obDone) return null
+  if (st.obSeen || st.obDone || ACADEMY) return null // с «Академией» план предлагается внутри неё
   return (
     <Sheet onClose={() => st.set({ obSeen: true })}>
       <SheetHead title={t('Личный план обучения')} sub={t('Новое')} onClose={() => st.set({ obSeen: true })} />

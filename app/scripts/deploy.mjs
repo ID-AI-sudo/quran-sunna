@@ -62,6 +62,7 @@ try {
     // таджвид пока только в тесте (временные схемы из книги): в версию для всех его файлы не кладём.
     // Откроется раздел для всех (lib/features.ts) — убрать эту строку
     rmSync(join(dist, 'data', 'tajweed'), { recursive: true, force: true })
+    rmSync(join(dist, 'data', 'tajweed', 'matn-audio'), { recursive: true, force: true }) // чтение матнов (Ясир Салама, права Shour/IslamHouse) — только в тесте, даже когда таджвид выйдет в релиз
     run(`git clone -q --depth 1 --branch gh-pages --single-branch "${remote}" .`, dir)
     for (const f of readdirSync(dir)) if (f !== '.git' && f !== 'test') rmSync(join(dir, f), { recursive: true, force: true })
     copyDir(dist, dir)

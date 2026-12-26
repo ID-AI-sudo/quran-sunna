@@ -30,10 +30,14 @@ import Names from './screens/names/Names'
 import NameCard from './screens/names/NameCard'
 import NamesLearn from './screens/names/Learn'
 import TajweedCourse from './screens/tajweed/Course'
+import { QuranPeek } from './components/QuranPeek'
+import { KvPeek } from './screens/reader/KvPeek'
 import TajweedLesson from './screens/tajweed/Lesson'
 import TajweedPractice from './screens/tajweed/Practice'
 import TajweedReview from './screens/tajweed/Review'
 import Profile from './screens/Profile'
+import Academy from './screens/academy/Academy'
+import { ACADEMY } from './lib/features'
 import Reader from './screens/reader/Reader'
 import Downloads from './screens/Downloads'
 import Settings from './screens/Settings'
@@ -44,6 +48,7 @@ import { Glossary, SajdaList } from './screens/Reference'
 import { hydrateStore, useStore } from './store/settings'
 import { OnboardingGate } from './screens/onboarding/Gate'
 import Plan from './screens/Plan'
+import Khatm, { KhatmAsk } from './screens/khatm/Khatm'
 import { useUi } from './store/ui'
 
 // разделы, где на телефоне можно читать в горизонтальном положении
@@ -83,12 +88,20 @@ function TelegramBack() {
 
 import { initPlayerSettings } from './lib/listen'
 import { MiniPlayer } from './components/MiniPlayer'
+import Prayer from './screens/prayer/Prayer'
+import { PRAYER } from './lib/features'
+import PrayerCalendar from './screens/prayer/PrayerCalendar'
+import { PrayerAsk } from './screens/prayer/PrayerSetup'
+import { loadPrayer } from './lib/prayer'
+import { syncPrayerNotify } from './lib/prayerNotify'
+import { initWidgets } from './lib/widgets'
 import { QuickMenu } from './components/QuickMenu'
 import { RemindAsk } from './components/RemindAsk'
 import { BukhariAsk } from './components/BukhariAsk'
 import { WordSheet } from './screens/reader/word/WordSheet'
 import { t } from './i18n'
 import { loadTajweed, useTajweed } from './store/tajweed'
+import { loadKhatm } from './store/khatm'
 import { initAccount, setOnPulled } from './lib/account'
 
 export default function App() {
@@ -98,9 +111,10 @@ export default function App() {
   useReminders()
   useEffect(() => {
     // аккаунт: если с сервера пришло более свежее — перечитать сохранённое
-    setOnPulled(() => { void hydrateStore(); void loadTajweed() })
+    setOnPulled(() => { void hydrateStore(); void loadTajweed(); void loadKhatm(); void loadPrayer().then(syncPrayerNotify) })
     hydrateStore().then(() => initAccount()).catch(() => {})
-    cleanupOldData(); initPlayerSettings()
+    cleanupOldData(); initPlayerSettings(); initWidgets()
+    if (PRAYER) void loadPrayer().then(syncPrayerNotify)
   }, [])
 
   return (
@@ -111,9 +125,13 @@ export default function App() {
       {hydrated && <QuickMenu />}
       <WordSheet />
       <TermPop />
+      <QuranPeek />
+      <KvPeek />
       {hydrated && <OnboardingGate />}
       {hydrated && <BukhariAsk />}
       {hydrated && <RemindAsk />}
+      {hydrated && <KhatmAsk />}
+      {hydrated && PRAYER && <PrayerAsk />}
       <div className="app">
         {hydrated && (
           <PageTransition render={(l) => (
@@ -154,8 +172,12 @@ export default function App() {
             <Route path="/tajweed/practice/:sura" element={<TajweedPractice />} />
             <Route path="/tajweed/review" element={<TajweedReview />} />
             <Route path="/tajweed/:lesson" element={<TajweedLesson />} />
+            {ACADEMY && <Route path="/academy" element={<Academy />} />}
             <Route path="/profile" element={<Profile />} />
             <Route path="/plan" element={<Plan />} />
+            <Route path="/khatm" element={<Khatm />} />
+            {PRAYER && <Route path="/prayer" element={<Prayer />} />}
+            {PRAYER && <Route path="/prayer/calendar" element={<PrayerCalendar />} />}
             <Route path="/notifications" element={<Stub title={t('Уведомления')} icon="bell" text={t('Здесь будут напоминания и сообщения.')} />} />
             <Route path="*" element={<Home />} />
           </Routes>

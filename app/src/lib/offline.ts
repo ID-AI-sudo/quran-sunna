@@ -1,7 +1,7 @@
 // Загрузки для работы без интернета: текст Корана, шрифты страниц, аудио чтеца, материалы на языке интерфейса.
 import { create } from 'zustand'
-import { DATA_BASE, dataUrl, TOTAL_PAGES, type Surah, activeTafsir, activeTranslation } from './data'
-import { fontKey, fontUrl, isBundled } from './fonts'
+import { DATA_BASE, dataUrl, TOTAL_PAGES, type Surah, activeTafsir, activeTranslation, tafsirPath } from './data'
+import { fontKey, fontUrls, isBundled, screenFontsIdle } from './fonts'
 import { idbDeletePrefix, idbKeys, idbPut, requestPersistence } from './idb'
 import { cachedBuffer, cachedJson, dataKey, DATA_VERSION, downloadBlob } from './net'
 import { downloadToFile, useFiles } from './nativeFiles'
@@ -34,7 +34,7 @@ export function dataFiles(): string[] {
   if (currentLang() !== 'ru') f.push(`surah-names/${currentLang()}.json`)
   const tr = activeTranslation(), tf = activeTafsir()
   for (let i = 1; i <= 114; i++) {
-    f.push(`quran/${pad(i)}.json`, tf === 'ru_saadi' ? `tafsir/${pad(i)}.json` : `tafsirs/${tf}/${pad(i)}.json`)
+    f.push(`quran/${pad(i)}.json`, tafsirPath(tf, i))
     // выбранный перевод (не из файлов сур) — тоже без интернета
     if (tr !== 'ku' && tr !== 'aa') f.push(`translations/${tr}/${pad(i)}.json`)
   }
@@ -106,7 +106,7 @@ export async function downloadFonts(variant: string) {
   if (isBundled(variant)) return // шрифты этого варианта уже внутри приложения
   const have = new Set(await idbKeys(`font:${variant}:`))
   const todo = Array.from({ length: TOTAL_PAGES }, (_, i) => i + 1).filter((p) => !have.has(fontKey(p, variant)))
-  return run('fonts:' + variant, 'fonts', tx('Страницы мусхафа'), todo.map((p) => simple(() => cachedBuffer(fontKey(p, variant), fontUrl(p, variant), abort?.signal))))
+  return run('fonts:' + variant, 'fonts', tx('Страницы мусхафа'), todo.map((p) => simple(() => screenFontsIdle().then(() => cachedBuffer(fontKey(p, variant), fontUrls(p, variant), abort?.signal)))))
 }
 
 /** Аудио: запись каждой суры целиком (и её разметка — чтобы без интернета подсвечивались аяты) */

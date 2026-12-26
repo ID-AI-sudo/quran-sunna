@@ -6,7 +6,7 @@ import { t } from '../../i18n'
 export function TeacherLine() {
   return (
     <button className="tj-by" onClick={() => { haptic.tap(); openTeacher() }}>
-      <Icon id="book" /><span>{t('По книге «Уроки таджвида»')}</span><Icon id="right" />
+      <Icon id="book" /><span>{t('«Уроки таджвида» — о книге и авторе')}</span><Icon id="right" />
     </button>
   )
 }

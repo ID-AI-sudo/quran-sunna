@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Plain, useTerms, type Terms } from '../../components/TermText'
+import { haptic } from '../../lib/telegram'
+import { surahByName, useKvPeek } from './KvPeek'
 
 // Оформление «Комментариев» Кулиева. Слова книги не меняются, только вид:
 //  • длинные цитаты (слова хадиса, богослова) — отдельным блоком с золотой чертой слева,
@@ -31,7 +33,10 @@ const INLINE = new RegExp(
   '|(' + REF_S + ')' +
   '|(' + BLESS_S + ')' +
   '|(' + CTX + ' )(' + NAME + ')' +
-  '|(' + NAME + ')(?= ' + SAY + '|, ' + SAY + ')',
+  '|(' + NAME + ')(?= ' + SAY + '|, ' + SAY + ')' +
+  // 7–9: «комментарий к 4:46», 10–11: «комментарий к суре «Ат-Тауба»» — ссылки на другой комментарий
+  '|(комментари[а-я]* к )(\\d{1,3}:\\d{1,3})' +
+  '|(комментари[а-я]* к суре )(«[^«»]+»)',
   'g')
 
 const REF_IN = new RegExp('^(.*?)\\s*(' + REF_S + ')$', 's')
@@ -57,11 +62,23 @@ function Inline({ t, start, terms }: { t: string; start?: boolean; terms: Terms 
     else if (m[3]) out.push(<span key={k} className="kv-bl">{m[3]}</span>)
     else if (m[5]) out.push(m[4], <b key={k} className="kv-name">{m[5]}</b>)
     else if (m[6]) out.push(<b key={k} className="kv-name">{m[6]}</b>)
+    else if (m[8]) {
+      const [cs, ca] = m[8].split(':').map(Number)
+      out.push(m[7], <KvLink key={k} s={cs} a={ca} label={m[8]} />)
+    } else if (m[10]) {
+      const sid = surahByName(m[10].slice(1, -1))
+      out.push(m[9], sid ? <KvLink key={k} s={sid} a={null} label={m[10]} /> : m[10])
+    }
     last = k + m[0].length
     if (m[0].length === 0) INLINE.lastIndex++
   }
   if (last < s.length) out.push(<Plain key={'p' + last} t={s.slice(last)} terms={terms} />)
   return <>{out}</>
+}
+
+/** Ссылка на другой комментарий — открывает его в окне поверх */
+function KvLink({ s, a, label }: { s: number; a: number | null; label: string }) {
+  return <button type="button" className="kv-link" onClick={(e) => { e.stopPropagation(); haptic.tap(); useKvPeek.getState().open(s, a) }}>{label}</button>
 }
 
 type Unit = { text: string; tail: string }

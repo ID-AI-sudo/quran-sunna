@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../../../components/Icon'
 import { Sheet } from '../../../components/ui'
-import { loadSurah, loadTafsir, tafsirFor, type Ayah, type Surah } from '../../../lib/data'
+import { ayahText, loadSurah, loadTafsirOf, loadTranslationOf, tafsirFor, type Ayah, type Surah } from '../../../lib/data'
 import { haptic } from '../../../lib/telegram'
 import { useStore } from '../../../store/settings'
 import { QpcText } from '../views'
@@ -14,11 +14,20 @@ import { AyahBlocksSheet } from './AyahBlocksSheet'
 import { WORD_PARSE } from '../../../store/wordSheet'
 import { LearnMenu } from './LearnMenu'
 import { ShareAyahSheet } from './ShareAyahSheet'
-import { tafsirById, translationById } from '../../../lib/translations'
+import { TAFSIRS, TRANSLATIONS, tafsirById, translationById } from '../../../lib/translations'
+import { SourcePager } from './SourcePager'
+
+const QURTUBI_RU = new Set([16, 17, 18, 19, 36])
 import { useScrollThumb } from '../../../hooks/useScrollThumb'
 import { t as tx } from '../../../i18n'
 
-/** Окно аята: арабский текст, перевод, тафсир ас-Саади. Листается свайпом влево/вправо по аятам. */
+// какой перевод и тафсир листали в окне аята последними — при следующем открытии окна показываем их же
+let lastTr: string | null = null
+let lastTf: string | null = null
+/** Источники того же языка, что и выбранный; выбранный — первым */
+const sameLang = <T extends { id: string; lang: string }>(list: T[], cur: T) => [cur, ...list.filter((x) => x.lang === cur.lang && x.id !== cur.id)]
+
+/** Окно аята: арабский текст, перевод, тафсир. Свайп вбок по тексту аята — другой аят, по переводу или тафсиру — другой перевод/тафсир. */
 export function AyahSheet({ surah, ayah, onClose, onPlay, onAyah }: {
   surah: Surah; ayah: number; onClose: () => void; onPlay: (s: number, a: number) => void
   /** аят сменился (листают тафсир) — чтобы страница под окном перелистнулась следом */
@@ -26,7 +35,7 @@ export function AyahSheet({ surah, ayah, onClose, onPlay, onAyah }: {
 }) {
   const st = useStore()
   const [ayahs, setAyahs] = useState<Ayah[] | null>(null)
-  const [tf, setTf] = useState<Record<string, string> | null | undefined>(undefined)
+  const [tfS, setTfS] = useState<{ k: string; d: Record<string, string> | null } | null>(null)
   const [cur, setCur] = useState(ayah)
   const [slide, setSlide] = useState<'' | 'l' | 'r'>('')
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -35,10 +44,33 @@ export function AyahSheet({ surah, ayah, onClose, onPlay, onAyah }: {
   const [blocksOpen, setBlocksOpen] = useState(false) // шестерёнка: что показывать в окне
   const learnPress = useRef<ReturnType<typeof setTimeout>>(undefined)
   const learnLong = useRef(false)
+  const trList = sameLang(TRANSLATIONS, translationById(st.translation))
+  // аль-Куртуби на русском есть только для сур 16–19 и 36 — в других сурах его в листании нет
+  const tfList = sameLang(TAFSIRS, tafsirById(st.tafsir)).filter((x) => x.id !== 'ru_qurtubi' || QURTUBI_RU.has(surah.id))
+  const [trI, setTrI] = useState(() => Math.max(0, trList.findIndex((x) => x.id === lastTr)))
+  const [tfI, setTfI] = useState(() => Math.max(0, tfList.findIndex((x) => x.id === lastTf)))
+  const trId = trList[trI]?.id ?? st.translation
+  const tfId = tfList[tfI]?.id ?? st.tafsir
+  // текст тафсира только «свой»: пока грузится новый — undefined (без мелькания прежнего)
+  const tf = tfS && tfS.k === tfId + ':' + surah.id ? tfS.d : undefined
+  const [trS, setTrS] = useState<{ k: string; d: string[] } | null>(null)
+  const trTexts = trS && trS.k === trId + ':' + surah.id ? trS.d : null // другой перевод (не выбранный в настройках)
+  useEffect(() => { loadSurah(surah.id).then(setAyahs) }, [surah])
   useEffect(() => {
-    loadSurah(surah.id).then(setAyahs)
-    loadTafsir(surah.id).then(setTf).catch(() => setTf(null))
-  }, [surah])
+    lastTf = tfId
+    let live = true
+    const k = tfId + ':' + surah.id
+    loadTafsirOf(tfId, surah.id).then((d) => live && setTfS({ k, d })).catch(() => live && setTfS({ k, d: null }))
+    return () => { live = false }
+  }, [surah, tfId])
+  useEffect(() => {
+    lastTr = trId
+    if (trId === st.translation) return
+    let live = true
+    const k = trId + ':' + surah.id
+    loadTranslationOf(trId, surah.id).then((d) => live && setTrS({ k, d })).catch(() => {})
+    return () => { live = false }
+  }, [surah, trId, st.translation])
 
   const a = ayahs?.[cur - 1]
   const t = tf ? tafsirFor(tf, cur, surah.ayahs) : null
@@ -67,9 +99,11 @@ export function AyahSheet({ surah, ayah, onClose, onPlay, onAyah }: {
   useEffect(() => {
     const el = bodyRef.current
     if (!el) return
-    let x = 0, y = 0
-    const s = (e: TouchEvent) => { x = e.touches[0].clientX; y = e.touches[0].clientY }
+    let x = 0, y = 0, skip = false
+    // свайп по переводу/тафсиру, у которых есть другие источники, листает их, а не аяты
+    const s = (e: TouchEvent) => { x = e.touches[0].clientX; y = e.touches[0].clientY; skip = !!(e.target as HTMLElement).closest('.src-pager[data-multi], .sheet .sheet') }
     const end = (e: TouchEvent) => {
+      if (skip) return
       const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? goRef.current.next() : goRef.current.prev())
     }
@@ -98,11 +132,11 @@ export function AyahSheet({ surah, ayah, onClose, onPlay, onAyah }: {
           <i ref={thumbRef} style={{ height: bar.h }} />
         </div>
       )}
-      <div className="body" ref={bodyRef} onScroll={onBodyScroll}>
+      <div className="body" ref={bodyRef} onScroll={(e) => { const b = e.currentTarget; if (b.scrollLeft) b.scrollLeft = 0; onBodyScroll() }}>
         {!a && <div className="loading">{tx('Загрузка…')}</div>}
         {a && (
           <div key={cur} className={'ayah-sheet' + (slide ? ' slide-' + slide : '')}>
-            <QpcText page={a.p} glyphs={a.g} tajweed={st.tajweed} className="as-ar" />
+            <QpcText page={a.p} glyphs={a.g} text={ayahText(a)} tajweed={st.tajweed} className="as-ar" />
             <div className="as-actions">
               <button onClick={() => onPlay(surah.id, cur)}><Icon id="play" />{tx('Слушать')}</button>
               <button className={marked ? 'on' : ''} onClick={() => { haptic.tap(); st.toggleBookmark(key) }}><Icon id="bookmark" />{marked ? tx('В закладках') : tx('В закладки')}</button>
@@ -114,17 +148,23 @@ export function AyahSheet({ surah, ayah, onClose, onPlay, onAyah }: {
                 onClick={() => { if (learnLong.current) return; haptic.tap(); nav(`/hifz/quran/learn?s=${surah.id}&a=${cur}`) }}><Icon id="brain" />{tx('Учить')}</button>
               <button onClick={() => { haptic.tap(); setSharing(true) }}><Icon id="share" />{tx('Поделиться')}</button>
             </div>
-            <div className="as-label">{tx('Перевод · {n}', { n: translationById(st.translation).name })}</div>
-            <div className="as-tr" dir="auto">{a.tr}</div>
+            <SourcePager count={trList.length} index={trI} onIndex={setTrI} label={tx('Перевод · {n}', { n: trList[trI].name })}>
+              <div className="as-tr" dir="auto">{trId === st.translation ? a.tr : trTexts ? (trTexts[cur - 1] || '—') : <span className="loading" style={{ height: 'auto', display: 'inline' }}>{tx('Загрузка…')}</span>}</div>
+            </SourcePager>
             {WORD_PARSE && (st.ayahBlocks.topics || st.ayahBlocks.concepts) && <AyahConcepts key={'cn' + key} surah={surah.id} ayah={cur} topics={st.ayahBlocks.topics} concepts={st.ayahBlocks.concepts} />}
             {st.ayahBlocks.story && <AsbabBlock key={key} surah={surah.id} ayah={cur} />}
             <SajdaBlock key={'sj' + key} surah={surah.id} ayah={cur} />
             {st.ayahBlocks.kuliev && <KulievBlock key={'kv' + key} surah={surah.id} ayah={cur} />}
-            <div className="as-label">{tafsirById(st.tafsir).name}{range ? ` · ${range}` : ''}</div>
+            <SourcePager count={tfList.length} index={tfI} onIndex={setTfI} label={<>{tfList[tfI].name}{range ? ` · ${range}` : ''}</>}>
             {tf === undefined && <div className="loading" style={{ height: 80 }}>{tx('Загрузка…')}</div>}
-            {tf !== undefined && !t && <div className="empty">{tx('Для этого аята тафсир не найден')}</div>}
+            {tf !== undefined && !t && <div className="empty">{tfId === 'ru_ibnkathir' ? tx('Эта часть тафсира Ибн Касира на русский пока не переведена. Листните вбок — другой тафсир.') : tx('Для этого аята тафсир не найден')}</div>}
             {t && <div dir="auto"><TafsirText text={t.text} /></div>}
-            <div className="tafsir-hint">{tx('Свайп влево — следующий аят, вправо — предыдущий')}</div>
+            </SourcePager>
+            <div className="as-nav">
+              <button disabled={cur <= 1} onClick={() => { haptic.tap(); go(cur - 1, 'r') }}><Icon id="back" />{tx('Предыдущий аят')}</button>
+              <button disabled={cur >= surah.ayahs} onClick={() => { haptic.tap(); go(cur + 1, 'l') }}>{tx('Следующий аят')}<Icon id="right" /></button>
+            </div>
+            <div className="tafsir-hint">{tfList.length > 1 || trList.length > 1 ? tx('Свайп вбок по арабскому тексту — другой аят, по переводу или тафсиру — другой перевод или тафсир') : tx('Свайп влево — следующий аят, вправо — предыдущий')}</div>
           </div>
         )}
       </div>

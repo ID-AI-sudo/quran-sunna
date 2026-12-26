@@ -1,4 +1,9 @@
 {
+ "Загружается шрифт мусхафа": "Mushaf yazı tipi yükleniyor",
+ "Скачано страниц: {n} из {all}": "İndirilen sayfa: {n} / {all}",
+ "Пока показан обычный текст. Можно читать": "Şimdilik düz metin gösteriliyor. Okuyabilirsiniz",
+ "Скачать все страницы · {mb} МБ": "Tüm sayfaları indir · {mb} MB",
+ "≈ {mb} МБ": "≈ {mb} MB",
  " (светлая тема)": " (açık tema)",
  " (тёмная тема)": " (koyu tema)",
  " (умер в {d} г. х.)": " (vefatı {d} h.)",
@@ -2006,5 +2011,8 @@
  "Не нужны прописи — выключите их здесь, в настройках курса. Включить обратно можно в любой момент.": "Yazı alıştırması gerekmiyorsa kurs ayarlarından kapatın. İstediğiniz zaman yeniden açabilirsiniz.",
  "Канал автора книги": "Kitap yazarının kanalı",
  "• Таджвид: правила объяснены по книге «Уроки таджвида» (д-р Айман Рушди Сувейд), русская версия — с разрешения составительницы; матны — «Тухфат аль-атфаль» и «аль-Джазарийя», разметка правил в тексте — Quran.com.": "• Tecvid: kurallar «Tecvid Dersleri» kitabına göre anlatılmıştır (Dr. Eymen Rüşdi Süveyd), Rusça sürüm derleyenin izniyle; metinler: «Tuhfetü’l-Etfal» ve «el-Cezeriyye», metindeki işaretleme Quran.com’dandır.",
- "По книге «Уроки таджвида»": "«Tecvid Dersleri» kitabına göre"
+ "По книге «Уроки таджвида»": "«Tecvid Dersleri» kitabına göre",
+ "Хадис № {n}": "Hadis No. {n}",
+ "Хадиса с номером {n} нет в сборниках": "Koleksiyonlarda {n} numaralı hadis yok",
+ "Поиск по хадисам, главам и номеру": "Hadis, bölüm ve numara ara"
 }

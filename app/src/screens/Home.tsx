@@ -6,10 +6,11 @@ import { Sheet, SheetHead } from '../components/ui'
 import { plural } from '../lib/plural'
 import { useQuranMeta } from '../hooks/useQuranMeta'
 import { EVENING, loadAzkar, MORNING, nowIsMorning, type AzkarData } from '../lib/azkar'
-import { loadSurah, surahGlyph, type Ayah } from '../lib/data'
+import { ayahText, loadSurah, surahGlyph, type Ayah } from '../lib/data'
 import { hadithOfDay, type EncHadith } from '../lib/hadith'
 import { pageFontFamily } from '../lib/fonts'
 import { ShareSheet } from '../components/ShareSheet'
+import { dailyAyah } from '../lib/daily'
 import type { ShareCard } from '../lib/shareImage'
 import { APP_LINK, haptic, shareText } from '../lib/telegram'
 import { useProfile } from '../lib/profile'
@@ -24,6 +25,11 @@ import { loadWordCards } from '../lib/wordCards'
 import { WORD_PARSE } from '../store/wordSheet'
 import { useQhToday } from '../hooks/useQuranHifz'
 import { QpcText } from './reader/views'
+import { KhatmCard } from './khatm/Khatm'
+import { EncWhere } from './hadith/EncWhere'
+import { PrayerWidget } from './prayer/PrayerWidget'
+import { ACADEMY, PRAYER } from '../lib/features'
+import './academy/academy.css'
 import { t as tx, locale } from '../i18n'
 
 function hijriToday() {
@@ -37,14 +43,10 @@ function hijriToday() {
 }
 const gregToday = () => new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })
 
-// Аят дня — меняется каждый день (короткие известные аяты из небольших сур)
-const DAILY = ['13:28', '20:114', '29:69', '39:53', '40:60', '55:13', '65:3', '93:5', '94:5', '49:13', '25:63', '112:1', '17:24', '65:2']
-
 function useAyahOfDay() {
   const [data, setData] = useState<{ key: string; a: Ayah } | null>(null)
   useEffect(() => {
-    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5)
-    const key = DAILY[day % DAILY.length]
+    const key = dailyAyah()
     const [s, n] = key.split(':').map(Number)
     loadSurah(s).then((ayahs) => setData({ key, a: ayahs[n - 1] }))
   }, [])
@@ -153,26 +155,35 @@ export default function Home() {
           </button>
           <div className="h-top-r">
             <div className="h-pill" title={tx('Дней подряд с чтением Корана')}><Icon id="flame" />{streak} {plural(streak, 'день', 'дня', 'дней')}</div>
+            {ACADEMY ? (
+              // всё обучение — в «Академии»; значок — сколько ждёт повторения, как раньше у «мозга»
+              <button className="h-pill h-acad" onClick={() => { haptic.tap(); nav('/academy') }}>
+                <Icon id="brain" />{tx('Академия')}
+                {memoBadge > 0 ? <i className="h-badge">{memoBadge}</i> : hz.newLeft > 0 && hz.started ? <i className="h-badge dot" /> : null}
+              </button>
+            ) : <>
             {/* заучивание: число — сколько ждёт повторения сегодня (если повторы в одном разделе) или в скольких разделах они есть; точка — есть новое по плану */}
             <button className="h-pill round h-memo" onClick={() => { haptic.tap(); setMemo(true) }} aria-label={tx('Заучивание')}>
               <Icon id="brain" />
               {memoBadge > 0 ? <i className="h-badge">{memoBadge}</i> : hz.newLeft > 0 && hz.started ? <i className="h-badge dot" /> : null}
             </button>
             <button className="h-pill round" onClick={() => nav('/notifications')} aria-label={tx('Уведомления')}><Icon id="bell" /></button>
+            </>}
           </div>
         </div>
         <div className="h-greet">
           <div className="h-salam">السَّلَامُ عَلَيۡكُمۡ</div>
           <p><span className="h-cap">{gregToday()}</span> · {hijriToday()}</p>
         </div>
-        <div className="h-continue" role="button" tabIndex={0} onClick={continueReading} onKeyDown={(e) => { if (e.key === 'Enter') continueReading() }}>
+        {PRAYER && <PrayerWidget />}
+        {!PRAYER && <div className="h-continue" role="button" tabIndex={0} onClick={continueReading} onKeyDown={(e) => { if (e.key === 'Enter') continueReading() }}>
           <div className="t">
             <span>{last ? tx('Продолжить чтение') : tx('Начать чтение Корана')}</span>
             <b>{last && lastRead ? tx('{name}, аят {a}', { name: last.name, a: lastRead.a }) : tx('Аль-Фатиха')}</b>
             <small>{tx('Страница {n}', { n: lastRead?.p ?? 1 })}</small>
           </div>
           <button className="h-play" onClick={listen} aria-label={playingHere && player.status === 'playing' ? tx('Пауза') : tx('Слушать')}><Icon id={playingHere && player.status === 'playing' ? 'pause' : 'play'} /></button>
-        </div>
+        </div>}
       </header>
 
       {/* ===== разделы ===== */}
@@ -180,6 +191,14 @@ export default function Home() {
         <button className="h-tile quran" onClick={() => nav('/quran')}>
           <Pattern id="tq" opacity={0.18} />
           <div className="ib"><Icon id="book" /></div>
+          {PRAYER && (
+            // продолжить чтение — маленькая кнопка в углу плитки Корана (большая карточка убрана ради времени намаза)
+            <span className="h-cont-chip" role="button" tabIndex={0} aria-label={last ? tx('Продолжить чтение') : tx('Начать чтение Корана')}
+              onClick={(e) => { e.stopPropagation(); haptic.tap(); continueReading() }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); continueReading() } }}>
+              <Icon id="play" /><b>{lastRead ? `${lastRead.s}:${lastRead.a}` : '1:1'}</b>
+            </span>
+          )}
           <div className="h-tile-b">
             <span>{tx('Читать и слушать')}</span>
             <b>{tx('Коран')}</b>
@@ -231,6 +250,8 @@ export default function Home() {
         })}
       </section>
 
+      <KhatmCard />
+
       {/* ===== недавнее ===== */}
       {recent.length > 0 && meta && (
         <>
@@ -255,7 +276,7 @@ export default function Home() {
         <section className="h-card h-aod">
           <i className="h-corner tl" /><i className="h-corner tr" /><i className="h-corner bl" /><i className="h-corner br" />
           <div className="h-aod-label">{tx('۞ Аят дня ۞')}</div>
-          <QpcText page={aod.a.p} glyphs={aod.a.g} tajweed={tajweed} className="h-aod-ar" />
+          <QpcText page={aod.a.p} glyphs={aod.a.g} text={ayahText(aod.a)} tajweed={tajweed} className="h-aod-ar" />
           <p className="h-aod-tr">{aod.a.tr}</p>
           <div className="h-aod-ref">{meta.surahs[Number(aod.key.split(':')[0]) - 1].name} · {aod.key}</div>
           <div className="h-aod-act">
@@ -275,6 +296,7 @@ export default function Home() {
           {hod.in && <p className="h-hod-in">{hod.in}</p>}
           <p className="h-hod-q" dir="auto">{hod.in ? hod.ru.slice(hod.in.length).trim() : hod.ru}</p>
           <div className="h-aod-ref">{hod.src}{hod.grade ? ` · ${hod.grade}` : ''}</div>
+          <EncWhere id={Number(hod.id)} className="home" />
           <div className="h-aod-act">
             <button onClick={() => nav(`/hadith/e/${hod.id}`)}><Icon id="info" />{tx('Объяснение')}</button>
             <button onClick={() => shareText(`${hod.ru}
@@ -319,8 +341,10 @@ export default function Home() {
         </Sheet>
       )}
       <Tour id="home" steps={[
-        { el: '.h-memo', title: tx('Заучивание'), text: tx('Коран, хадисы, слова и имена Аллаха. Число на значке — сколько выученного ждёт повторения сегодня.') },
+        ACADEMY ? { el: '.h-acad', title: tx('Академия'), text: tx('Всё обучение здесь: ваш план, Коран, хадисы, таджвид, слова и имена. Число на значке — сколько ждёт повторения.') }
+          : { el: '.h-memo', title: tx('Заучивание'), text: tx('Коран, хадисы, слова и имена Аллаха. Число на значке — сколько выученного ждёт повторения сегодня.') },
         { el: '.h-me', title: tx('Ваш профиль'), text: tx('Статистика чтения, серия дней и план заучивания.') },
+        { v: 2, el: '.pw', title: tx('Время намаза'), text: tx('Время всех намазов на сегодня и сколько осталось до следующего. Нажмите — откроется экран намаза: город, кибла, календарь и настройки.') },
         { v: 1, el: '.qm-tab', title: tx('Язычок у края'), text: tx('Нажмите на него — выедут разделы и настройки. Там же кнопка «Сообщить об ошибке»: напишите нам, если что-то работает не так.') },
       ]} />
     </div>

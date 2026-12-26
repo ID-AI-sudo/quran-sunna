@@ -76,6 +76,8 @@ interface PlayerState {
   error: string | null
   play: (queue: string[], start?: number, memo?: MemoOptions | null, opts?: { exact?: boolean }) => void
   toggle: () => void
+  /** Скорость стала не 1, а аяты играют «встык» (Афаси) — та запись скорость не меняет: переходим на файлы аятов */
+  retune: () => void
   stop: () => void
   /** выбрали другого чтеца: звучащий аят сразу начинается заново с ним (на паузе — при следующем «пуске») */
   switchReciter: (r: string) => void
@@ -98,7 +100,7 @@ let lessonRate: number | null = null
 const applyRate = (r: number) => { rate = r; el.defaultPlaybackRate = r; el.playbackRate = r }
 export const setRate = (r: number | null) => { lessonRate = r; applyRate(r ?? playerCfg.rate) }
 /** Скорость из настроек плеера поменялась — применить сразу, без перезапуска аята (если идёт не урок со своей скоростью) */
-export const refreshRate = () => { if (lessonRate === null) applyRate(playerCfg.rate) }
+export const refreshRate = () => { if (lessonRate === null) { applyRate(playerCfg.rate); usePlayer.getState().retune() } }
 
 /** Что загружено в плеер: чья запись какой суры и откуда (интернет / файл на телефоне); a — файл одного аята (запасной путь) */
 let file: { rec: string; s: number; a?: number; src: string; local: boolean } | null = null
@@ -438,6 +440,15 @@ export const usePlayer = create<PlayerState>((set, get) => {
       if (pending) { const p = pending; pending = null; return p() }
       set({ status: 'loading' })
       el.play().catch(() => startAt(s.index))
+    },
+    retune: () => {
+      if (!glueOn() || rate === 1) return
+      if (get().status !== 'paused') return restart()
+      glueStop()
+      gen++
+      clearTimers()
+      el.pause()
+      stale = true
     },
     switchReciter: (r) => {
       setReciter(r)

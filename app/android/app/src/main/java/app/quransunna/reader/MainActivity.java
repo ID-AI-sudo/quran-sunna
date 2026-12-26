@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FeedbackPlugin.class);
+        registerPlugin(app.quransunna.reader.widgets.WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         hideNavBar();
     }

@@ -47,7 +47,7 @@ export function QuizCard({ card, index, surahs, onDone }: { card: Extract<TjCard
           return (
             <button key={r} className={'tj-opt' + cls} onClick={() => answer(r)}>
               <b>{t(info.name)}</b>
-              {picked && r === q.answer && <span><Inline text={t(info.short)} /></span>}
+              {picked && r === q.answer && <span className="sub"><Inline text={t(info.short)} /></span>}
             </button>
           )
         })}

@@ -6,7 +6,7 @@ import { currentLang, t as tx } from '../i18n'
 export type { AzkarItem, AzkarChapter, AzkarCategory, AzkarData }
 
 // версия файла азкаров — увеличиваем при пересборке azkar.json, чтобы телефоны не держали старую копию
-export const AZKAR_VERSION = 10
+export const AZKAR_VERSION = 11
 let cache: Promise<AzkarData> | null = null
 // языки, на которых есть перевод азкаров (public/data/azkar-<язык>.json, scripts/build-azkar-lang.py); остальные — по-русски.
 // ar — без перевода: только арабский текст, названия глав и источники по-арабски

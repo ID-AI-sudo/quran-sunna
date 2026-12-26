@@ -5,6 +5,7 @@ import { arForFont } from '../../lib/arabicFont'
 import { tjAyah, tjRule } from '../../lib/tajweed'
 import { tjDetect } from '../../lib/tajweedText'
 import { useWordOf } from '../../lib/wordSync'
+import { peekOf, useQuranPeek } from '../../components/QuranPeek'
 import type { Ayah } from '../../types/quran'
 import type { TjRule, TjSeg } from '../../types/tajweed'
 
@@ -51,12 +52,14 @@ export function TjText({ ayah, s, focus, hide, words, onWord, wordClass }: {
 
 /** Любой огласованный арабский текст с цветами правил (нун и танвин, мим, гунна, калкаля) — бейты, слова в объяснениях */
 export function TjArabic({ text, plain }: { text: string; plain?: boolean }) {
+  // ⟦…⟧ — неверное место в примере ошибки (огласовка, буква): красным, без цветов правил
+  if (text.includes('⟦')) return <>{text.split(/(⟦[^⟧]*⟧)/).map((x, i) => (x.startsWith('⟦') ? <span key={i} className="tj-bad">{arForFont(x.slice(1, -1), 'hafs')}</span> : x ? <span key={i}>{arForFont(x, 'hafs')}</span> : null))}</>
   const segs: TjSeg[] = useMemo(() => (plain ? [{ t: text }] : tjDetect(text)), [text, plain])
   // шрифт Хафса: обычный сукун рисует круглым нулём, а U+06DF — пунктирным кружком (как в хадисах)
   return <>{segs.map((g, i) => <span key={i} style={color(g.r)}>{arForFont(g.t, 'hafs')}</span>)}</>
 }
 
-const AR_RUN = /([؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+(?:[\s·]+[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+)*)/
+const AR_RUN = /([؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿⟦⟧]+(?:[\s·]+[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿⟦⟧]+)*)/
 
 /** Транскрипция: твёрдые буквы (с, д, т, з) помечены знаком U+0332 — показываем их с чертой снизу */
 export function Tl({ text }: { text: string }) {
@@ -82,7 +85,13 @@ const onBase = (x: string) => (/^[ً-ٟۖ-ۭ]+$/.test(x) ? 'ـ' + x : x)
 export function Inline({ text }: { text: string }) {
   // ссылка в тексте урока: [5027](/hadith/…) — на хадис или аят в самом приложении
   const parts = text.split(/(\[[^\]]+\]\(\/[^)]*\))/)
-  if (parts.length > 1) return <>{parts.map((x, i) => { const m = /^\[([^\]]+)\]\((\/[^)]*)\)$/.exec(x); return m ? <Link key={i} className="tj-ref" to={m[2]}>{m[1]}</Link> : x ? <Inline key={i} text={x} /> : null })}</>
+  if (parts.length > 1) return <>{parts.map((x, i) => { const m = /^\[([^\]]+)\]\((\/[^)]*)\)$/.exec(x); return m ? <Link key={i} className="tj-ref" to={m[2]} onClick={(e) => {
+      // ссылка на аят — сначала окно предпросмотра, полный переход — из него
+      const q = peekOf(m[2])
+      if (!q) return
+      e.preventDefault()
+      useQuranPeek.getState().open(q.s, q.a, m[2])
+    }}>{m[1]}</Link> : x ? <Inline key={i} text={x} /> : null })}</>
   // арабской запятой нет в шрифте мусхафа — между словами ставим точку-разделитель
   return <>{text.split(AR_RUN).map((x, i) => (i % 2 && SIGNS.test(x) ? <span key={i} className="tj-saw">{x}</span> : i % 2 ? <span key={i} className={'tj-inar' + (isBare(x) ? ' bare' + yaCls(x) : '') + (/^[ءهةى]$/.test(x.trim()) ? ' low' : '') + (x.trim() === '٠' ? ' zero' : '')} dir="rtl"><TjArabic text={onBase(x.replace(/\s*،\s*/g, ' · '))} /></span> : <Tl key={i} text={x} />))}</>
 }
@@ -98,7 +107,7 @@ export function Rich({ text }: { text: string }) {
     <>
       {text.split(/\n\n+/).map((p, i) => (
         // абзац только из арабского (стих) — отдельной строкой справа налево: видно, где начало и где перенос
-        /^[؀-ۿ\s]+$/.test(p) ? <p key={i} className="tj-arline" dir="rtl">{p}</p> : <p key={i}><InlineB text={p} /></p>
+        /^[؀-ۿ\s⟦⟧]+$/.test(p) ? <p key={i} className="tj-arline" dir="rtl">{p.includes('⟦') ? <TjArabic text={p} /> : p}</p> : <p key={i}><InlineB text={p} /></p>
       ))}
     </>
   )

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_open">Откройте приложение</string>
+    <string name="w_ayah_day">Аят дня</string>
+    <string name="w_hadith_day">Хадис дня</string>
+    <string name="w_to_hadith">Хадис ›</string>
+    <string name="w_to_ayah">Аят ›</string>
+    <string name="w_khatm_none">План не задан</string>
+    <string name="w_khatm_done">Хатм завершён</string>
+    <string name="w_day_done">На сегодня всё</string>
+    <string name="w_pages_left">Ещё %1$d стр.</string>
+    <string name="w_khatm_sub">До конца хатма: %1$d стр.</string>
+    <string name="w_azkar_morning">Утренние азкары</string>
+    <string name="w_azkar_evening">Вечерние азкары</string>
+    <string name="w_read">Читать</string>
+    <string name="w_read_done">Прочитаны</string>
+    <string name="w_azkar_go">Нажмите, чтобы читать</string>
+    <string name="w_azkar_again">МашаАллах!</string>
+    <string name="w_review_none">Всё повторено</string>
+    <string name="w_review_sub">Коран %1$d · хадисы %2$d · слова %3$d</string>
+    <string name="w_prayer_small">Следующий намаз</string>
+    <string name="w_prayer_small_desc">Намаз и отсчёт до него</string>
+    <string name="w_prayer_wide">Времена намаза</string>
+    <string name="w_prayer_wide_desc">Все шесть времён дня</string>
+    <string name="w_daily">Аят и хадис дня</string>
+    <string name="w_daily_desc">Каждый день новый</string>
+    <string name="w_khatm">Хатм</string>
+    <string name="w_khatm_desc">Сколько прочитать сегодня</string>
+    <string name="w_azkar">Азкары</string>
+    <string name="w_azkar_desc">Утренние и вечерние</string>
+    <string name="w_review">Повторение</string>
+    <string name="w_review_desc">Что ждёт повторения</string>
+</resources>

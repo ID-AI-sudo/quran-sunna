@@ -14,10 +14,13 @@ import { useKulievIndex } from './Kuliev'
 import { AyahSheet, BookmarksSheet, MemoSheet, MenuPanel, MODES, ModePop, PickerSheet, ReaderSettingsSheet } from './sheets'
 import { MushafView, PageAyahs, SuraView, type AyahActions } from './views'
 import { MemoBar } from './MemoBar'
+import { FontHint } from './FontHint'
 import { readerTour } from './tour'
 import { useFlashAyah } from '../../hooks/useFlashAyah'
 import { useLastRead } from '../../hooks/useLastRead'
 import { usePageReadTimer } from '../../hooks/usePageReadTimer'
+import { KHATM } from '../../lib/features'
+import { PAGES, useKhatm, useKhatmSession } from '../../store/khatm'
 import { t as tx } from '../../i18n'
 
 type Overlay = null | 'pop' | 'menu' | 'picker' | 'search' | 'memo' | 'bookmarks' | 'settings' | { tafsir: [number, number] }
@@ -83,6 +86,16 @@ function ReaderInner({ surahs, juzPages }: { surahs: Surah[]; juzPages: number[]
   const mode = modeOverride ?? st.mode
   const markPage = st.markPage
   usePageReadTimer(page, markPage)
+  // хатм: чтение, начатое с места хатма (кнопка «Продолжить» или та же страница), — запоминаем, докуда дошли;
+  // при выходе из чтения приложение спросит, отметить ли (KhatmAsk). Чтение в другом месте закладку хатма не трогает
+  const khatmArmed = useRef<boolean | null>(null)
+  useEffect(() => {
+    if (!KHATM) return
+    const k = useKhatm.getState()
+    if (!k.plan || k.pos >= PAGES) return
+    if (khatmArmed.current === null) khatmArmed.current = search.get('khatm') === '1' || (page >= k.pos - 1 && page <= k.pos + 2)
+    if (khatmArmed.current && page > k.pos && page <= k.pos + 100) useKhatmSession.getState().set(page)
+  }, [page])
   // на одной странице бывает несколько сур (напр. 604: 112–114) — если открытая сура есть на странице, показываем её
   const opened = surahs[surahId - 1]
   const pageSurah = opened.pages[0] <= page && page <= opened.pages[1] ? opened : surahByPage(surahs, page)
@@ -308,6 +321,7 @@ function ReaderInner({ surahs, juzPages }: { surahs: Surah[]; juzPages: number[]
         </div>
       </div>
 
+      <FontHint />
       {memo ? <MemoBar onOpen={() => setOverlay('memo')} /> : (
         player.status === 'idle' ? <button className="fab" onClick={onFab} aria-label={tx('Слушать')}><Icon id="play" /></button> : null
       )}

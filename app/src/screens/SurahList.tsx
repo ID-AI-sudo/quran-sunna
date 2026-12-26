@@ -16,6 +16,7 @@ import { MODE_LABEL, modeSurahs } from './Stories'
 import { useStore } from '../store/settings'
 import { learnedSurahs } from '../lib/knownSurahs'
 import { t } from '../i18n'
+import { AYAH_SEARCH } from '../lib/features'
 
 type Place = 'all' | 'mk' | 'md'
 
@@ -58,6 +59,22 @@ export default function SurahList() {
     }
     return sort === 'rev' ? [...l].sort((a, b) => a.rev - b.rev) : l
   }, [meta, sort, place, query, ix, kx, mode])
+
+  // «73:14», «73 14», «73-14», «73/14», «73,14», «73.14», «73;14», «Бакара 255» — сразу к аяту
+  const ayahRef = useMemo(() => {
+    if (!AYAH_SEARCH || !meta || !query) return null
+    const m = query.trim().match(/^(.+?)\s*[:;,./\|\s\-–—]\s*(\d{1,3})$/)
+    if (!m) return null
+    const a = Number(m[2]), head = m[1].trim()
+    let sura = /^\d{1,3}$/.test(head) ? meta.surahs.find((x) => x.id === Number(head)) : undefined
+    if (!sura && !/^\d+$/.test(head)) {
+      const q = head.toLowerCase().replace(/[-\s']/g, '')
+      const hits = meta.surahs.filter((x) => x.name.toLowerCase().replace(/[-\s']/g, '').includes(q))
+      sura = hits.find((x) => x.name.toLowerCase().replace(/[-\s']/g, '').replace(/^(аль|ан|ат|ар|аз|ас|аш|ад)/, '') === q.replace(/^(аль|ан|ат|ар|аз|ас|аш|ад)/, '')) ?? (hits.length === 1 ? hits[0] : undefined)
+    }
+    if (!sura) return null
+    return { s: sura, a, ok: a >= 1 && a <= sura.ayahs }
+  }, [meta, query])
 
   // поиск числом: страница мусхафа 1–604
   const num = query && /^\d{1,3}$/.test(query.trim()) ? Number(query.trim()) : 0
@@ -133,7 +150,7 @@ export default function SurahList() {
         {query === null ? <h1>{t('Коран')}</h1> : (
           <div className="search" style={{ flex: 1, margin: '0 12px 0 0' }}>
             <Icon id="search" />
-            <input autoFocus placeholder={t('Сура или номер страницы')} value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input autoFocus placeholder={t(AYAH_SEARCH ? 'Сура, страница или аят (73:14)' : 'Сура или номер страницы')} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         )}
         <div className="sl-right">
@@ -205,7 +222,13 @@ export default function SurahList() {
           <b>{t('Страница {page}', { page })}</b><span>{surahByPage(meta.surahs, page).name}</span>
         </button>
       )}
-      {meta && list.length === 0 && !page && <div className="empty">{t('Ничего не найдено')}</div>}
+      {ayahRef && (ayahRef.ok ? (
+        <button className="jrow" onClick={() => { haptic.tap(); nav(`/read/${ayahRef.s.id}?a=${ayahRef.a}&from=link`) }}>
+          <div className="num-badge"><span>{ayahRef.s.id}</span></div>
+          <b>{t('Аят {s}:{a}', { s: ayahRef.s.id, a: ayahRef.a })}</b><span>{ayahRef.s.name}</span>
+        </button>
+      ) : <div className="empty">{t('В суре «{name}» {n} аятов', { name: ayahRef.s.name, n: ayahRef.s.ayahs })}</div>)}
+      {meta && list.length === 0 && !page && !ayahRef && <div className="empty">{t('Ничего не найдено')}</div>}
       {sort !== 'stories' && list.map((s) => (
         <SurahRow key={s.id} s={s} sort={sort} current={lastRead?.s === s.id} learned={learnedSet.has(s.id)} onClick={() => nav(`/read/${s.id}`)} onPlay={() => { haptic.tap(); listenSurah(meta!.surahs, s.id) }} />
       ))}
@@ -240,6 +263,7 @@ export default function SurahList() {
         { el: '.sl .sortseg', title: t('Порядок сур'), text: t('По порядку мусхафа или по ниспосланию. «Истории» — читать подряд истории ниспослания и комментарии. Зажмите эту кнопку (или нажмите на неё ещё раз) — можно выбрать: всё вместе, только истории или только комментарии.') },
         { el: '.sl .sticky-title .icon-btn', title: t('Поиск'), text: t('Найдите суру по названию или номеру. Введите число — откроется и страница мусхафа с этим номером.') },
         { el: '.sl-chips', title: t('Мекканские и мединские'), text: t('Показать только суры, ниспосланные в Мекке или в Медине.') },
+        ...(AYAH_SEARCH ? [{ v: 2, el: '.sl .sticky-title .icon-btn', title: t('Поиск аята'), text: t('Введите номер аята — «2:255», «2-255» или «Бакара 255» — и он сразу откроется.') }] : []),
         { v: 1, el: '.sl-learn', title: t('Заучивание Корана'), text: t('Приложение само даёт несколько новых аятов в день, а выученное возвращает на повтор. Можно учить 30-й джуз, суры для намаза, аят аль-Курси или любую суру. Заучивание есть и в окне аята: кнопка «Учить».') },
       ]} />}
     </div>

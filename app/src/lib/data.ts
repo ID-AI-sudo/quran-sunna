@@ -70,8 +70,20 @@ export const loadSurah = (id: number): Promise<Ayah[]> => {
   }
   return cache.get(key) as Promise<Ayah[]>
 }
+/** Пересобранный тафсир: ?r=N меняет ключ кэша на телефоне — скачается заново только он (DATA_VERSION сбросил бы всё).
+ *  ru_ibnkathir r=2 — 17.12: весь текст с quran-online.ru */
+const TF_REV: Record<string, number> = { ru_ibnkathir: 2 }
+export const tafsirPath = (tf: string, id: number) =>
+  tf === 'ru_saadi' ? `tafsir/${pad(id)}.json` : `tafsirs/${tf}/${pad(id)}.json${TF_REV[tf] ? `?r=${TF_REV[tf]}` : ''}`
 /** Тафсир суры: { аят: текст } — выбранный в настройках */
-export const loadTafsir = (id: number) => load<Record<string, string>>(activeTf === 'ru_saadi' ? `tafsir/${pad(id)}.json` : `tafsirs/${activeTf}/${pad(id)}.json`)
+export const loadTafsir = (id: number) => load<Record<string, string>>(tafsirPath(activeTf, id))
+/** Тафсир по id (для листания тафсиров в окне аята) */
+export const loadTafsirOf = (tf: string, id: number) => load<Record<string, string>>(tafsirPath(tf, id))
+/** Тексты перевода суры по id (для листания переводов в окне аята) */
+export const loadTranslationOf = (tr: string, id: number): Promise<string[]> =>
+  tr === 'ku' || tr === 'aa'
+    ? load<{ ayahs: Ayah[] }>(`quran/${pad(id)}.json`).then((d) => d.ayahs.map((a) => (a as unknown as Record<string, string>)[tr] ?? ''))
+    : load<string[]>(`translations/${tr}/${pad(id)}.json`)
 export const loadMushafPage = (p: number) => load<MushafPage>(`mushaf/${pad(p)}.json`)
 /** Пословный перевод: по аятам — подписи к словам (пустая — слово переведено вместе с соседним) */
 // пословный перевод: en, tr — с Quran.com (scripts/fetch-wbw-lang.mjs); в арабском интерфейсе его нет; остальные языки — русский
@@ -169,6 +181,8 @@ export function tafsirFor(tf: Record<string, string>, ayah: number, total: numbe
 }
 
 export const arDigits = (n: number) => n.toLocaleString('ar-EG')
+/** Аят обычным шрифтом (Усмани) с номером в конце — пока не загрузился шрифт страницы мусхафа */
+export const ayahText = (a: Ayah) => `${a.t} ${arDigits(a.n)}`
 // шрифт названий сур v2: цифры «002» превращаются в «سورة البقرة» (в v1 «سورة» стояло не с той стороны)
 export const surahGlyph = (id: number) => pad(id)
 

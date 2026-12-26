@@ -51,6 +51,17 @@ const validTz = (tz: unknown): string => {
 }
 const toInt = (v: unknown, d = 0) => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : d)
 
+const PKEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
+const PNAME: Record<string, string> = { fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' }
+const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+function cleanPrayer(p: Any) {
+  if (!p || !Array.isArray(p.items)) return null
+  const now = Date.now()
+  const items = p.items.slice(0, 80).filter((x: Any) => Array.isArray(x) && Number.isFinite(x[0]) && x[0] > now - 3600e3 && x[0] < now + 10 * 864e5 && PKEYS.includes(x[1]) && /^\d{1,2}:\d{2}$/.test(x[2]))
+    .map((x: Any) => [Math.trunc(x[0]), x[1], x[2], Math.max(0, Math.min(120, toInt(x[3]))), x[4] ? 1 : 0, Math.max(0, Math.min(604, toInt(x[5])))])
+  return { city: String(p.city ?? '').slice(0, 60), items, test: !!p.test }
+}
+
 async function saveRemind(userId: number, r: Any) {
   const cfg: Any = {}
   for (const k of KEYS) {
@@ -58,11 +69,14 @@ async function saveRemind(userId: number, r: Any) {
     cfg[k] = { on: !!c?.on, t: /^([01]\d|2[0-3]):[0-5]\d$/.test(c?.t) ? c.t : '20:00' }
   }
   const due = (Array.isArray(r?.due) ? r.due : []).slice(0, 31).map((x: unknown) => Math.max(0, toInt(x)))
-  const row = {
+  const row: Any = {
     user_id: userId, tz: validTz(r?.tz), cfg, can_write: !!r?.write,
     base: toInt(r?.base), due, streak: Math.max(0, toInt(r?.streak)),
     last_day: /^\d{4}-\d{2}-\d{2}$/.test(r?.lastDay) ? r.lastDay : '', updated_at: new Date().toISOString(),
   }
+  // время намаза: список «когда что прислать» на ближайшие дни считает телефон (app/src/lib/prayerBot.ts).
+  // Поле есть только у тестовой версии — у остальных не трогаем
+  if (r && 'prayer' in r) row.prayer = cleanPrayer(r.prayer)
   const { error } = await db.from('qs_remind').upsert(row)
   if (error) throw error
 }
@@ -112,7 +126,7 @@ function build(key: Key, r: Any, now: ReturnType<typeof localNow>): Msg | null {
 async function remindUser(r: Any) {
   const cfg = r.cfg ?? {}
   const now = localNow(r.tz || 'UTC')
-  const sent: Record<string, string> = { ...(r.sent ?? {}) }
+  const sent: Record<string, Any> = { ...(r.sent ?? {}) }
   let changed = false
   for (const key of KEYS) {
     const c = cfg[key]
@@ -141,9 +155,44 @@ async function remindUser(r: Any) {
   if (changed) await db.from('qs_remind').update({ sent }).eq('user_id', r.user_id)
 }
 
+const PRAYER_LATE = 10 * 60e3 // опоздали больше чем на 10 минут (сервер не работал) — уже не присылаем
+function prayerText(it: Any[], city: string) {
+  const [, k, time, before, , pages] = it
+  let head: string
+  if (k === 'sunrise') head = before ? `<b>Восход через ${before} мин</b> — в ${time}\nВремя фаджра скоро закончится.` : `<b>Восход — ${time}</b>\nВремя фаджра закончилось.`
+  else head = before ? `<b>${PNAME[k]} через ${before} мин</b> — в ${time}` : `<b>Время намаза ${PNAME[k]} — ${time}</b>`
+  const place = city ? `\n${esc(city)}` : ''
+  const kh = pages > 0 ? `\n\n📖 Хатм: после намаза прочитайте ${pages} ${plural(pages, 'страницу', 'страницы', 'страниц')} из сегодняшней нормы.` : ''
+  return head + place + kh
+}
+async function prayerUser(r: Any) {
+  const p = r.prayer
+  if (!p?.items?.length) return
+  const now = Date.now()
+  const last = Number(r.sent?.prayer ?? 0)
+  const due = p.items.filter((x: Any[]) => x[0] <= now && x[0] > last)
+  if (!due.length) return
+  const it = due[due.length - 1] // если накопилось несколько — только последнее
+  r.sent = { ...(r.sent ?? {}), prayer: it[0] } // помечаем заранее, чтобы не отправить дважды
+  await db.from('qs_remind').update({ sent: r.sent }).eq('user_id', r.user_id)
+  if (now - it[0] > PRAYER_LATE) return
+  const go = it[5] > 0 ? '/khatm' : '/prayer'
+  const res = await api('sendMessage', {
+    chat_id: r.user_id, text: prayerText(it, p.city), parse_mode: 'HTML', disable_notification: !!it[4],
+    reply_markup: { inline_keyboard: [[{ text: it[5] > 0 ? '📖 Читать хатм' : '🕌 Время намаза', web_app: { url: `${APP_URL}${p.test ? 'test/' : ''}?go=${encodeURIComponent(go)}` } }]] },
+  })
+  if (!res.ok) {
+    if (res.error_code === 403) {
+      await db.from('qs_remind').update({ can_write: false }).eq('user_id', r.user_id)
+      await db.from('qs_users').update({ blocked: true }).eq('id', r.user_id)
+    } else console.error('prayer send failed', r.user_id, res.description)
+  }
+}
+
 async function tick() {
   const { data } = await db.from('qs_remind').select('*').eq('can_write', true)
   for (const r of data ?? []) {
+    try { await prayerUser(r) } catch (e) { console.error('prayer error', r.user_id, e) }
     try { await remindUser(r) } catch (e) { console.error('remind error', r.user_id, e) }
   }
 }

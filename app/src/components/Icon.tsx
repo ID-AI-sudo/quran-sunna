@@ -25,6 +25,7 @@ const PATHS: Record<string, string> = {
   bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
   grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   rows: '<path d="M5 5h14M5 9.5h14M5 14h14M5 18.5h9"/>',
   page: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
@@ -56,6 +57,20 @@ const PATHS: Record<string, string> = {
   pen: '<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3 3"/>',
   tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
   ornament: '<g fill="none" stroke="currentColor" stroke-width="2" transform="scale(.24)"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="44"/></g>',
+  'p-fajr': '<path d="M3 18h18"/><path d="M4 18a8 8 0 0 1 16 0" stroke-dasharray="1.6 2.2" opacity=".5"/><circle cx="5" cy="21" r="1.8" fill="currentColor" stroke="none"/><path d="M5 13.6v1.6M2.2 15l1 1M7.8 15l-1 1"/>',
+  'p-asr': '<path d="M3 18h18"/><path d="M4 18a8 8 0 0 1 16 0" opacity=".5"/><circle cx="18.47" cy="13.3" r="2.3" fill="currentColor" stroke="none"/>',
+  'p-sunset': '<path d="M3 18h18"/><path d="M4 18a8 8 0 0 1 16 0" opacity=".5"/><circle cx="19.9" cy="16.75" r="2.3" fill="currentColor" stroke="none"/>',
+  'p-sunrise': '<path d="M3 18h18"/><path d="M4 18a8 8 0 0 1 16 0" opacity=".5"/><circle cx="4.24" cy="16.06" r="2.3" fill="currentColor" stroke="none"/>',
+  'p-dhuhr': '<path d="M3 18h18"/><path d="M4 18a8 8 0 0 1 16 0" opacity=".5"/><circle cx="12.0" cy="10.0" r="2.3" fill="currentColor" stroke="none"/>',
+  'p-isha': '<path d="M3 18h18"/><path d="M4 18a8 8 0 0 1 16 0" stroke-dasharray="1.6 2.2" opacity=".5"/><path d="M14.6 9.4a3.4 3.4 0 1 1-4.1-4.1 2.7 2.7 0 0 0 4.1 4.1z" fill="currentColor" stroke="none"/>',
+  'p-night': '<path d="M3 18h18"/><path d="M4 18a8 8 0 0 1 16 0" stroke-dasharray="1.6 2.2" opacity=".5"/><path d="M14.6 9.4a3.4 3.4 0 1 1-4.1-4.1 2.7 2.7 0 0 0 4.1 4.1z"/><path d="M18 4v2.6M16.7 5.3h2.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  locate: '<path d="M20 4 3.5 10.5l7 2.5 2.5 7z"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  print: '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  'bell-off': '<path d="M6 8a6 6 0 0 1 9.6-4.8M18 8c0 7 3 9 3 9H8"/><path d="M6.2 11.5C5.6 15.5 3 17 3 17h2"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0M3 3l18 18"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4.5 4.5"/>',
 }
 
 export function IconSprite() {

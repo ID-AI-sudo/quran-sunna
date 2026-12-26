@@ -11,6 +11,8 @@ import { QuranStats } from './profile/QuranStats'
 import { AccountCard } from './profile/Account'
 import { useStore, type Activity } from '../store/settings'
 import { useHifzToday } from './hifz/parts'
+import { KHATM } from '../lib/features'
+import { khatmToday, PAGES, useKhatm } from '../store/khatm'
 import { t as tx } from '../i18n'
 
 const WEEKS = 18
@@ -115,11 +117,11 @@ export default function Profile() {
       )}
 
       {/* ===== хатм ===== */}
-      <section className="pf-card">
+      {KHATM ? <KhatmBlock /> : <section className="pf-card">
         <div className="pf-ch"><b>{tx('Хатм — чтение Корана целиком')}</b><button onClick={() => nav(st.lastRead ? `/read/${st.lastRead.s}?a=${st.lastRead.a}&hl=1` : '/read/1')}>{tx('Читать')}</button></div>
         <div className="pf-bar gold"><i style={{ width: `${(page / 604) * 100}%` }} /></div>
         <div className="pf-small">{page ? tx('Страница {page} из 604 · {n}%', { page, n: Math.round((page / 604) * 100) }) : tx('Ещё не начато')}</div>
-      </section>
+      </section>}
 
       <section className="pf-card">
         <div className="pf-ch"><b>{tx('Ещё')}</b></div>
@@ -139,6 +141,20 @@ export default function Profile() {
         { el: `.topbar [aria-label="${tx('Настройки')}"]`, title: tx('Настройки'), text: tx('Тема, чтец и другое. Там же можно снова показать эти подсказки.') },
       ]} />
     </div>
+  )
+}
+
+/** Хатм по плану (тест): своя закладка, норма на сегодня */
+function KhatmBlock() {
+  const nav = useNavigate()
+  const k = useKhatm()
+  const td = k.plan && k.pos < PAGES ? khatmToday(k) : null
+  return (
+    <section className="pf-card">
+      <div className="pf-ch"><b>{tx('Хатм — чтение Корана целиком')}</b><button onClick={() => nav('/khatm')}>{k.plan ? tx('Открыть') : tx('Начать')}</button></div>
+      <div className="pf-bar gold"><i style={{ width: `${(Math.max(0, k.pos) / PAGES) * 100}%` }} /></div>
+      <div className="pf-small">{!k.plan ? tx('Плана нет — выберите срок, и приложение разделит страницы по дням') : td ? tx('Страница {p} из 604 · сегодня {r} из {q} стр.', { p: k.pos, r: td.read, q: td.quota }) : tx('Хатм завершён — машаАллах!')}{k.done ? tx(' · завершено: {n}', { n: k.done }) : ''}</div>
+    </section>
   )
 }
 

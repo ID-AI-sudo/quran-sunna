@@ -1,0 +1,17 @@
+/* «Академия»: карточка плана и сетка разделов */
+.ac-hero { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); }
+.ac-hero b { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.ac-hero span { font-size: 13.5px; font-weight: 600; color: var(--text-2); line-height: 1.45; margin-bottom: 6px; }
+.ac-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--text-2); line-height: 1.35; }
+.ac-redo { margin-top: 10px; }
+.ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ac-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; min-width: 0; }
+.ac-card:active { transform: scale(.97); }
+.ac-ic { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: #fff; margin-bottom: 6px; }
+.ac-ic .icon { width: 21px; height: 21px; }
+.ac-card b { font-size: 15.5px; font-weight: 800; }
+.ac-card small { font-size: 12px; font-weight: 600; color: var(--text-2); line-height: 1.35; }
+
+/* кнопка «Академия» в шапке главной — золотая, заметная */
+.h-pill.h-acad { position: relative; background: linear-gradient(135deg, #F1D48A, #D9A441); color: #2B1F05; border-color: transparent; font-weight: 800; }
+.h-pill.h-acad .icon { color: #2B1F05; }

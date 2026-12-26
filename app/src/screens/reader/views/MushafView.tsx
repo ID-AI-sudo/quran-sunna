@@ -1,15 +1,14 @@
 import { createPortal } from 'react-dom'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 import { SurahBanner } from '../../../components/SurahBanner'
-import { loadMushafPage, loadWbw } from '../../../lib/data'
-import { loadPageFont, pageFont, pagePalette } from '../../../lib/fonts'
+import { arDigits, loadMushafPage, loadSurah, loadWbw } from '../../../lib/data'
+import { pagePalette, usePageFont } from '../../../lib/fonts'
 import { layoutLines } from '../../../lib/mushafLayout'
 import { haptic } from '../../../lib/telegram'
 import { useAyahOffsets } from '../../../hooks/useAyahOffsets'
 import { useWordSheet, WORD_PARSE } from '../../../store/wordSheet'
 import { useWordOf } from '../../../lib/wordSync'
 import { useLandscape } from '../../../hooks/useLandscape'
-import { useUi } from '../../../store/ui'
 import type { MushafPage } from '../../../types/quran'
 import { SurahStoryButton, useAsbabIndex } from '../Asbab'
 import { useKulievIndex } from '../Kuliev'
@@ -22,7 +21,9 @@ export const MushafView = memo(function MushafView({ page, tajweed, playing, onA
   page: number; tajweed: boolean; playing: string | null; onAyahHold: (key: string) => void
 }) {
   const [mp, setMp] = useState<MushafPage | null>(null)
-  const [ready, setReady] = useState(false)
+  const mus = useRef<HTMLDivElement>(null)
+  const { family, ready: fontReady, late } = usePageFont(page, tajweed, mus, true)
+  const ready = fontReady && mp?.p === page
   const [pressed, setPressed] = useState<string | null>(null)
   const [tall, setTall] = useState(false) // страница не помещается по высоте — листается вниз
   const tallKey = useRef('') // страница и размер окна, при которых включили прокрутку
@@ -30,7 +31,6 @@ export const MushafView = memo(function MushafView({ page, tajweed, playing, onA
   const hold = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null)
   const tap = useRef<{ t: number; el: HTMLElement } | null>(null)
   const [tip, setTip] = useState<{ x: number; top: number; bottom: number; g: string; text: string; s: number; a: number; w: number } | null>(null)
-  const theme = useUi((s) => s.theme)
   const ix = useAsbabIndex() // у каких сур есть «История суры» — кнопка в звезде заголовка
   const kix = useKulievIndex()
   // номер слова внутри аята для каждого слова страницы (знак конца аята — 0): по нему подсвечивается звучащее слово
@@ -46,10 +46,9 @@ export const MushafView = memo(function MushafView({ page, tajweed, playing, onA
 
   useEffect(() => {
     let alive = true
-    setReady(false)
-    Promise.all([loadMushafPage(page), loadPageFont(page, tajweed, theme)]).then(([m]) => { if (alive) { setMp(m); setReady(true) } })
+    loadMushafPage(page).then((m) => { if (alive) setMp(m) }).catch(() => {})
     return () => { alive = false }
-  }, [page, tajweed, theme])
+  }, [page])
 
   // альбомная ориентация телефона: 15 строк по высоте не влезут — подгоняем по ширине и листаем вниз
   const scroll = useLandscape()
@@ -158,10 +157,11 @@ export const MushafView = memo(function MushafView({ page, tajweed, playing, onA
     if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 8) cancelHold()
   }
 
-  if (!mp || !ready) return <div className="mus"><div className="loading">{tx('Загрузка страницы…')}</div></div>
-  const family = pageFont(page, tajweed, theme)
+  if (!mp || !ready) return late && mp?.p === page
+    ? <div className="mus scroll" ref={mus}><PlainPage mp={mp} /></div>
+    : <div className="mus" ref={mus}><div className="loading">{tx('Загрузка страницы…')}</div></div>
   return (
-    <div className={'mus' + (scroll || tall ? ' scroll' : '')}>
+    <div className={'mus' + (scroll || tall ? ' scroll' : '')} ref={mus}>
       <div className={'mushaf' + (page <= 2 ? ' short' : '')} ref={box}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={cancelHold} onContextMenu={(e) => e.preventDefault()}>
         <div className="lines">
@@ -191,3 +191,33 @@ export const MushafView = memo(function MushafView({ page, tajweed, playing, onA
     </div>
   )
 })
+
+/** Страница обычным шрифтом (Усмани) — пока шрифт этой страницы мусхафа не загрузился: аяты те же, строки идут сплошным текстом */
+function PlainPage({ mp }: { mp: MushafPage }) {
+  const [parts, setParts] = useState<{ sid: number; n: number; t: string }[] | null>(null)
+  useEffect(() => {
+    let alive = true
+    const keys = new Set(Object.values(mp.lines).flatMap((ln) => ln.map((w) => w[1])))
+    const sids = [...new Set([...keys].map((k) => Number(k.split(':')[0])))].sort((a, b) => a - b)
+    Promise.all(sids.map(loadSurah)).then((all) => {
+      if (alive) setParts(all.flatMap((list, i) => list.filter((a) => keys.has(`${sids[i]}:${a.n}`)).map((a) => ({ sid: sids[i], n: a.n, t: a.t }))))
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [mp])
+  if (!parts) return <div className="loading">{tx('Загрузка страницы…')}</div>
+  const sids = [...new Set(parts.map((x) => x.sid))]
+  return (
+    <div className="mus-plain">
+      {sids.map((sid) => {
+        const list = parts.filter((x) => x.sid === sid)
+        return (
+          <div key={sid}>
+            {list[0].n === 1 && <SurahBanner sid={sid} compact />}
+            <p dir="rtl">{list.map((x) => `${x.t} ${arDigits(x.n)}`).join(' ')}</p>
+          </div>
+        )
+      })}
+      <div className="pfoot">{mp.p}</div>
+    </div>
+  )
+}

@@ -11,6 +11,9 @@
    а старое содержимое просто скрывается; новое проявляется по очереди. */
 .pt-out.pt-out-tab { animation: none; }
 .pt-out.pt-out-tab .screen > :not(.tabbar) { visibility: hidden; }
+/* новый экран без нижней панели (главная): старая панель уезжает вниз и гаснет */
+.pt-out.pt-out-notab .tabbar, .tabbar.tb-leave { animation: pt-bar-out .16s ease-in forwards; }
+@keyframes pt-bar-out { to { opacity: 0; transform: translateY(40px); } }
 .pt-push, .pt-back { animation: pt-in .34s ease-out .1s backwards; }
 /* с нижней панели: новый экран чуть вырастает от нажатой кнопки */
 .pt-tab { animation: none; }

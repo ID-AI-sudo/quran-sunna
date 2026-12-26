@@ -4,7 +4,7 @@
 //  • /support — поддержать проект (ссылка Tribute)
 //  • оплата проверки голосом звёздами Telegram (Stars): приложение просит ссылку на счёт (action: 'invoice'), бот подтверждает платёж
 //    (pre_checkout_query) и после оплаты начисляет проверки (successful_payment → qs_voice_grant); /paysupport — вопросы по оплате
-//  • для автора: /broadcast, /news, /stats, /settribute, /refund
+//  • для автора: /broadcast (затем само сообщение — рассылается копией, с оформлением), /news, /stats, /settribute, /refund, /cancel
 // Секреты (Supabase → Edge Functions → Secrets): BOT_TOKEN, SETUP_KEY (буквы/цифры/_/-)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -164,6 +164,7 @@ async function usersCount() {
 }
 
 async function prepareBroadcast(chat: number, html: string) {
+  await db.from('qs_config').delete().eq('key', 'pending_copy')
   await setCfg('pending_broadcast', html)
   const n = await usersCount()
   await say(chat, `Так увидят получатели:\n\n──────────\n${html}\n──────────\n\nПолучателей: <b>${n}</b>`, {
@@ -171,20 +172,46 @@ async function prepareBroadcast(chat: number, html: string) {
   })
 }
 
+/** Рассылка готового сообщения как есть (текст с оформлением и эмодзи, фото/видео с подписью): копия сообщения автора */
+async function prepareCopy(chat: number, msgId: number) {
+  await db.from('qs_config').delete().eq('key', 'pending_broadcast')
+  await setCfg('pending_copy', JSON.stringify({ chat, msg: msgId }))
+  const n = await usersCount()
+  await say(chat, 'Так увидят получатели (с кнопкой «Открыть приложение»):')
+  await api('copyMessage', { chat_id: chat, from_chat_id: chat, message_id: msgId, reply_markup: openBtn })
+  await say(chat, `Получателей: <b>${n}</b>. Отправить?`, {
+    reply_markup: { inline_keyboard: [[{ text: `Отправить (${n})`, callback_data: 'bc:yes' }, { text: 'Отмена', callback_data: 'bc:no' }]] },
+  })
+}
+
+async function clearPending() {
+  await db.from('qs_config').delete().in('key', ['pending_broadcast', 'pending_copy', 'await_broadcast'])
+}
+
 async function runBroadcast(chat: number) {
   const html = await getCfg('pending_broadcast')
-  if (!html) return say(chat, 'Нет подготовленной рассылки.')
-  await db.from('qs_config').delete().eq('key', 'pending_broadcast') // защита от двойной отправки
+  const copyRaw = await getCfg('pending_copy')
+  if (!html && !copyRaw) return say(chat, 'Нет подготовленной рассылки.')
+  await clearPending() // защита от двойной отправки
+  const copy = copyRaw ? JSON.parse(copyRaw) as { chat: number; msg: number } : null
   const { data: users } = await db.from('qs_users').select('id').eq('blocked', false)
   let sent = 0, failed = 0
   for (const u of users ?? []) {
-    let res = await say(u.id, html, { reply_markup: openBtn })
-    if (!res.ok && res.error_code === 400) res = await api('sendMessage', { chat_id: u.id, text: html.replace(/<[^>]+>/g, ''), reply_markup: openBtn })
+    let res: Any
+    if (copy) res = await api('copyMessage', { chat_id: u.id, from_chat_id: copy.chat, message_id: copy.msg, reply_markup: openBtn })
+    else {
+      res = await say(u.id, html!, { reply_markup: openBtn })
+      if (!res.ok && res.error_code === 400) res = await api('sendMessage', { chat_id: u.id, text: html!.replace(/<[^>]+>/g, ''), reply_markup: openBtn })
+    }
+    if (!res.ok && res.error_code === 429) { // Telegram просит подождать — ждём и пробуем ещё раз
+      await new Promise((r) => setTimeout(r, ((res.parameters?.retry_after ?? 3) + 1) * 1000))
+      res = copy ? await api('copyMessage', { chat_id: u.id, from_chat_id: copy.chat, message_id: copy.msg, reply_markup: openBtn }) : await say(u.id, html!, { reply_markup: openBtn })
+    }
     if (res.ok) sent++
     else { failed++; if (res.error_code === 403) await db.from('qs_users').update({ blocked: true }).eq('id', u.id) }
-    await new Promise((r) => setTimeout(r, 45)) // ≈ 20 сообщений в секунду — в пределах лимитов Telegram
+    // без паузы: каждый запрос к Telegram и так ~0,1–0,2 с (меньше лимита 30/с), а функция живёт ограниченное время; на 429 — ждём выше
   }
-  await db.from('qs_broadcasts').insert({ text: html, sent, failed })
+  await db.from('qs_broadcasts').insert({ text: html ?? `(копия сообщения ${copy!.msg})`, sent, failed })
   await say(chat, `Рассылка завершена: доставлено <b>${sent}</b>, не доставлено ${failed}.`)
 }
 
@@ -193,8 +220,11 @@ async function newsText(): Promise<string | null> {
     const d = await (await fetch(NEWS_URL, { cache: 'no-store' })).json()
     const n = d.items?.[0]
     if (!n) return null
-    const pts = (n.points ?? []).map((p: string) => `• ${esc(p)}`).join('\n')
-    return `<b>${n.kind === 'update' ? '🆕 Вышло обновление' : esc(n.title)}</b>\n\n${n.text ? esc(n.text) + '\n\n' : ''}${pts}`.trim()
+    // новый формат: intro + карточки (cards[].title); старый: text + points
+    const pts: string[] = n.cards?.length ? n.cards.filter((c: Any) => c.only !== 'app').map((c: Any) => String(c.title)) : (n.points ?? [])
+    const head = n.kind === 'update' ? `🆕 Вышло обновление${n.version ? ' ' + esc(String(n.version)) : ''}` : esc(n.title)
+    const body = n.intro ?? n.text
+    return `<b>${head}</b>\n\n${body ? esc(body) + '\n\n' : ''}${pts.map((p) => `• ${esc(p)}`).join('\n')}`.trim()
   } catch { return null }
 }
 
@@ -208,10 +238,14 @@ async function adminCommand(m: Any, cmd: string, rest: string): Promise<boolean>
     return true
   }
   if (cmd === '/broadcast') {
-    const text = m.reply_to_message?.text ?? rest
-    if (!text) { await say(chat, 'Напишите так: <code>/broadcast Текст сообщения</code>\nИли ответьте командой /broadcast на готовое сообщение.\nМожно использовать &lt;b&gt;жирный&lt;/b&gt; и &lt;i&gt;курсив&lt;/i&gt;.'); return true }
-    await prepareBroadcast(chat, text); return true
+    if (m.reply_to_message) { await prepareCopy(chat, m.reply_to_message.message_id); return true } // ответом на готовое сообщение — разослать его как есть
+    if (rest) { await prepareBroadcast(chat, rest); return true }
+    // команда из меню, без текста: следующее сообщение автора и будет рассылкой
+    await setCfg('await_broadcast', '1')
+    await say(chat, '📣 Пришлите следующим сообщением то, что нужно разослать всем: текст (эмодзи, жирный, курсив сохранятся), фото или видео с подписью.\n\nПеред отправкой покажу, как это увидят люди, и спрошу подтверждение.\n/cancel — отменить.')
+    return true
   }
+  if (cmd === '/cancel') { await clearPending(); await say(chat, 'Рассылка отменена.'); return true }
   if (cmd === '/news') {
     const t = await newsText()
     if (!t) await say(chat, 'Не удалось взять новости с сайта (updates.json).')
@@ -254,13 +288,21 @@ async function onMessage(m: Any) {
         { command: 'stats', description: 'Сколько пользователей' }, { command: 'news', description: 'Разослать «Что нового»' },
         { command: 'broadcast', description: 'Разослать своё сообщение' }, { command: 'settribute', description: 'Ссылка поддержки (Tribute)' },
         { command: 'start', description: 'Приветствие' } ] })
-      await say(m.chat.id, 'Вы — автор ✓\n\n/stats — сколько людей в боте\n/news — разослать «Что нового» из приложения\n/broadcast текст — разослать своё сообщение\n/settribute ссылка — ссылка для поддержки\n\nСообщения от людей приходят сюда. Чтобы ответить — нажмите «Ответить» на сообщении.')
+      await say(m.chat.id, 'Вы — автор ✓\n\n/stats — сколько людей в боте\n/news — разослать «Что нового» из приложения\n/broadcast — разослать своё сообщение (нажмите, затем пришлите текст или фото)\n/settribute ссылка — ссылка для поддержки\n\nСообщения от людей приходят сюда. Чтобы ответить — нажмите «Ответить» на сообщении.')
     }
     return
   }
   if (isAdmin) {
     if (cmd && await adminCommand(m, cmd, rest)) return
+    if (!cmd && await getCfg('await_broadcast')) { // ждали текст рассылки после /broadcast
+      await db.from('qs_config').delete().eq('key', 'await_broadcast')
+      await prepareCopy(m.chat.id, m.message_id); return
+    }
     if (!cmd && await adminReply(m)) return
+    if (!cmd) { // своё сообщение самому себе не пересылаем как «обратную связь»
+      await say(m.chat.id, 'Это сообщение никуда не отправлено.\n\n📣 Разослать всем: /broadcast, потом пришлите текст (или ответьте командой /broadcast на это сообщение).\n💬 Ответить человеку: нажмите «Ответить» на его сообщении.')
+      return
+    }
   }
   await register(m.from, cmd === '/start' && rest ? rest : undefined)
   if (cmd === '/start') {
@@ -292,7 +334,7 @@ async function handle(u: Any) {
         await api('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } })
         await say(admin, 'Рассылка пошла…'); await runBroadcast(admin)
       } else if (q.from.id === admin && q.data === 'bc:no') {
-        await db.from('qs_config').delete().eq('key', 'pending_broadcast')
+        await clearPending()
         await api('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } })
         await say(admin, 'Рассылка отменена.')
       }

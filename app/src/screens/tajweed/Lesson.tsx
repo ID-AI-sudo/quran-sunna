@@ -83,13 +83,13 @@ export default function Lesson() {
   return (
     <div className="tjl" ref={top} style={{ ['--tj-fs' as string]: fs }}>
       <div className="azc-top">
-        <button className="icon-btn" onClick={() => nav('/tajweed')} aria-label={t('К курсу')}><Icon id="back" /></button>
+        <button className="icon-btn" onClick={() => nav('/tajweed', { replace: true })} aria-label={t('К курсу')}><Icon id="back" /></button>
         <div className="ttl"><b><Inline text={lesson.title} /></b><span><Inline text={lesson.sub} /></span></div>
         <TajweedSettingsButton />
       </div>
       <div className="tj-steps">{cards.map((_, i) => <span key={i} className={i < step || end ? 'done' : i === step ? 'on' : ''} />)}</div>
 
-      {!end && <CardView key={`${round}:${step}`} memory={memory} card={card} course={data.course} index={data.index} surahs={data.surahs} onQuiz={(ok, total) => { if (quizDone[orig] && card.t === 'drill') return go(step + 1); const s = { ok: score.ok + ok, total: score.total + total }; setScore(s); setQuizDone((q) => ({ ...q, [orig]: true })); go(step + 1, s) }} />}
+      {!end && <CardView key={`${round}:${step}`} akey={`${lesson.id}-${orig}`} memory={memory} card={card} course={data.course} index={data.index} surahs={data.surahs} onQuiz={(ok, total) => { if (quizDone[orig] && card.t === 'drill') return go(step + 1); const s = { ok: score.ok + ok, total: score.total + total }; setScore(s); setQuizDone((q) => ({ ...q, [orig]: true })); go(step + 1, s) }} />}
       {!end && (step > 0 || !blocked) && (
         <div className="tj-nav">
           {step > 0 && <button className="tj-prev" onClick={() => go(step - 1)} aria-label={t('Предыдущая карточка')}><Icon id="back" /></button>}
@@ -104,18 +104,18 @@ export default function Lesson() {
           <div className="tj-body"><p>{pct >= 80 ? t('БаракаЛлаху фикум! Закрепите правило: послушайте суру для практики и повторяйте за чтецом.') : t('Стоит пройти урок ещё раз — правило станет привычным после нескольких повторений.')}</p></div>
           {nxt && <button className="bigbtn" onClick={() => nav(`/tajweed/${nxt.id}`, { replace: true })}>{t('Следующий урок: {title}', { title: nxt.title })}<Icon id="right" /></button>}
           <button className="tj-link" onClick={() => { const s = { ok: 0, total: 0 }; setScore(s); setQuizDone({}); setRound((r) => r + 1); go(0, s) }}>{t('Пройти ещё раз')}</button>
-          <button className="tj-link" onClick={() => nav('/tajweed')}>{t('К курсу')}</button>
+          <button className="tj-link" onClick={() => nav('/tajweed', { replace: true })}>{t('К курсу')}</button>
         </div>
       )}
     </div>
   )
 }
 
-function CardView({ card, memory, course, index, surahs, onQuiz }: { card: TjCard; memory: DrillMemory; course: TjCourse; index: TjIndex; surahs: Surah[]; onQuiz: (ok: number, total: number) => void }) {
+function CardView({ card, akey, memory, course, index, surahs, onQuiz }: { card: TjCard; akey: string; memory: DrillMemory; course: TjCourse; index: TjIndex; surahs: Surah[]; onQuiz: (ok: number, total: number) => void }) {
   switch (card.t) {
     case 'text': return <TextCard card={card} />
     case 'letters': return <LettersCard card={card} />
-    case 'matn': return <MatnCard card={card} book={course.books?.[card.book]} />
+    case 'matn': return <MatnCard card={card} book={course.books?.[card.book]} akey={akey} />
     case 'examples': return <ExamplesCard card={card} index={index} surahs={surahs} />
     case 'quiz': return <QuizCard card={card} index={index} surahs={surahs} onDone={onQuiz} />
     case 'practice': return <PracticeCard card={card} index={index} surahs={surahs} />

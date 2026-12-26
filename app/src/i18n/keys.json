@@ -35,6 +35,12 @@
    "screens/reader/views/HizbMark.tsx"
   ]
  },
+ " · завершено: {n}": {
+  "p": 0,
+  "f": [
+   "screens/Profile.tsx"
+  ]
+ },
  " · звучит": {
   "p": 0,
   "f": [
@@ -120,6 +126,12 @@
    "screens/profile/QuranStats.tsx"
   ]
  },
+ " и пришлём уведомление о каждом": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
  " из {repeatRange}": {
   "p": 0,
   "f": [
@@ -192,6 +204,12 @@
    "screens/reader/Asbab.tsx"
   ]
  },
+ ", со стр. {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  ", шаг: ": {
   "p": 0,
   "f": [
@@ -208,6 +226,12 @@
   "p": 0,
   "f": [
    "screens/Settings.tsx"
+  ]
+ },
+ ". Настроить сейчас или потом?": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
   ]
  },
  ". Переключитесь на системное в настройках.": {
@@ -247,11 +271,23 @@
    "screens/reader/MemoBar.tsx"
   ]
  },
+ "«Авто» — по часовому поясу города. Сдвиг нужен, только если время расходится ровно на час.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "«Достоверный сборник»": {
   "p": 0,
   "f": [
    "screens/onboarding/Onboarding.tsx",
    "screens/SourcesSheet.tsx"
+  ]
+ },
+ "«Мой набор» пока пуст. Добавьте в него суры или выберите другую подборку ниже.": {
+  "p": 0,
+  "f": [
+   "screens/hifz/Quran.tsx"
   ]
  },
  "«Муватта» Малика": {
@@ -354,6 +390,12 @@
   "p": 0,
   "f": [
    "screens/names/Names.tsx"
+  ]
+ },
+ "«Уроки таджвида» — о книге и авторе": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Teacher.tsx"
   ]
  },
  "» вместо «": {
@@ -482,6 +524,7 @@
  "{m} минут": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -582,6 +625,12 @@
    "screens/Profile.tsx"
   ]
  },
+ "{n} мин назад": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "{n} на повтор": {
   "p": 0,
   "f": [
@@ -632,16 +681,34 @@
    "screens/Settings.tsx"
   ]
  },
+ "{n} стр. · {d} дн.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "{n} хизба {hizb}": {
   "p": 0,
   "f": [
    "screens/reader/views/HizbMark.tsx"
   ]
  },
+ "{n} ч назад": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "{n} части": {
   "p": 0,
   "f": [
    "screens/hifz/SplitEditor.tsx"
+  ]
+ },
+ "{name} — {time}, {city}": {
+  "p": 0,
+  "f": [
+   "lib/prayerNotify.ts"
   ]
  },
  "{name} · {ayahs} аятов": {
@@ -698,6 +765,18 @@
    "screens/reader/Reader.tsx"
   ]
  },
+ "{name} через": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerWidget.tsx"
+  ]
+ },
+ "{name} через {n} мин": {
+  "p": 0,
+  "f": [
+   "lib/prayerNotify.ts"
+  ]
+ },
  "{name}, аят {a}": {
   "p": 0,
   "f": [
@@ -752,6 +831,12 @@
   "p": 0,
   "f": [
    "screens/Profile.tsx"
+  ]
+ },
+ "{r} из {q} стр.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "{rev}-я по ниспосланию": {
@@ -863,6 +948,12 @@
    "screens/Settings.tsx"
   ]
  },
+ "• Таджвид: правила объяснены по книге «Уроки таджвида» (д-р Айман Рушди Сувейд), русская версия — с разрешения составительницы; матны — «Тухфат аль-атфаль» и «аль-Джазарийя», разметка правил в тексте — Quran.com.": {
+  "p": 0,
+  "f": [
+   "screens/Settings.tsx"
+  ]
+ },
  "• Тафсир ас-Саади (русский перевод) — Quran.com.": {
   "p": 0,
   "f": [
@@ -893,6 +984,12 @@
    "lib/shareImage.ts"
   ]
  },
+ "۞  КОРАН  ۞": {
+  "p": 0,
+  "f": [
+   "screens/reader/sheets/ShareAyahSheet.tsx"
+  ]
+ },
  "۞  ХАДИС ДНЯ  ۞": {
   "p": 0,
   "f": [
@@ -911,6 +1008,12 @@
    "screens/Home.tsx"
   ]
  },
+ "+1 ч": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "= длине аята": {
   "p": 0,
   "f": [
@@ -918,22 +1021,34 @@
    "screens/reader/sheets/MemoSheet.tsx"
   ]
  },
- "≈ 190 МБ": {
+ "−1 ч": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "≈ {m} мин": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/TajweedSettings.tsx"
+  ]
+ },
+ "≈ {mb} МБ": {
   "p": 0,
   "f": [
    "screens/Downloads.tsx"
   ]
  },
- "≈ 50 МБ": {
+ "≈ {q} стр. в день": {
   "p": 0,
   "f": [
-   "screens/Downloads.tsx"
+   "screens/khatm/Khatm.tsx"
   ]
  },
- "≈ 60 МБ": {
+ "≈ по {n} стр. после каждого из пяти намазов": {
   "p": 0,
   "f": [
-   "screens/Downloads.tsx"
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "1 раз": {
@@ -966,6 +1081,18 @@
    "lib/morphLabels.ts"
   ]
  },
+ "1/7 ночи": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "½ ночи": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "10-е поколение": {
   "p": 0,
   "f": [
@@ -981,6 +1108,7 @@
  "100 самых частых слов — чтобы лучше понимать Коран": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -1132,6 +1260,7 @@
  "30 минут и больше": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -1176,6 +1305,7 @@
  "40 хадисов, Рияд ас-Салихин": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -1262,8 +1392,8 @@
   "p": 0,
   "f": [
    "lib/plan.ts",
-   "screens/Home.tsx",
-   "screens/names/Learn.tsx"
+   "screens/academy/Academy.tsx",
+   "screens/academy/AcademySetup.tsx"
   ]
  },
  "А": {
@@ -1275,6 +1405,7 @@
  "А хадисы?": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -1351,6 +1482,12 @@
    "screens/Profile.tsx"
   ]
  },
+ "Авто": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Автопереход": {
   "p": 0,
   "f": [
@@ -1392,8 +1529,8 @@
   "p": 0,
   "f": [
    "lib/hifz.ts",
-   "screens/azkar/Azkar.tsx",
-   "screens/azkar/Category.tsx"
+   "screens/academy/Academy.tsx",
+   "screens/academy/AcademySetup.tsx"
   ]
  },
  "Азкары сейчас": {
@@ -1412,6 +1549,26 @@
   "p": 0,
   "f": [
    "store/player.ts"
+  ]
+ },
+ "Академия": {
+  "p": 0,
+  "f": [
+   "components/QuickMenu.tsx",
+   "screens/academy/Academy.tsx",
+   "screens/Home.tsx"
+  ]
+ },
+ "Аккаунт": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Аккаунт удалён.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Активность": {
@@ -1526,6 +1683,7 @@
  "Аль-Фатиха, Аль-Ихлас…": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -1587,6 +1745,7 @@
  "Арабские слова": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -1632,6 +1791,19 @@
   "p": 0,
   "f": [
    "screens/reader/Asbab.tsx"
+  ]
+ },
+ "аср": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Аср": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts",
+   "screens/prayer/PrayerCalendar.tsx"
   ]
  },
  "ат-Тирмизи": {
@@ -1726,6 +1898,18 @@
   "f": [
    "screens/Stories.tsx",
    "screens/StoryMenu.tsx"
+  ]
+ },
+ "Аят {n}": {
+  "p": 0,
+  "f": [
+   "components/QuranPeek.tsx"
+  ]
+ },
+ "Аят {s}:{a}": {
+  "p": 0,
+  "f": [
+   "screens/SurahList.tsx"
   ]
  },
  "Аят аль-Курси": {
@@ -1843,7 +2027,9 @@
  "Без звука": {
   "p": 0,
   "f": [
-   "lib/tickSound.ts"
+   "lib/tickSound.ts",
+   "screens/prayer/controls.tsx",
+   "screens/prayer/PrayerNotifyBlock.tsx"
   ]
  },
  "Без интернета": {
@@ -1900,6 +2086,18 @@
    "screens/hifz/session/GearSheet.tsx"
   ]
  },
+ "Бейт": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/MatnCard.tsx"
+  ]
+ },
+ "Бейты": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/MatnCard.tsx"
+  ]
+ },
  "Бесплатные проверки закончились": {
   "p": 0,
   "f": [
@@ -1927,9 +2125,9 @@
  "Больше": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/hifz/AzkarHifz.tsx",
-   "screens/hifz/Hifz.tsx",
-   "screens/hifz/Quran.tsx"
+   "screens/hifz/Hifz.tsx"
   ]
  },
  "Больше {MAX_AYAHS} аятов в день — много: повторов быстро станет слишком много. Лучше меньше, но каждый день.": {
@@ -2065,6 +2263,12 @@
    "screens/reader/tour.ts"
   ]
  },
+ "В методе ДУМК уже учтены поправки муфтията (восход −5, зухр, аср и магриб +5).": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "В моём наборе": {
   "p": 0,
   "f": [
@@ -2139,6 +2343,12 @@
    "screens/StoryMenu.tsx"
   ]
  },
+ "В суре «{name}» {n} аятов": {
+  "p": 0,
+  "f": [
+   "screens/SurahList.tsx"
+  ]
+ },
  "в телефоне включено «уменьшить анимацию»": {
   "p": 0,
   "f": [
@@ -2157,6 +2367,12 @@
    "lib/tajweedWhy.ts"
   ]
  },
+ "В том же сообщении — сколько страниц хатма прочитать после намаза": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
  "в хадисах": {
   "p": 0,
   "f": [
@@ -2169,10 +2385,28 @@
    "screens/hadith/Narrators.tsx"
   ]
  },
+ "Ваш город": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
  "Ваш личный план": {
   "p": 0,
   "f": [
    "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Ваш план": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
+  ]
+ },
+ "Ваш план обучения": {
+  "p": 0,
+  "f": [
+   "screens/academy/AcademySetup.tsx"
   ]
  },
  "Ваш прогресс": {
@@ -2205,10 +2439,22 @@
    "screens/Settings.tsx"
   ]
  },
+ "Введите номер аята — «2:255», «2-255» или «Бакара 255» — и он сразу откроется.": {
+  "p": 0,
+  "f": [
+   "screens/SurahList.tsx"
+  ]
+ },
  "Введите хотя бы два символа": {
   "p": 0,
   "f": [
    "screens/StoryMenu.tsx"
+  ]
+ },
+ "Ввести код": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Ведите пальцем, чтобы листать страницы. Нажмите на номер — откроется выбор суры, джуза или страницы.": {
@@ -2242,10 +2488,22 @@
    "screens/hifz/VoiceCheck.tsx"
   ]
  },
+ "Верно! Коснитесь поля или нажмите «Далее».": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/write/WriteBoard.tsx"
+  ]
+ },
  "Вернуть как было": {
   "p": 0,
   "f": [
    "screens/hifz/quran/TuneSets.tsx"
+  ]
+ },
+ "Вернуть метод страны": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Верных ответов: {ok} из {total}": {
@@ -2445,10 +2703,22 @@
    "components/RemindAsk.tsx"
   ]
  },
+ "Включить компас": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Qibla.tsx"
+  ]
+ },
  "Включить напоминания?": {
   "p": 0,
   "f": [
    "components/RemindAsk.tsx"
+  ]
+ },
+ "Включить уведомления": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
   ]
  },
  "вместе в {n} {plural}": {
@@ -2481,6 +2751,18 @@
    "screens/Settings.tsx"
   ]
  },
+ "вовремя": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
+ "Вовремя": {
+  "p": 0,
+  "f": [
+   "screens/prayer/controls.tsx"
+  ]
+ },
  "Возводимый к Пророку ﷺ (марфу‘)": {
   "p": 0,
   "f": [
@@ -2497,6 +2779,48 @@
   "p": 0,
   "f": [
    "lib/morphLabels.ts"
+  ]
+ },
+ "Войдите в аккаунт": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Войти": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Войти в аккаунт": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Войти по коду из Telegram или с другого устройства": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Войти по почте": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Войти через Apple": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Войти через Google": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Вопрос (истифхам)": {
@@ -2530,6 +2854,24 @@
    "lib/syntaxLabels.ts"
   ]
  },
+ "Восх.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Восход": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Восход — {time}": {
+  "p": 0,
+  "f": [
+   "lib/prayerNotify.ts"
+  ]
+ },
  "впереди": {
   "p": 0,
   "f": [
@@ -2549,10 +2891,61 @@
    "screens/words/GrammarTab.tsx"
   ]
  },
+ "Время асра": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx",
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Время всех намазов на сегодня и сколько осталось до следующего. Нажмите — откроется экран намаза: город, кибла, календарь и настройки.": {
+  "p": 0,
+  "f": [
+   "screens/Home.tsx"
+  ]
+ },
+ "Время каждого намаза можно настроить отдельно на экране «Время намаза»": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Время намаза": {
+  "p": 0,
+  "f": [
+   "components/QuickMenu.tsx",
+   "lib/prayerNotify.ts",
+   "screens/Home.tsx"
+  ]
+ },
+ "Время намаза (без звука)": {
+  "p": 0,
+  "f": [
+   "lib/prayerNotify.ts"
+  ]
+ },
+ "Время намаза {name}": {
+  "p": 0,
+  "f": [
+   "lib/prayerNotify.ts"
+  ]
+ },
+ "Время намазов": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
  "Время перевести дыхание: пауза перед повтором аята и перед новым кругом, чтобы повторить за чтецом. Между разными аятами одного круга пауз нет.": {
   "p": 0,
   "f": [
    "screens/Settings.tsx"
+  ]
+ },
+ "Время фаджра закончилось.": {
+  "p": 0,
+  "f": [
+   "lib/prayerNotify.ts"
   ]
  },
  "Вс": {
@@ -2605,6 +2998,12 @@
    "screens/words/ConceptsTab.tsx"
   ]
  },
+ "Все буквы одним файлом": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/PropisiSheet.tsx"
+  ]
+ },
  "Все буквы повторены — можно закрепить трудные": {
   "p": 0,
   "f": [
@@ -2618,6 +3017,12 @@
   ]
  },
  "Всё выбранное уже в заучивании — выберите другое. ": {
+  "p": 0,
+  "f": [
+   "screens/hifz/Quran.tsx"
+  ]
+ },
+ "Всё выбранное уже в заучивании. Выберите ниже, что учить дальше.": {
   "p": 0,
   "f": [
    "screens/hifz/Quran.tsx"
@@ -2657,6 +3062,12 @@
   "p": 0,
   "f": [
    "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Всё обучение здесь: ваш план, Коран, хадисы, таджвид, слова и имена. Число на значке — сколько ждёт повторения.": {
+  "p": 0,
+  "f": [
+   "screens/Home.tsx"
   ]
  },
  "Всё равно продолжить": {
@@ -2711,6 +3122,12 @@
   "p": 0,
   "f": [
    "screens/names/Learn.tsx"
+  ]
+ },
+ "Всемирная исламская лига": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
   ]
  },
  "встречается в Коране в {verbs}, в {ayahs}.": {
@@ -2774,16 +3191,82 @@
    "lib/hadithLang.ts"
   ]
  },
+ "Вход": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Вход в аккаунт": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Вход через Telegram — без пароля и почты": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Вхожу…": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Вы вошли": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Вы дошли до страницы {p}. Отметить прочитанными страницы {a}–{p} ({n} {w})?": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Вы сказали:": {
   "p": 0,
   "f": [
    "screens/hifz/parts.tsx"
   ]
  },
+ "Вы смотрите в сторону Каабы": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Qibla.tsx"
+  ]
+ },
+ "Выберите город": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerWidget.tsx"
+  ]
+ },
+ "Выберите город и метод расчёта — время намазов появится на главной.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Выберите город, чтобы увидеть время намаза": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
  "Выберите суру": {
   "p": 0,
   "f": [
    "screens/hifz/quran/PickSheet.tsx"
+  ]
+ },
+ "Выберите, что учить, на первом шаге": {
+  "p": 0,
+  "f": [
+   "screens/academy/AcademySetup.tsx"
   ]
  },
  "Выберите, что учить, на предыдущем шаге": {
@@ -2795,7 +3278,14 @@
  "Выберу сам": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "выбран вручную": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "выбрана": {
@@ -2804,11 +3294,30 @@
    "screens/hifz/Quran.tsx"
   ]
  },
+ "Выбрать": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Выбрать город": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx",
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
  "Выбрать фото": {
   "p": 0,
   "f": [
    "screens/onboarding/Onboarding.tsx",
    "screens/ProfileEdit.tsx"
+  ]
+ },
+ "Выбрать, что учить": {
+  "p": 0,
+  "f": [
+   "screens/hifz/Quran.tsx"
   ]
  },
  "Выгоднее: ≈ 0,66 ⭐ за проверку": {
@@ -2829,10 +3338,34 @@
    "screens/hadith/terms.ts"
   ]
  },
+ "Выйти": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Выйти из аккаунта? Прогресс останется на этом устройстве и в аккаунте.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Выкл.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/controls.tsx"
+  ]
+ },
  "Выключена": {
   "p": 0,
   "f": [
    "screens/Settings.tsx"
+  ]
+ },
+ "Выключено": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
   ]
  },
  "высказываний, имеющихся в источнике.": {
@@ -2845,6 +3378,18 @@
   "p": 0,
   "f": [
    "screens/hadith/terms.ts"
+  ]
+ },
+ "Высокие широты": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Выстроим ваш план обучения. Можно выбрать несколько.": {
+  "p": 0,
+  "f": [
+   "screens/academy/AcademySetup.tsx"
   ]
  },
  "выучен · повтор {inDays}": {
@@ -2921,12 +3466,6 @@
    "screens/hifz/VoiceCheck.tsx"
   ]
  },
- "Выучив «Тухфу» целиком, вы знаете на память основные правила таджвида — так их знают учителя.": {
-  "p": 0,
-  "f": [
-   "screens/tajweed/cards/MatnCard.tsx"
-  ]
- },
  "Выучил": {
   "p": 0,
   "f": [
@@ -2967,6 +3506,12 @@
    "screens/hifz/Session.tsx"
   ]
  },
+ "Выучить наизусть": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
+  ]
+ },
  "Выше": {
   "p": 0,
   "f": [
@@ -2996,6 +3541,18 @@
   "p": 0,
   "f": [
    "screens/reader/tour.ts"
+  ]
+ },
+ "Где найти:": {
+  "p": 0,
+  "f": [
+   "screens/hadith/EncWhere.tsx"
+  ]
+ },
+ "Где остановился": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "глав": {
@@ -3085,13 +3642,33 @@
  "Год": {
   "p": 0,
   "f": [
-   "screens/hifz/quran/GoalSheet.tsx"
+   "screens/hifz/quran/GoalSheet.tsx",
+   "screens/prayer/PrayerCalendar.tsx"
   ]
  },
  "Год смерти": {
   "p": 0,
   "f": [
    "screens/hadith/Narrators.tsx"
+  ]
+ },
+ "Город": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx",
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Город и метод расчёта": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "город угадан — уточните": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
   ]
  },
  "Гость": {
@@ -3115,15 +3692,21 @@
  "Готово": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/hifz/session/Finish.tsx",
-   "screens/hifz/Session.tsx",
-   "screens/hifz/Words.tsx"
+   "screens/hifz/Session.tsx"
   ]
  },
  "Готово · выбрано {size}": {
   "p": 0,
   "f": [
    "screens/hifz/quran/KnownSurahsSheet.tsx"
+  ]
+ },
+ "Готово! Устройства связаны: прогресс общий.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Грамматика": {
@@ -3144,12 +3727,24 @@
    "screens/azkar/Azkar.tsx"
   ]
  },
+ "Да, до стр. {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Давайте выстроим ваш план обучения": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
+  ]
+ },
  "Далее": {
   "p": 0,
   "f": [
    "components/Tour.tsx",
-   "screens/onboarding/Onboarding.tsx",
-   "screens/tajweed/Lesson.tsx"
+   "screens/academy/AcademySetup.tsx",
+   "screens/onboarding/Onboarding.tsx"
   ]
  },
  "Дальше": {
@@ -3188,6 +3783,12 @@
   "p": 0,
   "f": [
    "screens/reader/word/WordRoot.tsx"
+  ]
+ },
+ "Дата": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
   ]
  },
  "Дв.": {
@@ -3232,6 +3833,12 @@
    "screens/hadith/Book.tsx"
   ]
  },
+ "Действует ещё {m}:{s}": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "дек": {
   "p": 0,
   "f": [
@@ -3264,6 +3871,12 @@
    "screens/hadith/terms.ts"
   ]
  },
+ "джуз {j}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Джуз {juz}": {
   "p": 0,
   "f": [
@@ -3289,6 +3902,12 @@
    "screens/reader/sheets/PickerSheet.tsx"
   ]
  },
+ "Диянет (Турция)": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
  "Длинные аяты делятся на отрывки поменьше": {
   "p": 0,
   "f": [
@@ -3308,6 +3927,12 @@
   ]
  },
  "Для обычного прослушивания": {
+  "p": 0,
+  "f": [
+   "components/PlayerSettings.tsx"
+  ]
+ },
+ "Для прослушивания в уроке": {
   "p": 0,
   "f": [
    "components/PlayerSettings.tsx"
@@ -3343,6 +3968,12 @@
    "lib/hifz.ts"
   ]
  },
+ "дней — до {d}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Дней подряд с чтением Корана": {
   "p": 0,
   "f": [
@@ -3359,6 +3990,18 @@
   "p": 0,
   "f": [
    "lib/voicePlans.ts"
+  ]
+ },
+ "До Каабы ≈ {km} км. Держите телефон горизонтально, вдали от металла и магнитов.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Qibla.tsx"
+  ]
+ },
+ "До какой страницы прочитали?": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Добавить аят в «Мой набор»": {
@@ -3382,7 +4025,8 @@
  "Добавить суру": {
   "p": 0,
   "f": [
-   "screens/hifz/quran/MySetSheet.tsx"
+   "screens/hifz/quran/MySetSheet.tsx",
+   "screens/hifz/Quran.tsx"
   ]
  },
  "Добавить суру в набор": {
@@ -3476,10 +4120,22 @@
    "screens/hifz/VoiceSettings.tsx"
   ]
  },
+ "Другая почта или новый код": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Другая сура": {
   "p": 0,
   "f": [
    "screens/hifz/Quran.tsx"
+  ]
+ },
+ "Другие методы": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
   ]
  },
  "Другие сборники («Сунан» Абу Дауда, ат-Тирмизи, ан-Насаи, Ибн Маджи) появятся, когда будет готов их перевод на русский.": {
@@ -3522,6 +4178,30 @@
   "p": 0,
   "f": [
    "lib/azkar.ts"
+  ]
+ },
+ "Дубай": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "ДУМ России": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "ДУМК (Казахстан)": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Египет": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
   ]
  },
  "Ед.": {
@@ -3616,6 +4296,12 @@
    "screens/Profile.tsx"
   ]
  },
+ "Ещё раз": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
  "Ещё раз — вы ошиблись здесь раньше": {
   "p": 0,
   "f": [
@@ -3644,6 +4330,12 @@
   "p": 0,
   "f": [
    "components/RemindAsk.tsx"
+  ]
+ },
+ "ждёт отправки": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "жен. род": {
@@ -3682,10 +4374,34 @@
    "screens/hadith/Narrators.tsx"
   ]
  },
+ "за {n} мин": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
+ "За какой срок": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "За какой срок выучить? Приложение посчитает, сколько нужно в день (объём в страницах примерный). Цель — то, что сейчас выбрано в «Что учить».": {
   "p": 0,
   "f": [
    "screens/hifz/quran/GoalSheet.tsx"
+  ]
+ },
+ "Завершённых хатмов": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Завершённых хатмов: {n}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Завершите день с поминанием Аллаха.": {
@@ -3730,6 +4446,12 @@
    "lib/reminders.ts"
   ]
  },
+ "Загружается шрифт мусхафа": {
+  "p": 0,
+  "f": [
+   "screens/reader/FontHint.tsx"
+  ]
+ },
  "Загрузка страницы…": {
   "p": 0,
   "f": [
@@ -3739,9 +4461,9 @@
  "Загрузка…": {
   "p": 0,
   "f": [
+   "components/QuranPeek.tsx",
    "components/WhatsNew.tsx",
-   "screens/azkar/Azkar.tsx",
-   "screens/azkar/Category.tsx"
+   "screens/azkar/Azkar.tsx"
   ]
  },
  "Загрузки": {
@@ -3946,6 +4668,12 @@
    "screens/reader/MemoBar.tsx"
   ]
  },
+ "Заучивание азкаров": {
+  "p": 0,
+  "f": [
+   "screens/hifz/Hifz.tsx"
+  ]
+ },
  "Заучивание Корана": {
   "p": 0,
   "f": [
@@ -3958,6 +4686,18 @@
   "p": 0,
   "f": [
    "screens/Home.tsx"
+  ]
+ },
+ "Заучивание по частям": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
+  ]
+ },
+ "Заучивание сур и аятов": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
   ]
  },
  "Заучивание хадисов": {
@@ -4008,6 +4748,12 @@
    "screens/hifz/session/GearSheet.tsx"
   ]
  },
+ "Звучащий аят сразу начнётся с выбранным чтецом": {
+  "p": 0,
+  "f": [
+   "components/PlayerSettings.tsx"
+  ]
+ },
  "Здесь аль-Бухари приводит сообщение без полной цепочки — такое называют {{muallaq|муаллак}}.": {
   "p": 0,
   "f": [
@@ -4024,6 +4770,12 @@
   "p": 0,
   "f": [
    "App.tsx"
+  ]
+ },
+ "Здесь не получается отправить файл. Сделайте снимок экрана или поделитесь текстом.": {
+  "p": 0,
+  "f": [
+   "components/ShareSheet.tsx"
   ]
  },
  "Здесь нун сакина نْ.": {
@@ -4061,8 +4813,9 @@
  "Значения и заучивание": {
   "p": 0,
   "f": [
-   "screens/Home.tsx",
-   "screens/onboarding/Onboarding.tsx"
+   "screens/academy/Academy.tsx",
+   "screens/academy/AcademySetup.tsx",
+   "screens/Home.tsx"
   ]
  },
  "Знаю": {
@@ -4074,6 +4827,7 @@
  "Знаю отдельные": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -4081,6 +4835,13 @@
   "p": 0,
   "f": [
    "screens/words/FreqTab.tsx"
+  ]
+ },
+ "Зухр": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts",
+   "screens/prayer/PrayerCalendar.tsx"
   ]
  },
  "и другим трудам Ибн Хаджара": {
@@ -4107,21 +4868,17 @@
    "screens/hadith/terms.ts"
   ]
  },
- "Идеи и ошибки": {
-  "p": 0,
-  "f": [
-   "screens/Settings.tsx"
-  ]
- },
  "Идём по очереди. Когда закрепите шаг, переходите к следующему. Примерно {pace} новый аят или хадис в день.": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
  "Идём по очереди. Когда закрепите шаг, переходите к следующему. Примерно {pace} новых аята или хадиса в день.": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -4185,6 +4942,12 @@
    "screens/reader/word/WordParse.tsx"
   ]
  },
+ "Из-за пропущенных дней норма выросла до {q} стр. в день (было {r}). Можно так и оставить — остаток распределён по оставшимся дням — или сдвинуть дату окончания.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Избранное": {
   "p": 0,
   "f": [
@@ -4214,6 +4977,12 @@
   "f": [
    "screens/hifz/SplitEditor.tsx",
    "screens/Profile.tsx"
+  ]
+ },
+ "Изменить план": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
   ]
  },
  "Изменить профиль": {
@@ -4250,6 +5019,18 @@
   "p": 0,
   "f": [
    "screens/hifz/VoiceSettings.tsx"
+  ]
+ },
+ "или": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "или по почте": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "имам": {
@@ -4521,7 +5302,7 @@
  "Источник: {ref}": {
   "p": 0,
   "f": [
-   "screens/azkar/Chapter.tsx"
+   "screens/azkar/AzkarSource.tsx"
   ]
  },
  "Источники в окне передатчиков": {
@@ -4540,6 +5321,13 @@
   "p": 0,
   "f": [
    "screens/hadith/terms.ts"
+  ]
+ },
+ "Иша": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts",
+   "screens/prayer/PrayerCalendar.tsx"
   ]
  },
  "июл": {
@@ -4607,6 +5395,12 @@
   "p": 0,
   "f": [
    "lib/plan.ts"
+  ]
+ },
+ "Каждый намаз отдельно · включено {n} из {all}": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
   ]
  },
  "Казахский": {
@@ -4718,10 +5512,35 @@
    "screens/tajweed/cards/QuizCard.tsx"
   ]
  },
+ "Календарь": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
+ "Календарь намазов": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Канал автора книги": {
+  "p": 0,
+  "f": [
+   "components/WhatsNew.tsx",
+   "screens/Settings.tsx"
+  ]
+ },
  "Капля": {
   "p": 0,
   "f": [
    "lib/tickSound.ts"
+  ]
+ },
+ "Карачи": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
   ]
  },
  "Картинка": {
@@ -4739,7 +5558,8 @@
  "Картинкой": {
   "p": 0,
   "f": [
-   "screens/Home.tsx"
+   "screens/Home.tsx",
+   "screens/reader/sheets/ShareAyahSheet.tsx"
   ]
  },
  "Карточки": {
@@ -4755,10 +5575,29 @@
    "screens/names/Names.tsx"
   ]
  },
+ "Катар": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
  "Качества Аллаха": {
   "p": 0,
   "f": [
    "lib/topicTiles.ts"
+  ]
+ },
+ "Кибла": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx",
+   "screens/prayer/Qibla.tsx"
+  ]
+ },
+ "Кибла, календарь, настройки": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
   ]
  },
  "книг": {
@@ -4790,6 +5629,12 @@
   "p": 0,
   "f": [
    "screens/reader/Asbab.tsx"
+  ]
+ },
+ "Кнопка «Объяснение»": {
+  "p": 0,
+  "f": [
+   "screens/hadith/HadithSettings.tsx"
   ]
  },
  "Кнопка «Сказать вслух» в упражнении «По памяти»: читаете отрывок по-арабски, приложение показывает ошибки в словах": {
@@ -4832,6 +5677,48 @@
   "p": 0,
   "f": [
    "screens/hifz/parts.tsx"
+  ]
+ },
+ "Код есть на другом устройстве? Введите его здесь — войдёте в тот же аккаунт, прогресс с этого устройства добавится к нему.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Код из 6 цифр": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Код из письма": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Код не подошёл: проверьте цифры. Код действует 10 минут — если прошло больше, покажите новый.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Код не подошёл. Проверьте его или запросите новый.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Код отправлен на {email}. Если письма нет — проверьте папку «Спам».": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Код устарел или введён неверно. Запросите новый.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Колода пройдена · запомнено {known}": {
@@ -4879,10 +5766,28 @@
    "screens/reader/views/AyahBlock.tsx"
   ]
  },
+ "Комментарий к {s}:{a}": {
+  "p": 0,
+  "f": [
+   "screens/reader/KvPeek.tsx"
+  ]
+ },
  "Комментарий к аяту {a}": {
   "p": 0,
   "f": [
    "lib/storySearch.ts"
+  ]
+ },
+ "Комментарий к суре": {
+  "p": 0,
+  "f": [
+   "screens/reader/KvPeek.tsx"
+  ]
+ },
+ "Комментарий не найден.": {
+  "p": 0,
+  "f": [
+   "screens/reader/KvPeek.tsx"
   ]
  },
  "комментарий|комментария|комментариев": {
@@ -4890,6 +5795,18 @@
   "f": [
    "screens/Stories.tsx",
    "screens/SurahList.tsx"
+  ]
+ },
+ "Компас на Каабу, время намазов на месяц или год (можно распечатать) и настройки: метод расчёта, время асра, поправки.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
+ "Компас недоступен на этом устройстве. Встаньте лицом на север и повернитесь на {q}° вправо.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Qibla.tsx"
   ]
  },
  "Конец аль-Бакары": {
@@ -4908,8 +5825,8 @@
   "p": 0,
   "f": [
    "lib/topicTiles.ts",
-   "screens/hifz/parts.tsx",
-   "screens/hifz/Quran.tsx"
+   "screens/academy/Academy.tsx",
+   "screens/academy/AcademySetup.tsx"
   ]
  },
  "Коран · перевод смыслов": {
@@ -4989,6 +5906,7 @@
  "Короткие суры": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -5028,16 +5946,46 @@
    "lib/hifzQuran.ts"
   ]
  },
+ "Кувейт": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Курс основан на книге": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Course.tsx"
+  ]
+ },
  "Лёгкая": {
   "p": 0,
   "f": [
    "lib/telegram.ts"
   ]
  },
+ "Летнее время": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Летом на севере ночь короткая и фаджр с ишей по углу могут не наступить — тогда их считают по доле ночи.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Линейка страниц": {
   "p": 0,
   "f": [
    "screens/reader/tour.ts"
+  ]
+ },
+ "Лист для печати (PDF)": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
   ]
  },
  "Листайте виды стрелками или свайпом": {
@@ -5083,6 +6031,12 @@
    "screens/words/GrammarTab.tsx"
   ]
  },
+ "Лично": {
+  "p": 0,
+  "f": [
+   "screens/Settings.tsx"
+  ]
+ },
  "Личный план": {
   "p": 0,
   "f": [
@@ -5125,6 +6079,18 @@
   "p": 0,
   "f": [
    "lib/tajweedWhy.ts"
+  ]
+ },
+ "Магр.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Магриб": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
   ]
  },
  "Маленькие дела каждый день": {
@@ -5184,7 +6150,13 @@
    "screens/onboarding/Onboarding.tsx"
   ]
  },
- "Матн — короткий учебник в стихах. Правила таджвида веками заучивали наизусть именно так: стих легко запомнить, и в нём ничего не потеряется. Каждая строка (бейт) состоит из двух половин.": {
+ "Матн (مَتْنٌ — «основа») — главный текст науки: в нём коротко и точно собраны её правила. По нему учат: ученик читает учителю строку за строкой, а учитель разбирает каждое слово и правило. Такой разбор называется шарх (شَرْحٌ). В нашем курсе шарх — это карточки урока до и после стихов.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/MatnCard.tsx"
+  ]
+ },
+ "Матны по таджвиду написаны стихами, чтобы их было легче выучить наизусть. Каждый бейт (строка стиха) состоит из двух половин — здесь они пронумерованы: 1, 2, 3, 4…": {
   "p": 0,
   "f": [
    "screens/tajweed/cards/MatnCard.tsx"
@@ -5200,6 +6172,18 @@
   "p": 0,
   "f": [
    "store/player.ts"
+  ]
+ },
+ "МашаАллах! Вы прочитали Коран целиком. Да примет Аллах.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "МашаАллах! Можно читать дальше — завтрашняя норма станет меньше.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "МашаАллах! Найдено {n} мест": {
@@ -5300,6 +6284,18 @@
    "lib/morphLabels.ts"
   ]
  },
+ "Местоположение": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Месяц": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
  "месяц|месяца|месяцев": {
   "p": 1,
   "f": [
@@ -5317,6 +6313,24 @@
   "p": 0,
   "f": [
    "lib/hifz.ts"
+  ]
+ },
+ "Метод": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "метод вашей страны": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Метод расчёта": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "микрофон": {
@@ -5360,6 +6374,12 @@
   "p": 0,
   "f": [
    "screens/tajweed/cards/QuizCard.tsx"
+  ]
+ },
+ "Минут к расчёту": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Мишари аль-Афаси": {
@@ -5428,11 +6448,29 @@
    "screens/onboarding/Onboarding.tsx"
   ]
  },
+ "Можно выключить": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
  "Можно выучить и больше — кнопкой «ещё»": {
   "p": 0,
   "f": [
    "screens/hifz/AzkarHifz.tsx",
    "screens/hifz/Hifz.tsx"
+  ]
+ },
+ "Можно и без аккаунта — нажмите «Далее». Войти можно позже в профиле.": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Можно сразу включить уведомления о каждом намазе.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
   ]
  },
  "Мой набор": {
@@ -5589,6 +6627,12 @@
    "components/QuranSourceList.tsx"
   ]
  },
+ "На главной: нажмите на плитки времени намаза": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
  "На повтор: {memoSub}": {
   "p": 0,
   "f": [
@@ -5614,6 +6658,18 @@
   "f": [
    "screens/hifz/session/Finish.tsx",
    "screens/hifz/Session.tsx"
+  ]
+ },
+ "На ступени 0 буквы учатся и писать: пальцем прямо в уроке. А листы для печати скачиваются там же в PDF — чтобы писать ручкой.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Course.tsx"
+  ]
+ },
+ "На телефоне нет аккаунта Google. Добавьте его: Настройки телефона → Аккаунты → Добавить аккаунт → Google, затем попробуйте снова.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "На этом языке пока нет.": {
@@ -5688,6 +6744,12 @@
    "screens/azkar/Chapter.tsx"
   ]
  },
+ "Нажмите — список намазов": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
  "Нажмите «Назад» ещё раз, чтобы выйти": {
   "p": 0,
   "f": [
@@ -5710,6 +6772,36 @@
   "p": 0,
   "f": [
    "screens/hadith/Hadith.tsx"
+  ]
+ },
+ "Нажмите на намаз — можно включить уведомление о нём. Внизу — сколько осталось до следующего.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
+ "Нажмите на намаз — пояснение о его времени. Внизу — сколько осталось до следующего.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
+ "Нажмите на него — выедут разделы и настройки. Там же кнопка «Сообщить об ошибке»: напишите нам, если что-то работает не так.": {
+  "p": 0,
+  "f": [
+   "screens/Home.tsx"
+  ]
+ },
+ "Нажмите на пустое место — большой отсчёт": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
+ "Нажмите на пустое место — список намазов.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
   ]
  },
  "Нажмите на слово — с него начнётся новая часть. Нажмите ещё раз, чтобы убрать разрез.": {
@@ -5736,6 +6828,12 @@
    "screens/hifz/session/Tell.tsx"
   ]
  },
+ "Нажмите, чтобы сменить город: поиском или по GPS. Сохранённые города — там же, для поездок.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
  "Нажмите, чтобы увидеть значение": {
   "p": 0,
   "f": [
@@ -5746,8 +6844,8 @@
   "p": 0,
   "f": [
    "components/ErrorBoundary.tsx",
-   "screens/azkar/Category.tsx",
-   "screens/azkar/Chapter.tsx"
+   "screens/academy/Academy.tsx",
+   "screens/academy/AcademySetup.tsx"
   ]
  },
  "Назад к: {name} · {sub}": {
@@ -5810,6 +6908,12 @@
    "screens/SurahList.tsx"
   ]
  },
+ "Найти город": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Наклонение": {
   "p": 0,
   "f": [
@@ -5836,6 +6940,13 @@
    "screens/Reminders.tsx"
   ]
  },
+ "Напомнить заранее, минут": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx",
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Например, выучить «{name}» к определённой дате": {
   "p": 0,
   "f": [
@@ -5860,6 +6971,12 @@
    "screens/words/GrammarTab.tsx"
   ]
  },
+ "Настроить время намаза?": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
  "Настроить наборы": {
   "p": 0,
   "f": [
@@ -5878,6 +6995,19 @@
    "components/QuickMenu.tsx"
   ]
  },
+ "Настроить сейчас": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx",
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Настройка": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
  "Настройки": {
   "p": 0,
   "f": [
@@ -5893,11 +7023,24 @@
    "screens/hifz/session/GearSheet.tsx"
   ]
  },
+ "Настройки курса": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx",
+   "screens/tajweed/TajweedSettings.tsx"
+  ]
+ },
  "Настройки плеера": {
   "p": 0,
   "f": [
    "components/MiniPlayer.tsx",
    "components/PlayerSettings.tsx"
+  ]
+ },
+ "Настройки расчёта": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Настройки текста": {
@@ -5927,6 +7070,12 @@
    "screens/hadith/terms.ts"
   ]
  },
+ "Начало последней трети ночи": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "начало речи": {
   "p": 0,
   "f": [
@@ -5951,6 +7100,12 @@
    "lib/morphLabels.ts"
   ]
  },
+ "Начат": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Начать": {
   "p": 0,
   "f": [
@@ -5972,10 +7127,28 @@
    "screens/reader/sheets/MemoSheet.tsx"
   ]
  },
+ "Начать новый": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Начать новый хатм": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Начать раздел заново": {
   "p": 0,
   "f": [
    "screens/azkar/Chapter.tsx"
+  ]
+ },
+ "Начать хатм": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Начать чтение": {
@@ -5999,6 +7172,7 @@
  "Начнём с самого простого": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -6018,6 +7192,18 @@
   "p": 0,
   "f": [
    "screens/hifz/Hifz.tsx"
+  ]
+ },
+ "Начните у точки с номером и ведите палец по линии, не отрывая.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/write/WriteBoard.tsx"
+  ]
+ },
+ "Не выбрано": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Не выучил": {
@@ -6056,16 +7242,40 @@
    "screens/hifz/quran/text.ts"
   ]
  },
+ "Не нашли. Попробуйте ближайший крупный город или GPS.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Не нужно": {
   "p": 0,
   "f": [
    "screens/onboarding/Onboarding.tsx"
   ]
  },
+ "Не нужны прописи — выключите их здесь, в настройках курса. Включить обратно можно в любой момент.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
+ "Не отмечать": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Не получилось включить": {
   "p": 0,
   "f": [
    "components/RemindAsk.tsx"
+  ]
+ },
+ "Не получилось определить место. Разрешите доступ к геолокации или найдите город по названию.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Не помню": {
@@ -6108,6 +7318,18 @@
   "p": 0,
   "f": [
    "hooks/useSpeech.ts"
+  ]
+ },
+ "Не удалось войти через Apple.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Не удалось войти через Google.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Не удалось загрузить аудио. Проверьте интернет.": {
@@ -6157,6 +7379,7 @@
  "Не удалось загрузить хадис. Проверьте интернет.": {
   "p": 0,
   "f": [
+   "screens/azkar/AzkarSource.tsx",
    "screens/hadith/EncHadith.tsx"
   ]
  },
@@ -6167,10 +7390,22 @@
    "screens/hadith/Narrators.tsx"
   ]
  },
+ "Не удалось открыть браузер для входа. Проверьте, что на телефоне включён Chrome или выбран браузер по умолчанию.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Не удалось открыть оплату": {
   "p": 0,
   "f": [
    "screens/hifz/VoicePaywall.tsx"
+  ]
+ },
+ "Не удалось отправить письмо. Проверьте адрес.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Не удалось подготовить поиск. Проверьте интернет и попробуйте ещё раз": {
@@ -6191,9 +7426,16 @@
    "hooks/useSpeech.ts"
   ]
  },
+ "Не удалось удалить аккаунт. Проверьте интернет и попробуйте снова.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Небольшое время каждый день лучше, чем много раз в неделю": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -6234,9 +7476,16 @@
    "screens/Profile.tsx"
   ]
  },
+ "Немного каждый день": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Немного, но каждый день": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -6244,6 +7493,12 @@
   "p": 0,
   "f": [
    "lib/morphLabels.ts"
+  ]
+ },
+ "Несколько вопросов — и будет понятно, с чего начать и что учить дальше.": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
   ]
  },
  "Несколько сур": {
@@ -6255,12 +7510,14 @@
  "Несколько сур для намаза": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
  "Несколько хадисов": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -6314,6 +7571,12 @@
    "hooks/useSpeech.ts"
   ]
  },
+ "Нет связи с интернетом. Проверьте подключение и попробуйте снова.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "нет файла": {
   "p": 0,
   "f": [
@@ -6339,6 +7602,12 @@
    "screens/azkar/Azkar.tsx",
    "screens/hadith/Hadith.tsx",
    "screens/hifz/quran/KnownSurahsSheet.tsx"
+  ]
+ },
+ "ничего не отмечать": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Ничего не услышал — попробуйте ещё раз.": {
@@ -6473,6 +7742,24 @@
    "screens/hifz/Hifz.tsx"
   ]
  },
+ "Норма выполнена": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Норма на сегодня выполнена": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Норма хатма в уведомлении": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
  "ноя": {
   "p": 0,
   "f": [
@@ -6528,6 +7815,18 @@
   "p": 0,
   "f": [
    "screens/Settings.tsx"
+  ]
+ },
+ "Обвести ещё раз": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
+ "Обводить": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
   ]
  },
  "облачное": {
@@ -6611,8 +7910,15 @@
  "Объяснение": {
   "p": 0,
   "f": [
+   "screens/hadith/Book.tsx",
    "screens/hadith/EncHadith.tsx",
    "screens/Home.tsx"
+  ]
+ },
+ "Обычное чтение закладку хатма не сдвигает. Когда закроете чтение, начатое отсюда, приложение спросит, до какой страницы отметить.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "обычный перевод": {
@@ -6651,6 +7957,12 @@
    "lib/morphLabels.ts"
   ]
  },
+ "Один прогресс в Telegram и в приложении на телефоне": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Окно аята": {
   "p": 0,
   "f": [
@@ -6667,6 +7979,18 @@
   "p": 0,
   "f": [
    "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Окончание": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Окончание — {d}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "окт": {
@@ -6717,11 +8041,29 @@
    "lib/morphLabels.ts"
   ]
  },
+ "Определить по GPS": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Определяем…": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Основная версия": {
   "p": 0,
   "f": [
    "screens/onboarding/Onboarding.tsx",
    "screens/SourcesSheet.tsx"
+  ]
+ },
+ "Оставить": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Оставить прежний": {
@@ -6740,6 +8082,12 @@
   "p": 0,
   "f": [
    "lib/narrators.ts"
+  ]
+ },
+ "Осталось": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Осталось {amount}": {
@@ -6766,10 +8114,17 @@
    "screens/hifz/Words.tsx"
   ]
  },
+ "Остановился раньше": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Остановить": {
   "p": 0,
   "f": [
-   "screens/hifz/session/Listen.tsx"
+   "screens/hifz/session/Listen.tsx",
+   "screens/tajweed/cards/MatnCard.tsx"
   ]
  },
  "Остановить запись": {
@@ -6800,6 +8155,12 @@
   "p": 0,
   "f": [
    "screens/hadith/NarratorKin.tsx"
+  ]
+ },
+ "от севера по часовой стрелке": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Qibla.tsx"
   ]
  },
  "Ответ (джаваб)": {
@@ -6886,10 +8247,34 @@
    "screens/hifz/Hifz.tsx"
   ]
  },
+ "Откройте окно аята (значок ⓘ, в мусхафе — долгое нажатие) и нажмите «Поделиться»: текстом или картинкой.": {
+  "p": 0,
+  "f": [
+   "screens/reader/tour.ts"
+  ]
+ },
+ "Откройте приложение в Telegram → Профиль → Аккаунт → «Связать с приложением на телефоне» → «Ввести код» и введите этот код.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Откройте приложение на телефоне → Профиль → Аккаунт → «Связать» → «Ввести код» и введите этот код.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Открывает Коран там, где вы остановились.": {
   "p": 0,
   "f": [
    "screens/SurahList.tsx"
+  ]
+ },
+ "Открываю Google…": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Открыть": {
@@ -6897,7 +8282,7 @@
   "f": [
    "screens/Home.tsx",
    "screens/profile/QuranStats.tsx",
-   "screens/reader/sheets/PickerSheet.tsx"
+   "screens/Profile.tsx"
   ]
  },
  "Открыть «Мой набор»": {
@@ -6906,10 +8291,28 @@
    "screens/hifz/parts.tsx"
   ]
  },
+ "Открыть аят": {
+  "p": 0,
+  "f": [
+   "screens/reader/KvPeek.tsx"
+  ]
+ },
+ "Открыть в Коране": {
+  "p": 0,
+  "f": [
+   "components/QuranPeek.tsx"
+  ]
+ },
  "Открыть в Коране →": {
   "p": 0,
   "f": [
    "screens/Stories.tsx"
+  ]
+ },
+ "Открыть в разделе хадисов": {
+  "p": 0,
+  "f": [
+   "screens/azkar/AzkarSource.tsx"
   ]
  },
  "Открыть в читалке": {
@@ -6925,10 +8328,22 @@
    "screens/reader/sheets/LearnMenu.tsx"
   ]
  },
+ "Открыть суру": {
+  "p": 0,
+  "f": [
+   "screens/reader/KvPeek.tsx"
+  ]
+ },
  "Открыть хадисы": {
   "p": 0,
   "f": [
    "screens/hifz/Hifz.tsx"
+  ]
+ },
+ "Откуда этот зикр": {
+  "p": 0,
+  "f": [
+   "screens/azkar/Chapter.tsx"
   ]
  },
  "Отмена": {
@@ -6949,6 +8364,18 @@
    "screens/Downloads.tsx"
   ]
  },
+ "Отменить план": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Отменить план хатма?": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Отметится само, когда побудете на странице минуту": {
   "p": 0,
   "f": [
@@ -6961,16 +8388,40 @@
    "screens/Home.tsx"
   ]
  },
+ "Отметить в хатме?": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Отметить выученным": {
   "p": 0,
   "f": [
    "screens/names/NameCard.tsx"
   ]
  },
+ "Отметить до стр. {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Отметить прочитанное вручную": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Отметка": {
   "p": 0,
   "f": [
    "screens/hadith/Narrators.tsx"
+  ]
+ },
+ "Отметки этого хатма сотрутся. Счётчик завершённых хатмов останется.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Отметьте признаки, например: глагол · IV порода · прошедшее время. Покажем все такие слова Корана. Ищет среди слов, у которых есть корень (частицы и местоимения не входят).": {
@@ -7000,6 +8451,7 @@
  "Отмечено сур: {n}": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -7012,6 +8464,7 @@
  "Отмечу суры, которые знаю наизусть": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -7042,7 +8495,14 @@
  "Отправить": {
   "p": 0,
   "f": [
-   "components/ShareSheet.tsx"
+   "components/ShareSheet.tsx",
+   "screens/SharePage.tsx"
+  ]
+ },
+ "Отправляю…": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "отрицание": {
@@ -7095,6 +8555,12 @@
    "screens/Home.tsx"
   ]
  },
+ "Отсчёт до намаза": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
+  ]
+ },
  "Оценка": {
   "p": 0,
   "f": [
@@ -7117,6 +8583,12 @@
   "p": 0,
   "f": [
    "lib/voiceApi.ts"
+  ]
+ },
+ "Ошибка настройки входа в приложении. Мы уже работаем над этим — попробуйте позже.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Ошибка экрана:": {
@@ -7442,6 +8914,24 @@
    "screens/reader/sheets/ModePop.tsx"
   ]
  },
+ "Печать": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Писать буквы пальцем в уроках": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/TajweedSettings.tsx"
+  ]
+ },
+ "Писать самому": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
  "План": {
   "p": 0,
   "f": [
@@ -7472,6 +8962,12 @@
   "p": 0,
   "f": [
    "screens/hadith/Hadith.tsx"
+  ]
+ },
+ "Плана нет — выберите срок, и приложение разделит страницы по дням": {
+  "p": 0,
+  "f": [
+   "screens/Profile.tsx"
   ]
  },
  "Плеер": {
@@ -7529,6 +9025,12 @@
    "screens/StoryMenu.tsx"
   ]
  },
+ "По какому расчёту считать": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
  "По книге": {
   "p": 0,
   "f": [
@@ -7571,6 +9073,12 @@
    "screens/SurahList.tsx"
   ]
  },
+ "по стране": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "по сурам": {
   "p": 0,
   "f": [
@@ -7581,6 +9089,18 @@
   "p": 0,
   "f": [
    "screens/Downloads.tsx"
+  ]
+ },
+ "По углу": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "по GPS": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "По-арабски": {
@@ -7631,6 +9151,18 @@
   "p": 0,
   "f": [
    "lib/morphLabels.ts"
+  ]
+ },
+ "Повернитесь влево на {d}°": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Qibla.tsx"
+  ]
+ },
+ "Повернитесь вправо на {d}°": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Qibla.tsx"
   ]
  },
  "Повод ниспослания, если известен": {
@@ -7789,6 +9321,12 @@
    "lib/plan.ts"
   ]
  },
+ "Под зикром виден его источник. Нажмите на него — откроется сам хадис. Скрыть источник можно в настройках.": {
+  "p": 0,
+  "f": [
+   "screens/azkar/Chapter.tsx"
+  ]
+ },
  "Поддержать проект": {
   "p": 0,
   "f": [
@@ -7801,6 +9339,13 @@
    "screens/hadith/Book.tsx",
    "screens/hadith/EncHadith.tsx",
    "screens/names/NameCard.tsx"
+  ]
+ },
+ "Поделиться аятом": {
+  "p": 0,
+  "f": [
+   "screens/reader/sheets/ShareAyahSheet.tsx",
+   "screens/reader/tour.ts"
   ]
  },
  "Подлежащее": {
@@ -7878,7 +9423,15 @@
  "Позже": {
   "p": 0,
   "f": [
-   "screens/onboarding/Gate.tsx"
+   "screens/academy/AcademySetup.tsx",
+   "screens/onboarding/Gate.tsx",
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Позже — на главной: нажмите на плитки времени намаза.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
   ]
  },
  "Поиск": {
@@ -7887,6 +9440,12 @@
    "screens/azkar/Azkar.tsx",
    "screens/hadith/Hadith.tsx",
    "screens/names/Names.tsx"
+  ]
+ },
+ "Поиск аята": {
+  "p": 0,
+  "f": [
+   "screens/SurahList.tsx"
   ]
  },
  "Поиск по азкарам": {
@@ -7907,10 +9466,16 @@
    "screens/hadith/Hadith.tsx"
   ]
  },
- "Поиск по хадисам и главам": {
+ "Поиск по хадисам, главам и номеру": {
   "p": 0,
   "f": [
    "screens/hadith/Hadith.tsx"
+  ]
+ },
+ "Поиском или по GPS": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
   ]
  },
  "Пока нечего повторять: пройдите хотя бы одно упражнение в уроках букв.": {
@@ -7928,7 +9493,14 @@
  "Пока ничего": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Пока показан обычный текст. Можно читать": {
+  "p": 0,
+  "f": [
+   "screens/reader/FontHint.tsx"
   ]
  },
  "пока пусто": {
@@ -7959,6 +9531,12 @@
   "p": 0,
   "f": [
    "screens/hifz/SplitEditor.tsx"
+  ]
+ },
+ "Покажем время намазов на главной": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
   ]
  },
  "Покажутся в разделах": {
@@ -7998,10 +9576,34 @@
    "screens/words/FreqTab.tsx"
   ]
  },
+ "Показать ещё раз": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
  "Показать значение": {
   "p": 0,
   "f": [
    "screens/hifz/Words.tsx"
+  ]
+ },
+ "Показать код": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Показать новый код": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Показать образец": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/write/WriteBoard.tsx"
   ]
  },
  "Показать подсказки снова": {
@@ -8047,6 +9649,12 @@
    "lib/syntaxLabels.ts"
   ]
  },
+ "Показывать": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Показывать арабский при чтении хадиса": {
   "p": 0,
   "f": [
@@ -8071,6 +9679,19 @@
    "screens/hifz/quran/GoalSheet.tsx"
   ]
  },
+ "Полн.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Полночь": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts",
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Полный перевод, 97 книг, с цепочками передатчиков": {
   "p": 0,
   "f": [
@@ -8084,10 +9705,22 @@
    "lib/hifzQuran.ts"
   ]
  },
+ "Получить код": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Польза и выводы": {
   "p": 0,
   "f": [
    "screens/hadith/EncHadith.tsx"
+  ]
+ },
+ "Польза.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/MatnCard.tsx"
   ]
  },
  "Помню": {
@@ -8132,6 +9765,30 @@
   "p": 0,
   "f": [
    "screens/tajweed/cards/DrillCard.tsx"
+  ]
+ },
+ "Поправка времени": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Поправка времени, минут": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
+ "Поправки, минут": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Поправку добавляют, если время в вашей мечети отличается от расчёта на несколько минут.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Пора повторить": {
@@ -8242,6 +9899,12 @@
    "screens/hifz/session/GearSheet.tsx"
   ]
  },
+ "Последняя треть ночи — между магрибом и фаджром. Лучшее время для ночной молитвы и мольбы: в это время Аллах спускается к ближнему небу и говорит: «Кто взывает ко Мне, чтобы Я ответил ему?» (аль-Бухари, Муслим).": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "послезавтра": {
   "p": 0,
   "f": [
@@ -8276,7 +9939,9 @@
  "Послушать": {
   "p": 0,
   "f": [
-   "screens/tajweed/cards/DrillCard.tsx"
+   "screens/tajweed/cards/DrillCard.tsx",
+   "screens/tajweed/cards/TableCard.tsx",
+   "screens/tajweed/cards/TextCard.tsx"
   ]
  },
  "Пост": {
@@ -8297,6 +9962,18 @@
    "screens/hifz/quran/Goal.tsx"
   ]
  },
+ "Поставьте палец на цифру 1 и ведите по линии, не отрывая. Арабский пишут справа налево.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
+ "Потом": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
  "Почему здесь упоминается ас-Суюти?": {
   "p": 0,
   "f": [
@@ -8309,10 +9986,28 @@
    "screens/hadith/Narrators.tsx"
   ]
  },
+ "Почта": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Почти как достоверный, но один из передатчиков немного уступает в точности (например, оценён как «правдивый»). Такой хадис тоже принимают как довод.": {
   "p": 0,
   "f": [
    "screens/hadith/terms.ts"
+  ]
+ },
+ "Почти. Начните у точки с номером и ведите по линии.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/write/WriteBoard.tsx"
+  ]
+ },
+ "Появилась вкладка «Азкары»: главные мольбы дня и ночи с повторением по тем же интервалам.": {
+  "p": 0,
+  "f": [
+   "screens/hifz/Hifz.tsx"
   ]
  },
  "пояснение": {
@@ -8387,6 +10082,12 @@
    "screens/tajweed/Course.tsx"
   ]
  },
+ "Правила чтения Корана": {
+  "p": 0,
+  "f": [
+   "screens/academy/AcademySetup.tsx"
+  ]
+ },
  "Правило в стихах": {
   "p": 0,
   "f": [
@@ -8432,7 +10133,8 @@
  "Предпросмотр": {
   "p": 0,
   "f": [
-   "components/ShareSheet.tsx"
+   "components/ShareSheet.tsx",
+   "screens/SharePage.tsx"
   ]
  },
  "Предыдущая": {
@@ -8575,6 +10277,12 @@
    "screens/Settings.tsx"
   ]
  },
+ "Приложение «Коран и Сунна». Расчётное время; в вашей мечети оно может отличаться на несколько минут.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
  "Приложение перезапустится на выбранном языке": {
   "p": 0,
   "f": [
@@ -8659,6 +10367,12 @@
    "screens/StoryMenu.tsx"
   ]
  },
+ "Пришлём письмо с кодом из 6 цифр. Пароль не нужен.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Проверить и передатчика": {
   "p": 0,
   "f": [
@@ -8718,7 +10432,8 @@
  "Проверяю…": {
   "p": 0,
   "f": [
-   "screens/Downloads.tsx"
+   "screens/Downloads.tsx",
+   "screens/profile/Account.tsx"
   ]
  },
  "Проговорите хадис, подставляя скрытые слова. Нажмите на слово, чтобы подсмотреть.": {
@@ -8727,10 +10442,34 @@
    "screens/hifz/Session.tsx"
   ]
  },
+ "Прогресс": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Прогресс по этому хадису начнётся заново.": {
   "p": 0,
   "f": [
    "screens/hifz/SplitEditor.tsx"
+  ]
+ },
+ "Прогресс сохранится в аккаунте: не потеряется при переустановке и будет на всех ваших устройствах": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Прогресс сохранится в аккаунте: не потеряется при смене телефона и будет на всех ваших устройствах. Уже пользовались приложением — войдите, и всё вернётся.": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Прогресс сохраняется в аккаунте Telegram": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Продолжать с места остановки": {
@@ -8775,6 +10514,12 @@
    "lib/plan.ts"
   ]
  },
+ "Продолжить со стр. {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Продолжить чтение": {
   "p": 0,
   "f": [
@@ -8791,6 +10536,7 @@
  "Продолжу с того места": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -8817,6 +10563,38 @@
   "p": 0,
   "f": [
    "screens/Plan.tsx"
+  ]
+ },
+ "Прописи": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Course.tsx",
+   "screens/tajweed/TajweedSettings.tsx"
+  ]
+ },
+ "Прописи для печати": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Course.tsx",
+   "screens/tajweed/PropisiSheet.tsx"
+  ]
+ },
+ "Пропись": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/write/WriteBoard.tsx"
+  ]
+ },
+ "Пропись буквы": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
+ "Пропись: {ch}": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
   ]
  },
  "Пропуски · каждое третье слово": {
@@ -8915,6 +10693,12 @@
    "screens/hifz/AzkarHifz.tsx"
   ]
  },
+ "Прочитайте Коран целиком к выбранной дате. Приложение разделит страницы по дням, покажет норму на сегодня и будет помнить, где вы остановились.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Прочитайте отрывок по памяти — вслух или про себя. Подсказка — перевод. Нажмите на аят, чтобы проверить себя и послушать.": {
   "p": 0,
   "f": [
@@ -8975,6 +10759,12 @@
   "f": [
    "screens/hifz/session/LearnItem.tsx",
    "screens/hifz/Session.tsx"
+  ]
+ },
+ "Прочитать Коран целиком к своей дате": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Прочитать страницу Корана": {
@@ -9051,6 +10841,12 @@
    "screens/tajweed/Practice.tsx"
   ]
  },
+ "Разбор для начинающих": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/MatnCard.tsx"
+  ]
+ },
  "Разбор слова": {
   "p": 0,
   "f": [
@@ -9124,16 +10920,28 @@
    "screens/reader/sheets/ReaderSettingsSheet.tsx"
   ]
  },
- "Размер текста": {
+ "Размер текста в уроках": {
   "p": 0,
   "f": [
-   "screens/tajweed/FontSizeButton.tsx"
+   "screens/tajweed/TajweedSettings.tsx"
   ]
  },
  "Размер шрифта": {
   "p": 0,
   "f": [
    "screens/Settings.tsx"
+  ]
+ },
+ "Разрешите боту писать вам, иначе сообщения не придут.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
+ "Разрешите уведомления в настройках телефона.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
   ]
  },
  "Разъяснение (тафсиль)": {
@@ -9146,6 +10954,18 @@
   "p": 0,
   "f": [
    "lib/topicTiles.ts"
+  ]
+ },
+ "Распечатать год": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Распечатать месяц": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
   ]
  },
  "Распознавание речи": {
@@ -9210,6 +11030,18 @@
    "screens/hifz/DrillPicker.tsx"
   ]
  },
+ "Расчёт": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Расчёт — на вашем телефоне, без интернета. Города: GeoNames (CC BY 4.0).": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Режим чтения": {
   "p": 0,
   "f": [
@@ -9244,7 +11076,8 @@
  "Рисую…": {
   "p": 0,
   "f": [
-   "components/ShareSheet.tsx"
+   "components/ShareSheet.tsx",
+   "screens/SharePage.tsx"
   ]
  },
  "Рияд ас-Салихин": {
@@ -9321,10 +11154,22 @@
    "screens/reader/sheets/MemoSheet.tsx"
   ]
  },
+ "С какой страницы": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "с нами {days} {plural}": {
   "p": 0,
   "f": [
    "screens/Profile.tsx"
+  ]
+ },
+ "С начала": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "С первого раза: {ok} из {total}": {
@@ -9344,6 +11189,12 @@
   "p": 0,
   "f": [
    "lib/plan.ts"
+  ]
+ },
+ "С учётом времени года": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
   ]
  },
  "С этого аята до конца суры": {
@@ -9478,6 +11329,12 @@
    "screens/reader/tour.ts"
   ]
  },
+ "Свайп вбок по арабскому тексту — другой аят, по переводу или тафсиру — другой перевод или тафсир": {
+  "p": 0,
+  "f": [
+   "screens/reader/sheets/AyahSheet.tsx"
+  ]
+ },
  "Свайп влево — следующий аят, вправо — предыдущий": {
   "p": 0,
   "f": [
@@ -9550,6 +11407,42 @@
    "screens/hifz/SplitEditor.tsx"
   ]
  },
+ "Свой": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Своя картинка": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Своя картинка хранится только на этом устройстве.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Связать с приложением на телефоне": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Связать с Telegram или другим устройством": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Связать устройства": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Связка · последний аят прошлого отрывка": {
   "p": 0,
   "f": [
@@ -9574,6 +11467,12 @@
    "screens/hifz/Hifz.tsx"
   ]
  },
+ "Сдвинуть окончание (≈ {r} стр. в день)": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "сег": {
   "p": 0,
   "f": [
@@ -9592,6 +11491,12 @@
    "screens/hifz/AzkarHifz.tsx",
    "screens/hifz/Hifz.tsx",
    "screens/hifz/Quran.tsx"
+  ]
+ },
+ "Сегодня {r} из {q} стр. · до стр. {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Сегодня ещё не читали. Загляните на 5 минут.": {
@@ -9619,10 +11524,22 @@
    "screens/Home.tsx"
   ]
  },
+ "сейчас": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Сейчас": {
   "p": 0,
   "f": [
    "screens/azkar/Azkar.tsx"
+  ]
+ },
+ "Сейчас — время {name}": {
+  "p": 0,
+  "f": [
+   "screens/prayer/Prayer.tsx"
   ]
  },
  "Сейчас это ≈ {linesOf} {plural} мусхафа": {
@@ -9661,6 +11578,18 @@
    "screens/Profile.tsx"
   ]
  },
+ "Середина ночи — желательный конец времени иши": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Середина ночи между магрибом и фаджром. Желательное время иши — до полуночи.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Серия дней, прочитанные страницы и выученное.": {
   "p": 0,
   "f": [
@@ -9682,7 +11611,14 @@
  "Серьёзно настроен": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
+  ]
+ },
+ "Сингапур, Малайзия": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
   ]
  },
  "Синхронизация: конец аята": {
@@ -9781,6 +11717,12 @@
    "screens/Downloads.tsx"
   ]
  },
+ "Скачано страниц: {n} из {all}": {
+  "p": 0,
+  "f": [
+   "screens/reader/FontHint.tsx"
+  ]
+ },
  "Скачано: {n} из 114": {
   "p": 0,
   "f": [
@@ -9791,6 +11733,18 @@
   "p": 0,
   "f": [
    "screens/Downloads.tsx"
+  ]
+ },
+ "Скачать все страницы · {mb} МБ": {
+  "p": 0,
+  "f": [
+   "screens/reader/FontHint.tsx"
+  ]
+ },
+ "Скачать листы всех букв (PDF)": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Course.tsx"
   ]
  },
  "Скачать отдельные суры": {
@@ -9808,6 +11762,7 @@
  "Сколько времени в день?": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -9859,6 +11814,12 @@
    "screens/hifz/session/LearnItem.tsx"
   ]
  },
+ "Сколько страниц хатма прочитать после намаза — в том же сообщении": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
  "Сколько учить в день и что на сегодня. «Изменить» — открыть заучивание.": {
   "p": 0,
   "f": [
@@ -9868,6 +11829,7 @@
  "Сколько хадисов вы уже знаете": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -9936,6 +11898,12 @@
   "p": 0,
   "f": [
    "screens/tajweed/cards/MatnCard.tsx"
+  ]
+ },
+ "Скрыть образец": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/write/WriteBoard.tsx"
   ]
  },
  "Скрыть перевод слов": {
@@ -10049,16 +12017,11 @@
    "screens/names/NameCard.tsx"
   ]
  },
- "Следующее прослушивание — с выбранным чтецом": {
-  "p": 0,
-  "f": [
-   "components/PlayerSettings.tsx"
-  ]
- },
  "Следующий": {
   "p": 0,
   "f": [
-   "screens/hadith/EncHadith.tsx"
+   "screens/hadith/EncHadith.tsx",
+   "screens/prayer/Prayer.tsx"
   ]
  },
  "Следующий аят": {
@@ -10084,6 +12047,12 @@
   "p": 0,
   "f": [
    "screens/hadith/Book.tsx"
+  ]
+ },
+ "Слишком много попыток. Подождите минуту и попробуйте снова.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "слов Корана": {
@@ -10121,8 +12090,8 @@
   "p": 0,
   "f": [
    "components/QuickMenu.tsx",
-   "screens/Home.tsx",
-   "screens/Settings.tsx"
+   "screens/academy/Academy.tsx",
+   "screens/Home.tsx"
   ]
  },
  "Словарь": {
@@ -10187,6 +12156,12 @@
   "p": 0,
   "f": [
    "screens/hifz/session/PlayDot.tsx"
+  ]
+ },
+ "Слушать бейты": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/MatnCard.tsx"
   ]
  },
  "Слушать и читать": {
@@ -10255,6 +12230,12 @@
    "lib/topicTiles.ts"
   ]
  },
+ "Смотрите, как ведут ручку: цифры — порядок, стрелка — куда. Коснитесь поля, чтобы обводить.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
  "Смысл Корана": {
   "p": 0,
   "f": [
@@ -10269,6 +12250,12 @@
    "screens/tajweed/cards/MatnCard.tsx"
   ]
  },
+ "Сначала выберите город на экране времени намаза": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
  "Сначала повторите выученное, потом — новое.": {
   "p": 0,
   "f": [
@@ -10277,10 +12264,22 @@
    "screens/hifz/Quran.tsx"
   ]
  },
+ "Сначала посмотрите, как пишется буква, потом обведите её пальцем, а потом напишите сами.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
  "Сначала через одно, потом через два": {
   "p": 0,
   "f": [
    "screens/hifz/session/GearSheet.tsx"
+  ]
+ },
+ "Сначала: научиться читать без ошибок, потом заучивать": {
+  "p": 0,
+  "f": [
+   "lib/plan.ts"
   ]
  },
  "Снимает неопределённость числа, меры или качества: «сколько чего?».": {
@@ -10299,6 +12298,13 @@
   "p": 0,
   "f": [
    "screens/Home.tsx"
+  ]
+ },
+ "Со звуком": {
+  "p": 0,
+  "f": [
+   "screens/prayer/controls.tsx",
+   "screens/prayer/PrayerNotifyBlock.tsx"
   ]
  },
  "Собери хадис": {
@@ -10349,6 +12355,18 @@
    "lib/narrators.ts"
   ]
  },
+ "Создаю код…": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Сообщать о каждом намазе": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
  "Сообщение": {
   "p": 0,
   "f": [
@@ -10359,6 +12377,25 @@
   "p": 0,
   "f": [
    "screens/hadith/terms.ts"
+  ]
+ },
+ "Сообщения от бота в Telegram, когда наступает время": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
+ "Сообщество в Telegram": {
+  "p": 0,
+  "f": [
+   "screens/Settings.tsx"
+  ]
+ },
+ "Сообщить об ошибке": {
+  "p": 0,
+  "f": [
+   "components/QuickMenu.tsx",
+   "screens/Settings.tsx"
   ]
  },
  "Сорок два главных хадиса, на которых держатся основы религии. С них традиционно начинают изучение хадисов.": {
@@ -10391,23 +12428,72 @@
    "screens/hadith/Narrators.tsx"
   ]
  },
+ "Составить план": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
+  ]
+ },
  "Составное слово": {
   "p": 0,
   "f": [
    "lib/syntaxLabels.ts"
   ]
  },
+ "сохранён {ago}": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Сохранённые города": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Сохранить": {
   "p": 0,
   "f": [
    "screens/hifz/parts.tsx",
-   "screens/ProfileEdit.tsx"
+   "screens/ProfileEdit.tsx",
+   "screens/SharePage.tsx"
+  ]
+ },
+ "Сохранить сейчас": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "сохраняется": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Сохранять мои записи": {
   "p": 0,
   "f": [
    "screens/hifz/VoiceSettings.tsx"
+  ]
+ },
+ "Сохранять прогресс в аккаунте": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Сохранять прогресс через Telegram": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "сохраняю…": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Сочинённое слово (ма‘туф)": {
@@ -10474,6 +12560,7 @@
  "Спокойный темп": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -10520,10 +12607,35 @@
    "lib/telegram.ts"
   ]
  },
+ "срок": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Срок плана прошёл — ничего страшного. Осталось {n} {w}. Можно читать в своём темпе или назначить новую дату окончания.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Срок прошёл": {
   "p": 0,
   "f": [
    "screens/hifz/quran/Goal.tsx"
+  ]
+ },
+ "стандартный": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Стандартный": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx",
+   "screens/prayer/PrayerSetup.tsx"
   ]
  },
  "Старшие из «последователей табиинов» (как Малик)": {
@@ -10562,6 +12674,12 @@
    "screens/hadith/terms.ts"
   ]
  },
+ "Стереть": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/write/WriteBoard.tsx"
+  ]
+ },
  "Сто слов — больше половины текста: так начинаешь понимать Коран": {
   "p": 0,
   "f": [
@@ -10588,6 +12706,18 @@
    "screens/tajweed/cards/ExamplesCard.tsx"
   ]
  },
+ "стр. {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "стр. {p} из {n}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "стр. {page}": {
   "p": 0,
   "f": [
@@ -10598,6 +12728,12 @@
   "p": 0,
   "f": [
    "screens/reader/Dial.tsx"
+  ]
+ },
+ "стр. 1": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Страдат. причастие": {
@@ -10649,6 +12785,12 @@
    "screens/Home.tsx"
   ]
  },
+ "Страница {p} из 604 · сегодня {r} из {q} стр.": {
+  "p": 0,
+  "f": [
+   "screens/Profile.tsx"
+  ]
+ },
  "Страница {page}": {
   "p": 0,
   "f": [
@@ -10667,10 +12809,17 @@
    "screens/reader/sheets/PickerSheet.tsx"
   ]
  },
+ "страница мусхафа": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "страница|страницы|страниц": {
   "p": 1,
   "f": [
    "screens/Home.tsx",
+   "screens/khatm/Khatm.tsx",
    "screens/Profile.tsx"
   ]
  },
@@ -10678,6 +12827,12 @@
   "p": 0,
   "f": [
    "lib/hifzQuran.ts"
+  ]
+ },
+ "страницы {a}–{b} · {n} стр.": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Страницы без таджвида": {
@@ -10729,7 +12884,19 @@
    "screens/hifz/Quran.tsx"
   ]
  },
+ "Ступени курса": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Course.tsx"
+  ]
+ },
  "Ступень {n}": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/Course.tsx"
+  ]
+ },
+ "Ступень 0 — для тех, кто ещё не читает по-арабски: здесь проходят буквы, огласовки и первые слова. Дальше — правила таджвида.": {
   "p": 0,
   "f": [
    "screens/tajweed/Course.tsx"
@@ -10763,6 +12930,12 @@
   "p": 0,
   "f": [
    "screens/reader/Reader.tsx"
+  ]
+ },
+ "Сура {n}": {
+  "p": 0,
+  "f": [
+   "components/QuranPeek.tsx"
   ]
  },
  "Сура {name}": {
@@ -10806,8 +12979,7 @@
  "Сура или номер страницы": {
   "p": 0,
   "f": [
-   "screens/reader/sheets/PickerSheet.tsx",
-   "screens/SurahList.tsx"
+   "screens/reader/sheets/PickerSheet.tsx"
   ]
  },
  "Сура целиком · {ayahs} {plural}": {
@@ -10857,6 +13029,7 @@
  "Суры и аяты": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -10913,8 +13086,8 @@
   "p": 0,
   "f": [
    "components/QuickMenu.tsx",
-   "screens/reader/sheets/MenuPanel.tsx",
-   "screens/tajweed/Course.tsx"
+   "lib/plan.ts",
+   "screens/academy/Academy.tsx"
   ]
  },
  "Таджвид, закладки, поиск, заучивание на слух, словарь, земные поклоны и настройки чтения.": {
@@ -10983,10 +13156,35 @@
    "screens/onboarding/Onboarding.tsx"
   ]
  },
+ "Тафсир аль-Куртуби (суры 16–19, 36)": {
+  "p": 0,
+  "f": [
+   "lib/translations.ts"
+  ]
+ },
  "Тафсир ас-Саади": {
   "p": 0,
   "f": [
    "lib/translations.ts"
+  ]
+ },
+ "Тафсир Ибн Касира": {
+  "p": 0,
+  "f": [
+   "lib/translations.ts"
+  ]
+ },
+ "Тахадж.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Тахаджуд": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts",
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "твёрдый": {
@@ -11007,6 +13205,12 @@
    "lib/topicTiles.ts"
   ]
  },
+ "Тегеран": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
  "Текст Корана": {
   "p": 0,
   "f": [
@@ -11023,7 +13227,8 @@
  "Текстом": {
   "p": 0,
   "f": [
-   "screens/Home.tsx"
+   "screens/Home.tsx",
+   "screens/reader/sheets/ShareAyahSheet.tsx"
   ]
  },
  "Тема": {
@@ -11065,6 +13270,18 @@
    "screens/Settings.tsx"
   ]
  },
+ "Тень вдвое длиннее предмета — позже": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Тень равна предмету — шафиитский, маликитский, ханбалитский мазхабы": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Теперь «Сахих» аль-Бухари можно читать и в переводе Абу Ислама аш-Шаркаси («Достоверный сборник»).": {
   "p": 0,
   "f": [
@@ -11075,6 +13292,12 @@
   "p": 0,
   "f": [
    "screens/hifz/Hifz.tsx"
+  ]
+ },
+ "Теперь сами — на красной строке. Закончили — сравните с образцом.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
   ]
  },
  "Тёплый": {
@@ -11175,6 +13398,12 @@
   "p": 0,
   "f": [
    "components/ReciterList.tsx"
+  ]
+ },
+ "только что": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Тот, к кому обращаются: «о люди!».": {
@@ -11279,6 +13508,12 @@
    "screens/hadith/Book.tsx"
   ]
  },
+ "У хадисов, к которым есть объяснение в «Энциклопедии хадисов»": {
+  "p": 0,
+  "f": [
+   "screens/hadith/HadithSettings.tsx"
+  ]
+ },
  "У чтеца {name} есть только запись суры целиком — для заучивания и повтора аятов выберите другого чтеца.": {
   "p": 0,
   "f": [
@@ -11335,6 +13570,12 @@
    "screens/hifz/parts.tsx"
   ]
  },
+ "Убрать из списка": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Убрать своё фото": {
   "p": 0,
   "f": [
@@ -11353,11 +13594,30 @@
    "screens/hifz/Quran.tsx"
   ]
  },
+ "Уведомление": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
+ "Уведомление на телефоне, когда наступает время": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
  "Уведомления": {
   "p": 0,
   "f": [
    "App.tsx",
-   "screens/Home.tsx"
+   "screens/Home.tsx",
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Уведомления включены": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
   ]
  },
  "Уведомления выключены для приложения. Разрешите их в настройках телефона и включите напоминание ещё раз.": {
@@ -11366,10 +13626,35 @@
    "screens/Reminders.tsx"
   ]
  },
+ "Уведомления о намазе": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx"
+  ]
+ },
+ "Уведомления о намазе работают в Telegram и в приложении для телефона.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerNotifyBlock.tsx",
+   "screens/prayer/PrayerSettings.tsx"
+  ]
+ },
  "Увеличить картинку": {
   "p": 0,
   "f": [
    "components/WhatsNew.tsx"
+  ]
+ },
+ "угадан по часовому поясу — уточните": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
+ "Углы солнца для фаджра и иши у разных муфтиятов разные. По умолчанию — метод вашей страны.": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Удалённое можно скачать снова. Страницы и аудио, которые вы откроете, снова сохранятся сами, если места хватает.": {
@@ -11383,6 +13668,30 @@
   "f": [
    "screens/Downloads.tsx",
    "screens/reader/sheets/BookmarksSheet.tsx"
+  ]
+ },
+ "Удалить аккаунт": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Удалить аккаунт? С сервера будут стёрты ваш аккаунт и сохранённый в нём прогресс. Это нельзя отменить. На этом устройстве прогресс останется.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Уже пользуетесь приложением на другом устройстве? Войти по коду": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Уже пользуетесь приложением на телефоне? Связать по коду": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Узбекский": {
@@ -11427,6 +13736,12 @@
    "screens/hadith/Narrators.tsx"
   ]
  },
+ "Умм аль-Кура (Мекка)": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
  "Упоминается в {n} {plural}": {
   "p": 0,
   "f": [
@@ -11455,6 +13770,12 @@
   "p": 0,
   "f": [
    "screens/hifz/session/GearSheet.tsx"
+  ]
+ },
+ "Упражнений за урок": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/TajweedSettings.tsx"
   ]
  },
  "Упражнения при заучивании": {
@@ -11487,6 +13808,12 @@
   "p": 0,
   "f": [
    "screens/tajweed/Lesson.tsx"
+  ]
+ },
+ "Уроки и практика": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
   ]
  },
  "Уроков: {k} из {n}": {
@@ -11584,6 +13911,7 @@
  "Утренние и вечерние": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -11699,6 +14027,12 @@
    "screens/hifz/session/Finish.tsx"
   ]
  },
+ "Учить наизусть не обязательно — достаточно понять смысл. Кто выучит, будет помнить правило точно.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/MatnCard.tsx"
+  ]
+ },
  "Учить сейчас": {
   "p": 0,
   "f": [
@@ -11742,6 +14076,85 @@
    "screens/hifz/quran/SurahSheet.tsx"
   ]
  },
+ "Фаджр": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts",
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Фаджр 16°, иша 15°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр 17,7°, иша 14°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр 18,5°, иша через 90 мин": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр 18°, иша 17,5°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр 18°, иша 17°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр 18°, иша через 90 мин": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр 19,5°, иша 17,5°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр 20°, иша 18°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр и иша 15°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр и иша 15°, поправки муфтията": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр и иша 18,2°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "Фаджр и иша 18°": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
  "фев": {
   "p": 0,
   "f": [
@@ -11752,6 +14165,12 @@
   "p": 0,
   "f": [
    "screens/names/Names.tsx"
+  ]
+ },
+ "Фон": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx"
   ]
  },
  "Формы": {
@@ -11775,6 +14194,7 @@
  "Хадис": {
   "p": 0,
   "f": [
+   "screens/azkar/AzkarSource.tsx",
    "screens/hadith/EncHadith.tsx",
    "screens/hifz/Session.tsx"
   ]
@@ -11800,7 +14220,14 @@
  "Хадис № {h}": {
   "p": 0,
   "f": [
+   "screens/azkar/AzkarSource.tsx",
    "screens/hadith/Book.tsx"
+  ]
+ },
+ "Хадис № {n}": {
+  "p": 0,
+  "f": [
+   "screens/hadith/Hadith.tsx"
   ]
  },
  "Хадис, в котором передаются слова, действия или одобрение самого Пророка ﷺ. Цепочка передатчиков в нём доходит до Пророка ﷺ.": {
@@ -11847,12 +14274,18 @@
    "screens/hadith/Narrators.tsx"
   ]
  },
+ "Хадиса с номером {n} нет в сборниках": {
+  "p": 0,
+  "f": [
+   "screens/hadith/Hadith.tsx"
+  ]
+ },
  "Хадисы": {
   "p": 0,
   "f": [
-   "screens/hadith/Book.tsx",
-   "screens/hadith/Collection.tsx",
-   "screens/hadith/Hadith.tsx"
+   "screens/academy/Academy.tsx",
+   "screens/academy/AcademySetup.tsx",
+   "screens/hadith/Book.tsx"
   ]
  },
  "Хадисы · «Сахих» аль-Бухари": {
@@ -11927,16 +14360,54 @@
    "lib/tajweedWhy.ts"
   ]
  },
+ "ханафитский": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerCalendar.tsx"
+  ]
+ },
+ "Ханафитский": {
+  "p": 0,
+  "f": [
+   "screens/prayer/PrayerSettings.tsx",
+   "screens/prayer/PrayerSetup.tsx"
+  ]
+ },
  "Хани ар-Рифаи": {
   "p": 0,
   "f": [
    "store/player.ts"
   ]
  },
+ "Хатм": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Хатм — чтение Корана целиком": {
   "p": 0,
   "f": [
    "screens/Profile.tsx"
+  ]
+ },
+ "Хатм завершён — машаАллах!": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx",
+   "screens/Profile.tsx"
+  ]
+ },
+ "Хатм завершён!": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
+ "Хатм по плану": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "хафиз": {
@@ -11978,6 +14449,7 @@
  "Хороший темп": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -12216,6 +14688,7 @@
  "Частично или полностью": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -12244,6 +14717,12 @@
    "screens/words/Words.tsx"
   ]
  },
+ "Частые слова: карточки": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
+  ]
+ },
  "Часть {k} из {n}": {
   "p": 0,
   "f": [
@@ -12253,6 +14732,7 @@
  "Часть джуза 30": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -12316,6 +14796,12 @@
    "screens/hifz/quran/text.ts"
   ]
  },
+ "через Telegram": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
  "Честный человек, но по точности немного уступает «надёжному». Его хадисы обычно оценивают как «хорошие» (хасан).": {
   "p": 0,
   "f": [
@@ -12352,6 +14838,12 @@
    "screens/onboarding/Onboarding.tsx"
   ]
  },
+ "Читайте, слушайте и заучивайте. Сначала несколько вопросов, чтобы всё настроить.": {
+  "p": 0,
+  "f": [
+   "screens/onboarding/Onboarding.tsx"
+  ]
+ },
  "Читать": {
   "p": 0,
   "f": [
@@ -12364,6 +14856,12 @@
    "components/BukhariAsk.tsx"
   ]
  },
+ "Читать до страницы {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
+  ]
+ },
  "Читать и выбирать хадисы для заучивания": {
   "p": 0,
   "f": [
@@ -12374,6 +14872,12 @@
   "p": 0,
   "f": [
    "screens/Home.tsx"
+  ]
+ },
+ "Читать со страницы {p}": {
+  "p": 0,
+  "f": [
+   "screens/khatm/Khatm.tsx"
   ]
  },
  "Чт": {
@@ -12418,6 +14922,7 @@
  "Что вы уже знаете из Корана?": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -12433,10 +14938,22 @@
    "screens/reader/Asbab.tsx"
   ]
  },
+ "Что добавляли в прошлых версиях — в «Настройках» → «Что нового».": {
+  "p": 0,
+  "f": [
+   "components/WhatsNew.tsx"
+  ]
+ },
  "Что занимает место": {
   "p": 0,
   "f": [
    "screens/Downloads.tsx"
+  ]
+ },
+ "Что изучать": {
+  "p": 0,
+  "f": [
+   "screens/academy/Academy.tsx"
   ]
  },
  "Что нового": {
@@ -12500,6 +15017,7 @@
  "Что хотите учить?": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -12513,6 +15031,18 @@
   "p": 0,
   "f": [
    "components/ErrorBoundary.tsx"
+  ]
+ },
+ "Что-то пошло не так. Попробуйте ещё раз чуть позже.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
+  ]
+ },
+ "Чтобы прогресс не терялся": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Чьи тексты читать в каждом разделе": {
@@ -12577,10 +15107,22 @@
    "screens/hadith/EncHadith.tsx"
   ]
  },
+ "Эта буква не соединяется со следующей: в начале слова она пишется как отдельная, в середине — как в конце.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/cards/WriteCard.tsx"
+  ]
+ },
  "Эта подсказка появится при повторении: «Расскажи хадис …». Текст хадиса будет скрыт.": {
   "p": 0,
   "f": [
    "screens/hifz/parts.tsx"
+  ]
+ },
+ "Эта часть тафсира Ибн Касира на русский пока не переведена. Листните вбок — другой тафсир.": {
+  "p": 0,
+  "f": [
+   "screens/reader/sheets/AyahSheet.tsx"
   ]
  },
  "Этапы урока": {
@@ -12622,6 +15164,7 @@
  "Это поможет выбрать, с чего начать": {
   "p": 0,
   "f": [
+   "screens/academy/AcademySetup.tsx",
    "screens/onboarding/Onboarding.tsx"
   ]
  },
@@ -12635,6 +15178,12 @@
   "p": 0,
   "f": [
    "screens/hifz/parts.tsx"
+  ]
+ },
+ "Это упражнение по буквам в конце урока. Если в уроке букв мало, вопросы повторятся по два раза.": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/TajweedSettings.tsx"
   ]
  },
  "Этот отрывок уже учится": {
@@ -12661,6 +15210,12 @@
   "f": [
    "screens/hifz/HadithGearSheet.tsx",
    "screens/hifz/VoiceCheck.tsx"
+  ]
+ },
+ "Язычок у края": {
+  "p": 0,
+  "f": [
+   "screens/Home.tsx"
   ]
  },
  "янв": {
@@ -12693,6 +15248,12 @@
    "lib/morphLabels.ts"
   ]
  },
+ "ISNA (Северная Америка)": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
  "IV порода — «сделать кем-то, чем-то»": {
   "p": 0,
   "f": [
@@ -12703,6 +15264,24 @@
   "p": 0,
   "f": [
    "lib/morphLabels.ts"
+  ]
+ },
+ "Moonsighting Committee": {
+  "p": 0,
+  "f": [
+   "lib/prayer.ts"
+  ]
+ },
+ "PDF, лист А4": {
+  "p": 0,
+  "f": [
+   "screens/tajweed/PropisiSheet.tsx"
+  ]
+ },
+ "Telegram не подтвердил вход. Закройте приложение и откройте его заново из бота, затем попробуйте ещё раз.": {
+  "p": 0,
+  "f": [
+   "screens/profile/Account.tsx"
   ]
  },
  "Telegram не разрешил боту писать вам. Нажмите «Разрешить», когда Telegram спросит, или откройте чат с ботом и нажмите «Запустить», затем включите напоминание ещё раз.": {

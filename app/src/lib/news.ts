@@ -36,7 +36,9 @@ export function freshNews(items: News[]): { list: News[]; stale: boolean } {
   if (!items.length) return none
   if (/[?&]news/.test(location.search)) return { list: items.slice(0, 1), stale: false } // просмотр окна: ?news
   const seen = read(SEEN)
-  if (seen === null && !read('progress_v2')) { markSeen(items[0].id); return none } // новичок
+  // нет отметки на этом устройстве — новичок или новое устройство/очищенный кэш (прогресс приходит из облака, отметка — нет):
+  // старую новость не показываем, следующая покажется как обычно
+  if (seen === null) { markSeen(items[0].id); return none }
   const idx = seen ? items.findIndex((n) => n.id === seen) : items.length
   const list = idx === 0 ? [] : items.slice(0, 1)
   return { list, stale: list.length > 0 && items[0].id !== __NEWS_LATEST__ }

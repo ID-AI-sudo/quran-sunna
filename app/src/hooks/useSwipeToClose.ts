@@ -8,7 +8,7 @@ export function useSwipeToClose(ref: RefObject<HTMLDivElement | null>, dimRef: R
   useEffect(() => {
     const sheet = ref.current!
     let startY = 0, startX = 0, lastY = 0, lastT = 0, speed = 0
-    let mode: 'none' | 'drag' | 'scroll' = 'none'
+    let mode: 'none' | 'drag' | 'scroll' | 'skip' = 'none'
     let scroller: HTMLElement | null = null
 
     const setY = (y: number, anim: boolean) => {
@@ -17,6 +17,8 @@ export function useSwipeToClose(ref: RefObject<HTMLDivElement | null>, dimRef: R
       if (dimRef.current) dimRef.current.style.opacity = String(Math.max(0, 1 - y / sheet.offsetHeight))
     }
     const onStart = (e: TouchEvent) => {
+      // касание во вложенном окне (настройки поверх окна аята) — его жест, не наш: иначе свайп закрывал оба окна сразу
+      if ((e.target as HTMLElement).closest('.sheet') !== sheet) { mode = 'skip'; return }
       const t = e.touches[0]
       startY = lastY = t.clientY; startX = t.clientX; lastT = e.timeStamp; speed = 0
       // листается внутренний список, а если его нет — само окно (в альбомной ориентации меню не помещается)
@@ -32,6 +34,7 @@ export function useSwipeToClose(ref: RefObject<HTMLDivElement | null>, dimRef: R
       mode = 'none'
     }
     const onMove = (e: TouchEvent) => {
+      if (mode === 'skip') return
       const t = e.touches[0]
       const dy = t.clientY - startY, dx = t.clientX - startX
       if (mode === 'none') {

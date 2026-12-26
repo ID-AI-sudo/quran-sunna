@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigationType, type Location } from 'react-router-dom'
 import './PageTransition.css'
 
@@ -34,6 +34,8 @@ export function PageTransition({ render }: { render: (loc: Location) => ReactNod
       if (!a) return
       const r = a.getBoundingClientRect()
       tap.x = r.left + r.width / 2; tap.y = r.top + r.height / 2; tap.t = Date.now()
+      // на главную (там нижней панели нет): панель уводим сразу по нажатию — не ждём, пока главная отрисуется
+      if (a.getAttribute('href') === '#/') a.closest('.tabbar')?.classList.add('tb-leave')
     }
     addEventListener('click', on, true)
     return () => removeEventListener('click', on, true)
@@ -49,6 +51,15 @@ export function PageTransition({ render }: { render: (loc: Location) => ReactNod
     return () => clearTimeout(t)
   }, [st.n])
 
+  // С нижней панели на экран без неё (например, на главную): панель старого экрана не должна висеть поверх нового —
+  // сразу уводим её вниз (раньше она оставалась видна, пока главная дорисовывалась)
+  const inRef = useRef<HTMLDivElement>(null)
+  const outRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!st.prev || st.kind !== 'tab') return
+    if (!inRef.current?.querySelector('.tabbar')) outRef.current?.classList.add('pt-out-notab')
+  }, [st.n, st.prev, st.kind])
+
   // когда новый экран проявился — убираем старый
   useEffect(() => {
     if (!st.prev) return
@@ -58,8 +69,8 @@ export function PageTransition({ render }: { render: (loc: Location) => ReactNod
 
   return (
     <>
-      {st.prev && <div key={st.n - 1} className={'pt pt-out pt-out-' + st.kind} aria-hidden="true">{render(st.prev)}</div>}
-      <div key={st.n} className={'pt pt-in' + (st.n && (entering || st.prev) ? ' pt-' + st.kind : '')} style={st.kind === 'tab' ? { ['--tx' as string]: st.ox + 'px', ['--ty' as string]: st.oy + 'px' } : undefined}>
+      {st.prev && <div key={st.n - 1} ref={outRef} className={'pt pt-out pt-out-' + st.kind} aria-hidden="true">{render(st.prev)}</div>}
+      <div key={st.n} ref={inRef} className={'pt pt-in' + (st.n && (entering || st.prev) ? ' pt-' + st.kind : '')} style={st.kind === 'tab' ? { ['--tx' as string]: st.ox + 'px', ['--ty' as string]: st.oy + 'px' } : undefined}>
         {render(loc)}
       </div>
     </>

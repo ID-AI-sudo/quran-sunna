@@ -10,6 +10,7 @@ import { Share } from '@capacitor/share'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { t as tx } from '../i18n'
 import { noteChange } from './account'
+import { SCOPE } from './scope'
 
 /** Запущено как установленное приложение (App Store / Google Play), а не в браузере или Telegram */
 export const isNative = Capacitor.isNativePlatform()
@@ -48,7 +49,7 @@ interface TgWebApp {
   setBackgroundColor?(c: string): void
   setBottomBarColor?(c: string): void
   openTelegramLink?(url: string): void
-  openLink?(url: string): void
+  openLink?(url: string, o?: { try_browser?: string }): void
   openInvoice?(url: string, cb?: (status: 'paid' | 'cancelled' | 'failed' | 'pending') => void): void
   requestWriteAccess?(cb: (allowed: boolean) => void): void
   onEvent(e: string, cb: () => void): void
@@ -110,6 +111,12 @@ export const canPayStars = () => inTelegram && typeof wa!.openInvoice === 'funct
 
 /** Открыть окно оплаты по ссылке на счёт; ответ — чем кончилось */
 export const payInvoice = (url: string) => new Promise<'paid' | 'cancelled' | 'failed' | 'pending'>((res) => wa!.openInvoice!(url, res))
+
+/** Открыть страницу в браузере телефона, а не внутри Telegram; вызывать прямо по нажатию */
+export function openInBrowser(url: string) {
+  if (at('6.1') && wa!.openLink) wa!.openLink(url, { try_browser: 'chrome' })
+  else window.open(url, '_blank')
+}
 
 let writeGranted = false
 /** Разрешил ли человек боту писать ему (без запроса) */
@@ -192,6 +199,12 @@ export function openCommunity() {
 
 /** Канал автора книги (книга «Уроки таджвида») */
 export const TEACHER_URL: string = 'https://t.me/kniga_uroki_tadjwida'
+/** Открыть внешнюю ссылку: t.me — внутри Telegram, остальное — в браузере */
+export function openUrl(url: string) {
+  if (isNative) Browser.open({ url }).catch(() => {})
+  else if (inTelegram && at('6.1') && wa!.openTelegramLink && url.startsWith('https://t.me/')) wa!.openTelegramLink(url)
+  else window.open(url, '_blank')
+}
 export function openTeacher() {
   if (!TEACHER_URL) return
   if (isNative) Browser.open({ url: TEACHER_URL }).catch(() => {})
@@ -304,6 +317,7 @@ export function backButton(visible: boolean, onClick: () => void) {
 
 // ---------- Хранилище: CloudStorage Telegram (синхронизируется между устройствами) + localStorage ----------
 
+// тестовая версия — свои ключи в облаке Telegram (lib/scope.ts)
 const hasCloud = () => inTelegram && at('6.9')
 
 export function cloudGet(key: string): Promise<string | null> {
@@ -311,7 +325,7 @@ export function cloudGet(key: string): Promise<string | null> {
   try { local = localStorage.getItem(key) } catch { /* приватный режим */ }
   if (!hasCloud()) return Promise.resolve(local)
   return new Promise((resolve) => {
-    wa!.CloudStorage.getItem(key, (err, v) => resolve(!err && v ? v : local))
+    wa!.CloudStorage.getItem(SCOPE + key, (err, v) => resolve(!err && v ? v : local))
   })
 }
 
@@ -321,7 +335,7 @@ export function cloudGetBoth(key: string): Promise<{ local: string | null; cloud
   try { local = localStorage.getItem(key) } catch { /* приватный режим */ }
   if (!hasCloud()) return Promise.resolve({ local, cloud: null })
   return new Promise((resolve) => {
-    wa!.CloudStorage.getItem(key, (err, v) => resolve({ local, cloud: !err && v ? v : null }))
+    wa!.CloudStorage.getItem(SCOPE + key, (err, v) => resolve({ local, cloud: !err && v ? v : null }))
   })
 }
 
@@ -338,7 +352,7 @@ export function cloudSet(key: string, value: string) {
 export function cloudSetRaw(key: string, value: string) {
   try { localStorage.setItem(key, value) } catch { /* ignore */ }
   // лимит CloudStorage — 4096 символов на значение
-  if (hasCloud() && value.length <= 4096) wa!.CloudStorage.setItem(key, value)
+  if (hasCloud() && value.length <= 4096) wa!.CloudStorage.setItem(SCOPE + key, value)
 }
 
 /**

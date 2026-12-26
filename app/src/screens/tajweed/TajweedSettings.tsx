@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from '../../components/Icon'
 import { Sheet, SheetHead } from '../../components/ui'
 import { haptic } from '../../lib/telegram'
@@ -14,7 +15,8 @@ export function TajweedSettingsButton() {
   return (
     <>
       <button className="icon-btn" onClick={() => { haptic.tap(); setOpen(true) }} aria-label={t('Настройки курса')}><Icon id="gear" /></button>
-      {open && <TajweedSettings onClose={() => setOpen(false)} />}
+      {/* окно — в корне страницы: внутри липкой шапки оно оказывалось под нижним меню и не листалось */}
+      {open && createPortal(<TajweedSettings onClose={() => setOpen(false)} />, document.body)}
     </>
   )
 }
@@ -29,7 +31,7 @@ function TajweedSettings({ onClose }: { onClose: () => void }) {
   return (
     <Sheet onClose={onClose}>
       <SheetHead title={t('Настройки курса')} onClose={onClose} />
-      <div className="tj-set">
+      <div className="body tj-set">
         <h4>{t('Упражнений за урок')}</h4>
         <div className="tj-seg">
           {DRILL_SIZES.map((x) => (

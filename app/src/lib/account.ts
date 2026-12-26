@@ -5,7 +5,9 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { cloudSetRaw } from './telegram'
+import { cloudSetRaw, inTelegram, tgInitData } from './telegram'
+import { TG_LOGIN } from './features'
+import { SCOPE } from './scope'
 
 const isNative = Capacitor.isNativePlatform()
 
@@ -73,7 +75,7 @@ async function push() {
   if (!session || !dirty.size) return
   const keys = [...dirty]; dirty.clear()
   const uid = session.user.id, now = new Date().toISOString()
-  const rows = keys.flatMap((k) => { const v = localStorage.getItem(k); return v === null ? [] : [{ user_id: uid, key: k, value: v, t: localTime(k, v) || Date.now(), updated_at: now }] })
+  const rows = keys.flatMap((k) => { const v = localStorage.getItem(k); return v === null ? [] : [{ user_id: uid, key: SCOPE + k, value: v, t: localTime(k, v) || Date.now(), updated_at: now }] })
   if (!rows.length) return
   const { error } = await (await sb()).from('qs_sync').upsert(rows)
   if (error) keys.forEach((k) => dirty.add(k)) // не вышло (нет сети) — отправим в следующий раз
@@ -95,7 +97,9 @@ export async function syncNow(first = false) {
     const c = await sb()
     const { data, error } = await c.from('qs_sync').select('key,value,t')
     if (error || !data) return
-    const server = new Map(data.map((r) => [r.key as string, r as { key: string; value: string; t: number }]))
+    // тестовая версия — только свои записи (приставка test__), основная — без приставки (lib/scope.ts)
+    const mine = data.filter((r) => (SCOPE ? String(r.key).startsWith(SCOPE) : !String(r.key).startsWith('test__')))
+    const server = new Map(mine.map((r) => [String(r.key).slice(SCOPE.length), r as { key: string; value: string; t: number }]))
     const t = times()
     let changed = false
     for (const key of new Set([...server.keys(), ...allKeys()])) {
@@ -125,13 +129,34 @@ export async function syncNow(first = false) {
 const hasSession = () => !!session
 /** При запуске: если человек уже входил — восстановить вход и подтянуть данные */
 export async function initAccount() {
-  if (!localStorage.getItem('qs_auth') && !location.search.includes('code=')) return // ни разу не входили — сервер не трогаем
+  if (!localStorage.getItem('qs_auth') && !location.search.includes('code=') && !(inTelegram && TG_LOGIN)) return // ни разу не входили — сервер не трогаем
   const c = await sb()
   const { data } = await c.auth.getSession()
   session = data.session
   emit()
   if (session) await syncNow()
+  else if (inTelegram && TG_LOGIN) await signInTelegram().catch((e) => console.warn('telegram sign-in', e)) // в Telegram вход сам, без кнопок
 }
+
+// ---------- вход через Telegram и коды для связи устройств (функция qs-tg-auth) ----------
+const FAKE_MAIL = '@telegram.quransunna' // почта-заглушка аккаунтов, созданных из Telegram
+async function tgAuth(body: Record<string, string>) {
+  const r = await fetch(URL + '/functions/v1/qs-tg-auth', { method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY }, body: JSON.stringify({ ...body, init: tgInitData() }) })
+  const j = await r.json().catch(() => ({})) as { token_hash?: string; error?: string; why?: string }
+  if (!r.ok || !j.token_hash) throw new Error(j.error === 'telegram' ? 'telegram:' + (j.why ?? '') : j.error || 'HTTP ' + r.status)
+  const { error } = await (await sb()).auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' })
+  if (error) throw error
+}
+/** В Telegram: войти в свой аккаунт (создаётся при первом запуске) — по подписи Telegram, без кода */
+export const signInTelegram = () => tgAuth({ action: 'login' })
+/** Код из 6 цифр, чтобы войти в этот же аккаунт на другом устройстве (действует 10 минут) */
+export async function makeLinkCode() {
+  const { data, error } = await (await sb()).rpc('qs_link_code')
+  if (error || !data) throw error ?? new Error('no code')
+  return String(data)
+}
+/** Ввести код с другого устройства: войти в тот аккаунт (в Telegram — и привязать к нему Telegram) */
+export const redeemLinkCode = (code: string) => tgAuth({ action: 'redeem', code: code.replace(/\D/g, '') })
 
 /** Шаг 1: письмо с кодом на почту */
 export async function sendCode(email: string) {
@@ -246,5 +271,6 @@ export async function signOut() {
 export function useAccount() {
   const [, tick] = useState(0)
   useEffect(() => { const f = () => tick((n) => n + 1); listeners.add(f); return () => { listeners.delete(f) } }, [])
-  return { email: session?.user.email ?? null, signedIn: !!session, last: Number(localStorage.getItem(SYNC_LAST)) || 0, pending: dirty.size > 0 }
+  const mail = session?.user.email ?? null
+  return { email: mail?.endsWith(FAKE_MAIL) ? null : mail, viaTelegram: !!mail?.endsWith(FAKE_MAIL), signedIn: !!session, last: Number(localStorage.getItem(SYNC_LAST)) || 0, pending: dirty.size > 0 }
 }

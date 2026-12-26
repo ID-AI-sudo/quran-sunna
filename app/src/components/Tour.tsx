@@ -51,13 +51,21 @@ export function Tour({ id, steps, ready = true, scroll = true }: { id: string; s
   // начать чуть позже — пока экран дорисуется; шаги без своего элемента на экране отбрасываем
   useEffect(() => {
     if (seen || !ready || news) return
-    const t = setTimeout(() => {
+    // открыто другое окно (вопрос хатма, «Настроить время намаза?» …) — ждём, пока его закроют, чтобы не наложиться.
+    // Если сам экскурс про кнопки внутри этого окна — не ждём
+    const blocked = () => {
+      const open = [...document.querySelectorAll('.sheet, .ra-back')]
+      return open.length > 0 && !pending.some((s) => s.el && open.some((x) => x.querySelector(s.el!)))
+    }
+    const t = setInterval(() => {
+      if (blocked()) return
+      clearInterval(t)
       const l = pending.filter((s) => !s.el || visible(s.el, scroll))
       // отмечаем показанным СРАЗУ, а не по кнопке: закрыли приложение, ушли жестом «назад» или на другой экран посреди экскурса — второй раз он не покажется
       if (l.length) markSeen(id, steps, l)
       setList(l)
     }, 700)
-    return () => clearTimeout(t)
+    return () => clearInterval(t)
   }, [seen, ready, news]) // steps пересоздаются на каждой отрисовке — берём те, что были на момент старта
 
   const step = list?.[i]

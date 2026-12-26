@@ -3,7 +3,7 @@ import { t } from '../i18n'
 
 export type QuranLevel = 'none' | 'short' | 'j30' | 'more' | 'custom'
 export type HadithLevel = 'none' | 'few' | 'nawawi'
-export type Goal = 'quran' | 'hadith' | 'names' | 'azkar' | 'words'
+export type Goal = 'quran' | 'hadith' | 'names' | 'azkar' | 'words' | 'tajweed'
 /** known — суры, которые человек отметил как заученные (при quran: 'custom') */
 export interface PlanAnswers { quran: QuranLevel; hadith: HadithLevel; goals: Goal[]; minutes: 5 | 10 | 20 | 30; known?: number[] }
 export interface PlanStep { title: string; sub: string; to: string; surahs?: number[] }
@@ -17,6 +17,8 @@ const learn = (s: number) => `/hifz/quran/learn?s=${s}&a=1`
 
 export function buildPlan(a: PlanAnswers): PlanStep[] {
   const out: PlanStep[] = []
+  // таджвид всегда первым: сначала научиться читать правильно, потом заучивать — переучивать выученное с ошибками труднее
+  if (a.goals.includes('tajweed')) out.push({ title: t('Таджвид'), sub: t('Сначала: научиться читать без ошибок, потом заучивать'), to: '/tajweed' })
   if (a.goals.includes('quran')) {
     if (a.quran === 'none') {
       out.push({ title: t('Аль-Фатиха'), sub: t('Сура, без которой нет намаза'), to: learn(1), surahs: [1] })

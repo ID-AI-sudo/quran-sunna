@@ -27,3 +27,11 @@ kuliev-src/
 # комментарии Кулиева — только для тестовой версии (авторский текст)
 public/data/kuliev
 kuliev-src
+qo-src/
+
+# исходники матнов: записи и страницы книги (лежат локально)
+scripts/matn-audio/*.mp3
+scripts/matn-audio/swaid/
+scripts/matn-audio/sharh-src/*.png
+scripts/matn-audio/*.log
+scripts/matn-audio/clean/

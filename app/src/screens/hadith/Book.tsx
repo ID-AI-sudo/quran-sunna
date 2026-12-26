@@ -6,13 +6,14 @@ import { TabBar } from '../../components/ui'
 import { plural } from '../../lib/plural'
 import { hadithFontCss } from '../../lib/arabicFont'
 import { HifzAddBtn } from '../hifz/parts'
-import { favBook, loadBook, loadHadithIndex, shareBody, type HBookData, type HIndex } from '../../lib/hadith'
+import { encOfBook, favBook, loadBook, loadHadithIndex, shareBody, type HBookData, type HIndex } from '../../lib/hadith'
 import { haptic, shareText } from '../../lib/telegram'
 import { useStore } from '../../store/settings'
 import { ArParas, RuParas, splitTitle } from './HadithText'
 import { HadithSettings } from './HadithSettings'
 import { ChainButton, ChainNote } from './Narrators'
 import { currentLang, t as tx } from '../../i18n'
+import { HD_EXPLAIN } from '../../lib/features'
 
 // на какой карточке был человек в каждой книге (при возврате назад — та же карточка)
 const cardMemory = new Map<string, number>()
@@ -27,10 +28,13 @@ export default function Book() {
   const nav = useNavigate()
   const { cid = '', n = '1' } = useParams()
   const [search] = useSearchParams()
-  const focus = search.has('i') ? Number(search.get('i')) : null
   const bn = Number(n)
   const [idx, setIdx] = useState<HIndex | null>(null)
   const [book, setBook] = useState<HBookData | null>(null)
+  // ?h=4281 — открыть хадис по его номеру в сборнике (поиск по номеру); ?i= — по месту в книге
+  const hq = search.get('h')
+  const hAt = hq && book ? book.items.findIndex((it) => it.h !== undefined && String(it.h) === hq) : -1
+  const focus = search.has('i') ? Number(search.get('i')) : hq && book ? Math.max(0, hAt) : null
   const [cur, setCur] = useState(0)
   const [settings, setSettings] = useState(false)
   const st = useStore()
@@ -92,7 +96,7 @@ export default function Book() {
   const goBook = (b: { n: number } | null) => b && nav(`/hadith/c/${cid}/${b.n}?i=0`, { replace: true })
 
   // сначала — список: у аль-Бухари и Муслима главы книги, у Рияд ас-Салихин и ан-Навави — хадисы главы
-  if (focus === null) return <ChapterList cid={cid} bn={bn} book={book} title={single ? col?.name ?? '' : book?.title ?? meta?.title ?? ''} sub={single ? col?.author ?? '' : col?.name ?? ''} range={meta?.range} byChapters={byBooks} />
+  if (focus === null && !hq) return <ChapterList cid={cid} bn={bn} book={book} title={single ? col?.name ?? '' : book?.title ?? meta?.title ?? ''} sub={single ? col?.author ?? '' : col?.name ?? ''} range={meta?.range} byChapters={byBooks} />
 
   const title = single ? col?.name : book?.title ?? meta?.title ?? col?.name ?? tx('Хадисы')
   const sub = single ? col?.author : [col?.name, meta?.range && tx('хадисы {range}', { range: meta.range })].filter(Boolean).join(' · ')
@@ -154,6 +158,7 @@ export default function Book() {
                 {showAr && <ArParas paras={it.ar} />}
                 {showAr && it.ru.length > 0 && <div className="azc-divider"><span>۞</span></div>}
                 {it.ru.length > 0 ? <RuParas paras={it.ru} hadith={sharkasi ? false : isHadith || undefined} /> : currentLang() !== 'ar' && (currentLang() === 'ru' || isHadith || /^\d/.test(no)) && <p className="hd-src">{currentLang() === 'ru' ? tx('Перевода на русский пока нет') : tx('Перевода на ваш язык пока нет')}</p>}
+                {HD_EXPLAIN && st.hdExplain && it.ru.length > 0 && <ExplainBtn cid={cid} bn={bn} i={i} />}
                 {isHadith && <ChainNote cid={cid} bn={bn} i={i} />}
                 </div>
                 {/* листание карточек — закреплено внизу карточки */}
@@ -262,4 +267,13 @@ function ChapterList({ cid, bn, book, title, sub, range, byChapters }: { cid: st
       <TabBar />
     </div>
   )
+}
+
+/** «Объяснение» — если этот хадис есть в энциклопедии HadeethEnc (там к каждому хадису разъяснение) */
+function ExplainBtn({ cid, bn, i }: { cid: string; bn: number; i: number }) {
+  const nav = useNavigate()
+  const [id, setId] = useState<number | null>(null)
+  useEffect(() => { let live = true; setId(null); void encOfBook(cid, bn, i).then((x) => live && setId(x)).catch(() => {}); return () => { live = false } }, [cid, bn, i])
+  if (id === null) return null
+  return <button className="hd-explain" onClick={() => { haptic.tap(); nav(`/hadith/e/${id}`) }}><Icon id="info" />{tx('Объяснение')}</button>
 }

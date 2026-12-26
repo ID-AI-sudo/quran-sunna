@@ -1,4 +1,9 @@
 {
+ "Загружается шрифт мусхафа": "Mushaf shrifti yuklanmoqda",
+ "Скачано страниц: {n} из {all}": "Yuklangan sahifalar: {n} / {all}",
+ "Пока показан обычный текст. Можно читать": "Hozircha oddiy matn koʻrsatilgan. Oʻqiyverishingiz mumkin",
+ "Скачать все страницы · {mb} МБ": "Barcha sahifalarni yuklash · {mb} MB",
+ "≈ {mb} МБ": "≈ {mb} MB",
  " (светлая тема)": " (yorugʻ mavzu)",
  " (тёмная тема)": " (qorongʻi mavzu)",
  " (умер в {d} г. х.)": " ({d} h. yilda vafot etgan)",
@@ -2006,5 +2011,8 @@
  "Не нужны прописи — выключите их здесь, в настройках курса. Включить обратно можно в любой момент.": "Yozuv mashqi kerak boʻlmasa, kurs sozlamalarida oʻchiring. Istalgan vaqtda qayta yoqish mumkin.",
  "Канал автора книги": "Kitob muallifining kanali",
  "• Таджвид: правила объяснены по книге «Уроки таджвида» (д-р Айман Рушди Сувейд), русская версия — с разрешения составительницы; матны — «Тухфат аль-атфаль» и «аль-Джазарийя», разметка правил в тексте — Quran.com.": "• Tajvid: qoidalar «Tajvid darslari» kitobi asosida tushuntirilgan (dr. Ayman Rushdiy Suvayd), rus tilidagi versiya — tuzuvchining ruxsati bilan; matnlar — «Tuhfatul atfol» va «al-Jazariyya», matndagi belgilar — Quran.com.",
- "По книге «Уроки таджвида»": "«Tajvid darslari» kitobi asosida"
+ "По книге «Уроки таджвида»": "«Tajvid darslari» kitobi asosida",
+ "Хадис № {n}": "Hadis № {n}",
+ "Хадиса с номером {n} нет в сборниках": "Toʻplamlarda {n}-raqamli hadis yoʻq",
+ "Поиск по хадисам, главам и номеру": "Hadislar, boblar va raqam boʻyicha qidirish"
 }

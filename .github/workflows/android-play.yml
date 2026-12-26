@@ -22,7 +22,7 @@ jobs:
           npm ci
           npm run build
           node scripts/apply-store-data.mjs
-          rm -rf dist/data/tajweed
+          rm -rf dist/data/tajweed dist/data/tafsirs/ru_qurtubi
           node scripts/bundle-fonts.mjs v2
           npx cap sync android
       - name: Ключ загрузки Google Play

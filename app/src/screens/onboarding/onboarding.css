@@ -1,6 +1,6 @@
 /* Первый запуск: светлая «объёмная» карточка (макет B). Тёмная тема — те же формы на тёмном фоне. */
 .ob { --o-bg: linear-gradient(180deg, #faf5e8, #f1e7cf); --o-text: #1d2a22; --o-sub: #5b6a60; --o-card: #fffdf7; --o-on: #e9f5ee; --o-line: rgba(217, 164, 65, .3); --o-sh: rgba(60, 45, 10, .14); --o-hl: rgba(255, 255, 255, .9); --o-em: #13704B; --o-em2: #3aa77b; --o-em3: #0c4a32; --o-gold: #d9a441; --o-gold2: #ffe9a8; --o-gold3: #9a6b14; --o-track: rgba(19, 112, 75, .15); --o-end: #f1e7cf;
-  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--o-bg); color: var(--o-text); overflow: hidden; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--o-bg); color: var(--o-text); overflow: hidden; padding: var(--content-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
 [data-theme="dark"] .ob { --o-bg: linear-gradient(180deg, #131b17, #0a0f0d); --o-text: #f1f3ee; --o-sub: #9aa89f; --o-card: #1a221e; --o-on: #16372b; --o-line: rgba(217, 164, 65, .28); --o-sh: rgba(0, 0, 0, .55); --o-hl: rgba(255, 255, 255, .07); --o-em: #1f9468; --o-em2: #4fcf9a; --o-em3: #0d5b3d; --o-track: rgba(255, 255, 255, .12); --o-end: #0a0f0d; }
 
 .ob-blob { position: absolute; border-radius: 50%; pointer-events: none; }
@@ -64,3 +64,5 @@
 .ob-langs::-webkit-scrollbar { display: none; }
 .ob-lang { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--o-line); background: color-mix(in srgb, var(--o-card) 88%, transparent); color: var(--o-text); font-size: 14px; font-weight: 700; box-shadow: 0 2px 8px var(--o-sh); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .ob-lang.on { background: var(--o-em); border-color: var(--o-em); color: #fff; }
+/* шаг «Время намаза»: быстрая настройка под вариантами */
+.ob-prayer { margin-top: 14px; text-align: start; }

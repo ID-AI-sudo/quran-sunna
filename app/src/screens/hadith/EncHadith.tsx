@@ -1,3 +1,4 @@
+import { EncWhere } from './EncWhere'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/Icon'
@@ -61,6 +62,7 @@ export default function EncHadithView() {
               {h.in && <p className="hd-intro">{h.in}</p>}
               <p className="hd-quote" dir="auto">{quote}</p>
               {h.src && <p className="hd-src">{h.src}</p>}
+              <EncWhere id={h.id} />
             </div>
           </article>
 

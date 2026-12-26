@@ -5,7 +5,7 @@ import { ReciterList } from '../components/ReciterList'
 import { Sheet, SheetHead, TabBar } from '../components/ui'
 import { useQuranMeta } from '../hooks/useQuranMeta'
 import { Tour } from '../components/Tour'
-import { appleWebKit, fontVariant } from '../lib/fonts'
+import { fontsMb, fontVariant, oldSafari } from '../lib/fonts'
 import { TOTAL_PAGES, type Surah } from '../lib/data'
 import { idbSizes, storageUsage } from '../lib/idb'
 import { cancelDownload, deleteAudioSurah, deleteDownloads, downloadAudio, downloadData, downloadFonts, downloadLangPack, langPackStatus, offlineStatus, useDownloads } from '../lib/offline'
@@ -101,7 +101,7 @@ export default function Downloads() {
     if (currentLang() !== 'ru') langPackStatus().then(setLang).catch(() => {})
   }, [variant, reciter, version, job?.done === job?.total])
 
-  const fontsSize = variant === 'v2' ? t('≈ 60 МБ') : variant === 'v4c' ? t('≈ 50 МБ') : t('≈ 190 МБ')
+  const fontsSize = t('≈ {mb} МБ', { mb: fontsMb(variant) })
   const busy = !!job
 
   const Progress = ({ id }: { id: string }) =>
@@ -162,7 +162,7 @@ export default function Downloads() {
               done={status.data.done} total={status.data.total} onDownload={downloadData} />
           )}
           <Card icon="open" id={'fonts:' + variant} title={t('Страницы мусхафа')}
-            sub={t('Шрифты 604 страниц {n}{n2} · {fontsSize}', { n: tajweed ? t('с таджвидом') : t('без таджвида'), n2: appleWebKit && tajweed ? (theme === 'dark' ? t(' (тёмная тема)') : t(' (светлая тема)')) : '', fontsSize })}
+            sub={t('Шрифты 604 страниц {n}{n2} · {fontsSize}', { n: tajweed ? t('с таджвидом') : t('без таджвида'), n2: oldSafari && tajweed ? (theme === 'dark' ? t(' (тёмная тема)') : t(' (светлая тема)')) : '', fontsSize })}
             done={status.fonts.done} total={status.fonts.total} onDownload={() => downloadFonts(variant)} onDelete={() => deleteDownloads('fonts', variant)} />
           <Card icon="sound" id={'audio:' + reciter} title={t('Аудио · {recName}', { recName })} sub={t('Весь Коран, 114 сур{n}', { n: status.audio.bytes ? ` · ≈ ${mb(status.audio.bytes)}` : '' })}
             done={status.audio.done} total={status.audio.total}
@@ -174,7 +174,7 @@ export default function Downloads() {
               <div>{t('Скачать отдельные суры')}<span>{t('Скачано: {n} из 114', { n: status.audio.fullSurahs.length })}</span></div><Icon id="right" className="icon" />
             </button>
           </Card>
-          <p className="dl-note small">{t('У каждого чтеца свои загрузки: выберите чтеца кнопкой «Другой чтец» и скачайте весь Коран или отдельные суры.')}{appleWebKit && tajweed && t(' На iPhone для светлой и тёмной темы — разные файлы страниц с таджвидом.')}
+          <p className="dl-note small">{t('У каждого чтеца свои загрузки: выберите чтеца кнопкой «Другой чтец» и скачайте весь Коран или отдельные суры.')}{oldSafari && tajweed && t(' На iPhone для светлой и тёмной темы — разные файлы страниц с таджвидом.')}
           </p>
           {usage && <p className="dl-note small">{t('Занято на телефоне: {mb}', { mb: mb(usage.used) })}</p>}
           {meta && <Storage surahs={meta.surahs} version={version} busy={busy} />}

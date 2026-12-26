@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { arForFont } from '../../lib/arabicFont'
 import { Plain, useTerms, type Terms } from '../../components/TermText'
 
 // Тафсир приходит одним сплошным текстом без абзацев. Делаем его удобным для чтения:
@@ -31,15 +32,41 @@ function paragraphs(text: string): string[] {
   return out
 }
 
+/** Арабская вставка: скобки всегда в правильную сторону (справа ﴿ … слева ﴾ — по смыслу справа налево);
+ *  длинная (аят, фраза) — отдельной строкой, чтобы было ясно, откуда читать; одно-два слова — в строке */
+function arin(x: string, key: number) {
+  const body = x.slice(1, -1).trim()
+  const block = body.split(/\s+/).length > 2
+  // шрифт Хафс: сукун и малые знаки подменяем на те, что он рисует правильно (как в хадисах)
+  return <span key={key} className={'tf-arin' + (block ? ' blk' : '')} dir="rtl" lang="ar">{'﴿' + arForFont(body, 'hafs') + '﴾'}</span>
+}
+
 function styled(p: string, terms: Terms) {
   const m = p.match(MARKERS)
   const head = m ? m[0] : ''
   const rest = p.slice(head.length)
-  const parts = rest.split(/(«[^«»]{2,}»)/)
+  // арабские вставки ﴾…﴿ — арабским шрифтом справа налево; цитаты «…» — цветом
+  const parts = rest.split(/(﴾[^﴾﴿]{1,400}﴿|﴿[^﴾﴿]{1,400}﴾|«[^«»]{2,}»)/)
   return (
     <>
       {head && <b className="tf-mark">{head}</b>}
-      {parts.map((x, i) => (x.startsWith('«') ? <span key={i} className="tf-quote">{x}</span> : <Fragment key={i}><Plain t={x} terms={terms} /></Fragment>))}
+      {parts.map((x, i) => (/^[﴾﴿]/.test(x) ? arin(x, i)
+        : x.startsWith('«') ? <span key={i} className="tf-quote">{x}</span> : <Fragment key={i}><Plain t={x} terms={terms} /></Fragment>))}
+    </>
+  )
+}
+
+const AR = /[\u0600-\u06FF]/g
+const isArabic = (x: string) => (x.match(AR)?.length ?? 0) > x.replace(/\s/g, '').length * 0.6
+
+/** Тафсир, где абзацы уже размечены переносами строк: «## » — подзаголовок, строка по-арабски — аят */
+function Structured({ text, terms }: { text: string; terms: Terms }) {
+  const lines = text.split(/\n+/).map((x) => x.trim()).filter(Boolean)
+  return (
+    <>
+      {lines.map((x, i) => x.startsWith('## ') ? <h4 key={i} className="tf-h">{x.slice(3)}</h4>
+        : isArabic(x) ? <p key={i} className="tf-ar" dir="rtl" lang="ar">{x}</p>
+        : <p key={i}>{styled(x, terms)}</p>)}
     </>
   )
 }
@@ -48,7 +75,7 @@ export function TafsirText({ text }: { text: string }) {
   const terms = useTerms() // термины словаря подсвечены, каждый — один раз на текст
   return (
     <div className="tafsir-txt">
-      {paragraphs(text).map((p, i) => <p key={i}>{styled(p, terms)}</p>)}
+      {text.includes('\n') ? <Structured text={text} terms={terms} /> : paragraphs(text).map((p, i) => <p key={i}>{styled(p, terms)}</p>)}
     </div>
   )
 }

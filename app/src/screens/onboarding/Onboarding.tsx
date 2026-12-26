@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../../components/Icon'
 import { ReciterList } from '../../components/ReciterList'
@@ -17,25 +17,22 @@ import { useStore } from '../../store/settings'
 import { useUi } from '../../store/ui'
 import { WORD_PARSE } from '../../store/wordSheet'
 import './onboarding.css'
+import { Opt } from './Opt'
 import { changeLang, currentLang, LANGS, t } from '../../i18n'
 import { defaultTafsir, defaultTranslation, tafsirById, translationById } from '../../lib/translations'
 import { QuranSourceList } from '../../components/QuranSourceList'
 import { AccountStep, canSignIn } from '../profile/Account'
+import { ACADEMY, PRAYER } from '../../lib/features'
+import { PrayerSetupBody } from '../prayer/PrayerSetup'
+import { PRAYER_NOTIFY } from '../../lib/prayerNotify'
 
-type Step = 'welcome' | 'account' | 'profile' | 'sources' | 'quran' | 'hadith' | 'goals' | 'time' | 'plan' | 'download' | 'bukhari'
+type Step = 'welcome' | 'account' | 'profile' | 'sources' | 'quran' | 'hadith' | 'goals' | 'time' | 'plan' | 'prayer' | 'download' | 'bukhari'
 // «Чей перевод Бухари» — только по-русски: вторая версия перевода есть только на русском
-const STEPS: Step[] = (['welcome', 'account', 'profile', 'sources', 'quran', 'hadith', 'goals', 'time', 'plan', 'download', 'bukhari'] as Step[]).filter((s) => (s !== 'bukhari' || currentLang() === 'ru') && (s !== 'account' || canSignIn()))
+// «Время намаза» — пока только в тестовой версии
+const STEPS: Step[] = (['welcome', 'account', 'profile', 'sources', 'quran', 'hadith', 'goals', 'time', 'plan', 'prayer', 'download', 'bukhari'] as Step[]).filter((s) => (s !== 'bukhari' || currentLang() === 'ru') && (s !== 'account' || canSignIn()) && (s !== 'prayer' || PRAYER)
+  // с «Академией» вопросы про учёбу задаются там, отдельным опросом
+  && (!ACADEMY || !['quran', 'hadith', 'goals', 'time', 'plan'].includes(s)))
 const isIos = Capacitor.getPlatform() === 'ios'
-
-function Opt({ icon, title, sub, on, onClick }: { icon: ReactNode; title: string; sub?: string; on: boolean; onClick: () => void }) {
-  return (
-    <button className={'ob-opt' + (on ? ' on' : '')} onClick={() => { haptic.tap(); onClick() }}>
-      <span className="ob-orb">{icon}</span>
-      <span className="ob-t"><b>{title}</b>{sub && <small>{sub}</small>}</span>
-      {on && <span className="ob-ok"><Icon id="check" /></span>}
-    </button>
-  )
-}
 
 /** Первый запуск: имя и фото → вопросы → личный план → что скачать сразу. Оформление — светлая «объёмная» карточка, как в макете B. */
 export function Onboarding({ onClose }: { onClose: () => void }) {
@@ -53,6 +50,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
   const [rec, setRec] = useState(false)
   const [bukhari, setBukhari] = useState<'main' | 'sharkasi'>(st.hdBukhari)
   const [knownOpen, setKnownOpen] = useState(false)
+  const [prNow, setPrNow] = useState<boolean | null>(null) // время намаза: настроить сейчас или позже
   const [src, setSrc] = useState<null | 'tr' | 'tf'>(null)
   // материалы на языке интерфейса (не русском): сразу одним пакетом — по умолчанию да
   const [langPack, setLangPack] = useState(currentLang() !== 'ru')
@@ -75,11 +73,11 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
 
   const finish = () => {
     haptic.success()
-    st.set({ obDone: true, obSeen: true, hdBukhari: bukhari, hdAsked: true, plan: a, hzPerDay: perDay(a.minutes), profName: name.trim().slice(0, 40), profPhoto: photo })
+    st.set({ obDone: true, obSeen: true, hdBukhari: bukhari, hdAsked: true, ...(PRAYER ? { prAsked: true } : {}), ...(ACADEMY ? {} : { plan: a, hzPerDay: perDay(a.minutes) }), profName: name.trim().slice(0, 40), profPhoto: photo })
     // скачивание идёт в фоне, прогресс — в Настройки → Загрузки
     const jobs: (() => Promise<unknown>)[] = []
     // суры, которые человек отметил как заученные, становятся карточками заучивания
-    const known = a.quran === 'custom' ? a.known ?? [] : []
+    const known = !ACADEMY && a.quran === 'custom' ? a.known ?? [] : []
     if (known.length) jobs.push(() => knownCards(known).then((c) => st.qhMarkKnown(known, c)))
     if (tajweed) jobs.push(() => downloadFonts(fontVariant(true, theme)))
     if (audio !== 'none' && meta) {
@@ -114,7 +112,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
           <div className="ob-card3d"><span>قرآن</span></div>
           <div className="ob-hero-t">
             <h1>{t('Коран и Сунна')}<br />{t('рядом каждый день')}</h1>
-            <p>{t('Читайте, слушайте и заучивайте. Расскажите о себе, и мы составим личный план.')}</p>
+            <p>{ACADEMY ? t('Читайте, слушайте и заучивайте. Сначала несколько вопросов, чтобы всё настроить.') : t('Читайте, слушайте и заучивайте. Расскажите о себе, и мы составим личный план.')}</p>
           </div>
           <div className="ob-foot">
             <button className="ob-btn" onClick={next}>{t('Начать')}</button>
@@ -232,6 +230,17 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
                 <p className="ob-note">{t('План можно изменить в Настройки → Личный план')}</p>
               </>
             )}
+            {step === 'prayer' && (
+              <>
+                <h2>{t('Время намаза')}</h2>
+                <p className="ob-p">{t('Покажем время намазов на главной')}{PRAYER_NOTIFY ? t(' и пришлём уведомление о каждом') : ''}{t('. Настроить сейчас или потом?')}</p>
+                <div className="ob-opts">
+                  <Opt icon={<Icon id="kaaba" />} title={t('Настроить сейчас')} sub={t('Город и метод расчёта')} on={prNow === true} onClick={() => setPrNow(true)} />
+                  <Opt icon={<Icon id="clock" />} title={t('Потом')} sub={t('На главной: нажмите на плитки времени намаза')} on={prNow === false} onClick={() => setPrNow(false)} />
+                </div>
+                {prNow && <div className="ob-prayer"><PrayerSetupBody /></div>}
+              </>
+            )}
             {step === 'download' && (
               <>
                 <h2>{t('Что скачать сразу?')}</h2>
@@ -251,7 +260,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
                 </div>
                 <div className="ob-label">{t('Аудио для этого чтеца')}</div>
                 <div className="ob-pills">
-                  {([['j30', t('Джуз 30')], ['plan', t('Суры из плана')], ['all', t('Весь Коран')], ['none', t('Не нужно')]] as const).map(([k, l]) => (
+                  {([['j30', t('Джуз 30')], ...(ACADEMY ? [] : [['plan', t('Суры из плана')] as const]), ['all', t('Весь Коран')], ['none', t('Не нужно')]] as const).map(([k, l]) => (
                     <button key={k} className={audio === k ? 'on' : ''} onClick={() => { haptic.tap(); setAudio(k) }}>{l}</button>
                   ))}
                 </div>

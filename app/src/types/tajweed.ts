@@ -55,7 +55,9 @@ export interface TjIndex {
 export type TjCard =
   /** объяснение: абзацы через пустую строку, **жирный**; ar — крупная арабская строка (буквы, формула);
    *  img — картинка или несколько (путь в public/data; tajweed/book-img/… — временная схема из книги), imgNote — подпись */
-  | { t: 'text'; title?: string; body: string; ar?: string; img?: string | string[]; imgNote?: string; read?: TjReadBlock[]; snd?: string }
+  | { t: 'text'; title?: string; body: string; ar?: string; img?: string | string[]; imgNote?: string; read?: TjReadBlock[]; snd?: string
+      /** заметка внизу карточки мелким шрифтом со значком ⓘ; links — кнопки-ссылки (url; «teacher» — канал автора книги) */
+      aside?: { text: string; links?: { label: string; url: string }[] } }
   /** свой тест по теории: вопрос, варианты, номер верного (с 0), пояснение после ответа; ar — арабская строка к вопросу */
   | { t: 'test'; title?: string; qs: TjTestQ[] }
   /** таблица: шапка и строки; ar — номера столбцов с арабским текстом (крупнее, справа налево);

@@ -3,6 +3,8 @@
 import { dayNum } from './hifz'
 import { inTelegram, tgCanWrite, tgInitData } from './telegram'
 import { useStore } from '../store/settings'
+import { PRAYER } from './features'
+import { prayerBotPayload } from './prayerBot'
 
 const ENDPOINT = 'https://ynqbnqkihojqlawhhiqg.supabase.co/functions/v1/quran-remind'
 const DAYS = 14
@@ -31,6 +33,8 @@ export async function syncBotReminders() {
         remind: {
           tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
           cfg: rem, write: tgCanWrite(), base, due: dueForecast(base), streak, lastDay,
+          // время намаза (пока только в тестовой версии): список сообщений на ближайшие дни
+          ...(PRAYER ? { prayer: prayerBotPayload() } : {}),
         },
       }),
     })

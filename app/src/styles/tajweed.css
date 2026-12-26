@@ -83,7 +83,7 @@
 /* матн */
 .tj-matn { background: var(--surface-2); border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; }
 .tj-matn .bayt { display: flex; flex-direction: column; gap: 0; font-family: var(--font-quran); font-size: calc(25px * var(--tj-fs, 1)); line-height: 2; color: var(--text); }
-.tj-matn .bayt span:last-child:not(:first-child) { text-align: left; }
+.tj-matn .bayt > span:last-child:not(:first-child) { text-align: left; }
 .tj-matn .bayt + .bayt { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
 
 /* аят с правилами */
@@ -109,7 +109,7 @@
 .tj-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .tj-opt { width: 100%; text-align: start; padding: 13px 16px; border-radius: 16px; background: var(--surface-2); border: 2px solid transparent; transition: background .2s, border-color .2s, opacity .2s; }
 .tj-opt b { display: block; font-size: calc(15px * var(--tj-fs, 1)); font-weight: 800; }
-.tj-opt span { display: block; font-size: calc(12.5px * var(--tj-fs, 1)); color: var(--text-2); line-height: 1.4; margin-top: 3px; }
+.tj-opt > span.sub { display: block; font-size: calc(12.5px * var(--tj-fs, 1)); color: var(--text-2); line-height: 1.4; margin-top: 3px; }
 .tj-opt.ok { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--surface-2)); }
 .tj-opt.bad { border-color: var(--tj-qalqala); background: color-mix(in srgb, var(--tj-qalqala) 12%, var(--surface-2)); }
 .tj-opt.faded { opacity: .5; }
@@ -194,7 +194,7 @@
 
 /* Матн: перевод по словам */
 .tj-matn.wbw .bayt { gap: 6px; }
-.tj-matn.wbw .bayt span:last-child:not(:first-child) { text-align: start; }
+.tj-matn.wbw .bayt > span:last-child:not(:first-child) { text-align: start; }
 .tj-matn .half { display: flex; flex-wrap: wrap; gap: 6px 10px; }
 .tj-matn .half + .half { border-top: 1px dashed var(--line); padding-top: 6px; }
 .tj-matn .wd { display: inline-flex; flex-direction: column; align-items: center; text-align: center; max-width: 9em; }
@@ -221,7 +221,7 @@
 .tj-table-wrap { overflow-x: auto; margin: 0 -4px; }
 .tj-table { width: 100%; border-collapse: collapse; font-size: calc(13.5px * var(--tj-fs, 1)); line-height: 1.4; }
 .tj-table th { text-align: start; font-size: 12px; font-weight: 800; color: var(--text-2); padding: 6px 6px; border-bottom: 1px solid var(--line); }
-.tj-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tj-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: pre-line; }
 .tj-table td.ar { font-family: var(--font-quran); font-size: calc(22px * var(--tj-fs, 1)); color: var(--gold-ink); text-align: right; white-space: nowrap; }
 
 /* Слова из мусхафа с озвучкой (ступень 0) */
@@ -297,7 +297,8 @@
    (Хафс рисует такую ي без точек). Арабский в тексте уроков — чуть крупнее */
 .tj-inar { font-size: 1.55em; }
 .tj-inar.bare, .tj-table td.ar.bare, .tj-table.naskh td.ar, .tj-drill-big, .tj-drill-opts.ar .tj-drill-opt, .tj-match .ar .tj-drill-opt, .tj-drill-miss, .tj-q .tj-big { font-family: var(--font-quran); }
-.tj-inar.bare { font-size: 2.2em; line-height: 1; vertical-align: -0.12em; }
+/* отдельные буквы крупно, но приподняты: хвосты ح ع س ص не заходят на следующую строку и буквы стоят вровень с русским текстом */
+.tj-inar.bare { font-size: 2.1em; line-height: .8; vertical-align: .1em; }
 .tj-inar.bare.ya, .tj-table td.ar.ya, .tj-drill-big.ya, .tj-drill-opt.ya, .tj-drill-miss.ya { font-family: "Scheherazade New", "Amiri", serif; }
 .tj-inar.bare.ya { font-size: 1.5em; }
 .tj-big { font-size: calc(46px * var(--tj-fs, 1)); }
@@ -436,8 +437,10 @@
 /* арабский ноль-точку — чуть левее, чтобы не прилипал к кавычке */
 .tj-inar.zero { position: relative; left: -3px; }
 /* стих по-арабски отдельной строкой */
-.tj-body p.tj-arline { font-family: var(--font-quran); font-size: 1.45em; line-height: 2; text-align: right; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
+.tj-body p.tj-arline { font-family: var(--font-quran); font-size: 1.45em; line-height: 2.5; text-align: right; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
 .tj-arline .tj-inar { margin: 0; }
+/* пример ошибки: неверная огласовка или буква */
+.tj-bad { color: var(--danger, #e5484d); }
 /* цвета правил в разделе таджвида — как в мусхафе с таджвидом (сняты с палитры шрифта страниц QPC V4):
    гунна, ихфа, идгам с гунной, икляб — зелёные; калкаля — голубая; мадд 2 — золотистый, ариз — оранжевый,
    4–5 — красный, 6 — тёмно-красный; не читаемое и идгам без гунны — серые. Чтение Корана не меняется. */
@@ -455,3 +458,37 @@
 .tj-by { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; margin: 0 0 14px; border-radius: 14px; background: var(--surface); color: var(--gold-ink); font-size: 13px; font-weight: 700; text-align: start; line-height: 1.35; }
 .tj-by span { flex: 1; }
 .tj-by .icon { width: 18px; height: 18px; flex: none; }
+.tj-lv-src { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-weight: 700; color: var(--text); }
+.tj-lv-src .icon { width: 15px; height: 15px; color: var(--gold-ink); animation: tj-nudge 1.8s ease-in-out infinite; }
+@keyframes tj-nudge { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(3px) } }
+
+/* Бейты: номера половин (1, 2, 3…) — и в тексте, и в переводе по словам */
+.tj-matn .hl { display: flex; align-items: baseline; gap: 8px; }
+.tj-matn .hl .tx { flex: 1; }
+.tj-matn .bayt .hl:last-child:not(:first-child) .tx { text-align: left; }
+.tj-matn.wbw .bayt .hl .tx { text-align: start; }
+.tj-matn .ln { flex: none; align-self: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; display: inline-grid; place-items: center; font-family: var(--font-ui); font-size: 11.5px; font-weight: 800; line-height: 1; color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.tj-matn.wbw .hl.half { flex-wrap: wrap; align-items: center; }
+.tj-matn-hint { margin: 0 0 10px; padding: 9px 12px; border-radius: 14px; font-size: calc(13px * var(--tj-fs, 1)); font-weight: 600; line-height: 1.4; color: var(--text-2); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+/* Разбор «Джазарии» для начинающих — под смыслом бейта */
+.tj-sharh-btn { margin: 2px 0 10px; }
+.tj-sharh-btn .icon:last-child { width: 13px; height: 13px; opacity: .7; }
+.tj-sharh { margin: 0 0 10px; padding: 12px 14px 4px; border-radius: 16px; background: color-mix(in srgb, var(--emerald) 7%, var(--surface-2)); }
+.tj-sharh-it + .tj-sharh-it { margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--text-2) 18%, transparent); }
+.tj-sharh-it .b { font-size: 12px; font-weight: 800; color: var(--gold-ink); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+.tj-sharh-fa { margin: 6px 0 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); font-size: calc(14px * var(--tj-fs, 1)); }
+.tj-sharh-fa p { display: inline; margin: 0; }
+.tj-sharh-cr, .tj-sharh-wait { font-size: 12px; color: var(--text-2); margin: 10px 0 8px; }
+.tj-listen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.tj-listen { margin: 0; }
+.tj-voices { display: inline-flex; padding: 3px; border-radius: 16px; background: var(--surface-2); }
+.tj-voices button { padding: 5px 11px; border-radius: 13px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.tj-voices button.on { background: var(--surface); color: var(--gold-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+
+/* заметка внизу карточки: ⓘ и мелкий серый текст, ссылки — золотом */
+.tj-aside { display: flex; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-3, var(--text-2)); font-size: 13px; line-height: 1.45; }
+.tj-aside > .icon { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.tj-aside p { margin: 0; }
+.tj-aside button { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; margin-inline-end: 12px; padding: 0; background: none; border: 0; color: var(--gold); font: inherit; font-weight: 700; cursor: pointer; }
+.tj-aside button .icon { width: 12px; height: 12px; }

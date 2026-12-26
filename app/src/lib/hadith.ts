@@ -49,10 +49,30 @@ const loadEncChunk = (id: number, chunk: number) => {
   return encChunks.get(chunk)!.then((c) => c[id] ?? null)
 }
 
+/** Где хадис «Энциклопедии» есть в наших сборниках: [сборник, книга, порядковый номер в книге, номер хадиса]
+ *  (найдено по арабскому тексту скриптом scripts/enc-links.py) */
+export type EncLink = [string, number, number, string]
+let encLinks: Promise<Record<string, EncLink[]>> | null = null
+export const loadEncLinks = (id: number) => {
+  if (!encLinks) { encLinks = load<Record<string, EncLink[]>>('enc-links.json'); encLinks.catch(() => { encLinks = null }) }
+  return encLinks.then((m) => m[String(id)] ?? [])
+}
+/** Обратно: хадис сборника (сборник/книга/номер в книге) → номер в энциклопедии, где есть объяснение */
+let encBack: Promise<Map<string, number>> | null = null
+export const encOfBook = (c: string, b: number, i: number) => {
+  if (!encLinks) { encLinks = load<Record<string, EncLink[]>>('enc-links.json'); encLinks.catch(() => { encLinks = null }) }
+  if (!encBack) encBack = encLinks.then((m) => {
+    const out = new Map<string, number>()
+    for (const [id, ls] of Object.entries(m)) for (const [lc, lb, li] of ls) { const k = `${lc}/${lb}/${li}`; if (!out.has(k)) out.set(k, Number(id)) }
+    return out
+  })
+  return encBack.then((m) => m.get(`${c}/${b}/${i}`) ?? null)
+}
+
 /** Хадис дня — меняется каждый день (без загрузки большого индекса тем) */
-export async function hadithOfDay(): Promise<EncHadith | null> {
+export async function hadithOfDay(at = new Date()): Promise<EncHadith | null> {
   const idx = await loadHadithIndex()
-  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5)
+  const day = Math.floor((at.getTime() - at.getTimezoneOffset() * 6e4) / 864e5)
   // шаг 37 — чтобы соседние дни не давали хадисы одной темы подряд
   const [id, chunk] = idx.daily[(day * 37) % idx.daily.length]
   return loadEncChunk(id, chunk)

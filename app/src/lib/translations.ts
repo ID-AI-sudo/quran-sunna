@@ -4,6 +4,7 @@ import type { Lang } from '../types/i18n'
 import type { QuranSource } from '../types/translations'
 import { currentLang } from '../i18n'
 import { t } from '../i18n'
+import { RU_IBNKATHIR } from './features'
 
 export const TRANSLATIONS: QuranSource[] = [
   { id: 'ku', lang: 'ru', name: t('Эльмир Кулиев'), src: t('Перевод смыслов, издание Комплекса короля Фахда') },
@@ -28,7 +29,9 @@ export const TRANSLATIONS: QuranSource[] = [
 
 export const TAFSIRS: QuranSource[] = [
   { id: 'ru_saadi', lang: 'ru', name: t('Тафсир ас-Саади'), src: 'Quran.com' },
+  ...(RU_IBNKATHIR ? [{ id: 'ru_ibnkathir', lang: 'ru' as Lang, name: t('Тафсир Ибн Касира'), src: 'quran-online.ru' }] : []),
   { id: 'ru_mukhtasar', lang: 'ru', name: t('Аль-Мухтасар (краткий тафсир)'), src: 'QuranEnc.com' },
+  ...(RU_IBNKATHIR ? [{ id: 'ru_qurtubi', lang: 'ru' as Lang, name: t('Тафсир аль-Куртуби (суры 16–19, 36)'), src: 'quran-online.ru' }] : []),
   { id: 'en_mukhtasar', lang: 'en', name: 'Al-Mukhtasar', src: 'QuranEnc.com' },
   { id: 'en_ibnkathir', lang: 'en', name: 'Ibn Kathir (abridged)', src: 'Quran.com' },
   { id: 'en_maarif', lang: 'en', name: "Ma'arif al-Qur'an (Mufti Muhammad Shafi)", src: 'Quran.com' },

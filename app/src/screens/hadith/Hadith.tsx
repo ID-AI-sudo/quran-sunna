@@ -30,8 +30,17 @@ export default function Hadith() {
   useLayoutEffect(() => { if (idx && screen.current && memory.top) screen.current.scrollTop = memory.top }, [idx])
 
   const query = (q ?? '').trim().toLowerCase()
+  // число в поиске — номер хадиса: в каком сборнике (и какой его книге) есть такой номер
+  const byNum = useMemo(() => {
+    if (!/^\d{1,5}$/.test(query) || !idx) return null
+    const n = Number(query)
+    return cols.flatMap((c) => {
+      const b = c.books.find((b) => { const m = /^(\d+)\D+(\d+)$/.exec(b.range ?? ''); return !!m && n >= +m[1] && n <= +m[2] })
+      return b ? [{ c, b }] : []
+    })
+  }, [query, idx, cols])
   const found = useMemo(() => {
-    if (!query || query.length < 2 || !topics || !idx) return null
+    if (!query || query.length < 2 || !topics || !idx || /^\d+$/.test(query)) return null
     const books = cols.flatMap((c) => c.books.filter((b) => b.title.toLowerCase().includes(query)).map((b) => ({ c, b })))
     const hadiths = Object.entries(topics.hadiths).filter(([, [, t]]) => t.toLowerCase().includes(query)).slice(0, 150)
     return { books, hadiths }
@@ -47,7 +56,7 @@ export default function Hadith() {
         {q === null ? <h1>{tx('Хадисы')}</h1> : (
           <div className="search" style={{ flex: 1, margin: '0 12px 0 0' }}>
             <Icon id="search" />
-            <input autoFocus placeholder={tx('Поиск по хадисам и главам')} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input autoFocus placeholder={tx('Поиск по хадисам, главам и номеру')} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         )}
         <button className="icon-btn" onClick={() => setQ(q === null ? '' : null)} aria-label={tx('Поиск')}>
@@ -55,7 +64,16 @@ export default function Hadith() {
         </button>
       </div>
 
-      {found ? (
+      {byNum ? (
+        <>
+          <p className="az-sub">{byNum.length ? tx('Хадис № {n}', { n: query }) : tx('Хадиса с номером {n} нет в сборниках', { n: query })}</p>
+          {byNum.map(({ c, b }) => (
+            <button key={c.id} className="az-row" onClick={() => nav(`/hadith/c/${c.id}/${b.n}?h=${query}`)}>
+              <div className="t"><span className="az-ch">{c.name}</span><b>{tx('Хадис № {n}', { n: query })}{c.books.length > 1 ? ` · ${b.title}` : ''}</b></div>
+            </button>
+          ))}
+        </>
+      ) : found ? (
         <>
           <p className="az-sub">{tx('Найдено: {n}', { n: found.books.length + found.hadiths.length })}</p>
           {found.books.map(({ c, b }) => (

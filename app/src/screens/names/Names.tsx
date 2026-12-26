@@ -5,6 +5,7 @@ import { Tour } from '../../components/Tour'
 import { TabBar } from '../../components/ui'
 import { loadNames, type AllahName, type NamesData } from '../../lib/names'
 import { useStore } from '../../store/settings'
+import { ACADEMY } from '../../lib/features'
 import { t } from '../../i18n'
 
 type Filter = 'all' | 'learned' | 'new'
@@ -43,7 +44,8 @@ export default function Names() {
   return (
     <div className="screen az nm" ref={screen} onScroll={(e) => { memory.top = e.currentTarget.scrollTop }}>
       <div className="sticky-title">
-        {q === null ? <h1>{t('99 имён')}</h1> : (
+        {ACADEMY && <button className="icon-btn" onClick={() => nav(-1)} aria-label={t('Назад')} style={{ marginInlineEnd: 10 }}><Icon id="back" /></button>}
+        {q === null ? <h1 style={{ flex: 1 }}>{t('99 имён')}</h1> : (
           <div className="search" style={{ flex: 1, margin: '0 12px 0 0' }}>
             <Icon id="search" />
             <input autoFocus placeholder={t('Имя или значение')} value={q} onChange={(e) => setQ(e.target.value)} />

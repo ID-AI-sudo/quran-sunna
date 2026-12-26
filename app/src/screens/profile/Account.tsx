@@ -1,14 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { Sheet, SheetHead } from '../../components/ui'
-import { APPLE_ON, EMAIL_ON, GOOGLE_ON, deleteAccount, isCancel, lastNativeError, sendCode, signInApple, signInGoogle, signOut, syncNow, useAccount, verifyCode } from '../../lib/account'
+import { APPLE_ON, EMAIL_ON, GOOGLE_ON, deleteAccount, isCancel, lastNativeError, makeLinkCode, redeemLinkCode, sendCode, signInTelegram, signInApple, signInGoogle, signOut, syncNow, useAccount, verifyCode } from '../../lib/account'
 import { haptic, inTelegram } from '../../lib/telegram'
+import { TG_LOGIN } from '../../lib/features'
 import { t } from '../../i18n'
 
 /** Текст ошибки для человека и для нас (если пришлёт скриншот) */
 /** Понятная причина ошибки входа по-русски (технические подробности — только в конце, мелко, для нас) */
 export function errText(e: unknown) {
   const m = [String((e as Error)?.message ?? e), lastNativeError].join(' ')
+  if (/telegram:/.test(m)) return t('Telegram не подтвердил вход. Закройте приложение и откройте его заново из бота, затем попробуйте ещё раз.') + ' (' + m.replace(/.*telegram:/, '').trim().slice(0, 20) + ')'
+  if (/bad code/.test(m)) return t('Код не подошёл: проверьте цифры. Код действует 10 минут — если прошло больше, покажите новый.')
   if (/rate|too many|seconds/i.test(m)) return t('Слишком много попыток. Подождите минуту и попробуйте снова.')
   if (/network|fetch|timeout|timed out|unable to resolve|internet|offline|failed to connect/i.test(m)) return t('Нет связи с интернетом. Проверьте подключение и попробуйте снова.')
   if (/no credential|no account|NoCredential|account not found/i.test(m)) return t('На телефоне нет аккаунта Google. Добавьте его: Настройки телефона → Аккаунты → Добавить аккаунт → Google, затем попробуйте снова.')
@@ -28,19 +31,29 @@ export function AccountCard() {
   const a = useAccount()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
-  const google = GOOGLE_ON && !inTelegram // Google не пускает вход во встроенном браузере Telegram
-  if (!a.signedIn && !google && !EMAIL_ON) return null // войти пока нечем (в Telegram и так есть своё облако)
+  const [link, setLink] = useState(false)
+  if (!a.signedIn && inTelegram && !TG_LOGIN) return null // в Telegram войти пока нечем (вход через Telegram — только в тесте)
+  if (!a.signedIn && inTelegram) return ( // в Telegram вход идёт сам; если не вышло — кнопка повторить и вход по коду
+    <>
+      <button className="qh-cur acc-card" disabled={busy} onClick={async () => {
+        haptic.tap(); setBusy(true)
+        try { await signInTelegram() } catch (e) { alert(errText(e)) } finally { setBusy(false) }
+      }}>
+        <span className="si" style={{ background: 'var(--emerald)', width: 36, height: 36, borderRadius: 12, display: 'grid', placeItems: 'center', color: '#fff' }}><Icon id="cloud" /></span>
+        <div className="t"><b>{busy ? t('Вхожу…') : t('Сохранять прогресс в аккаунте')}</b><span>{t('Вход через Telegram — без пароля и почты')}</span></div>
+        <Icon id="right" />
+      </button>
+    </>
+  )
   if (!a.signedIn) return (
     <>
       <button className="qh-cur acc-card" disabled={busy} onClick={async () => {
         haptic.tap()
-        if (EMAIL_ON || APPLE_ON) return setOpen(true) // выбор способа входа
-        setBusy(true) // только Google — сразу на страницу входа
-        try { await signInGoogle() } catch (e) { if (!isCancel(e)) alert(t('Не удалось войти через Google.') + ' ' + errText(e)) } finally { setBusy(false) }
+        setOpen(true) // выбор: Google / Apple / код с другого устройства
       }}>
         <span className="si" style={{ background: 'var(--emerald)', width: 36, height: 36, borderRadius: 12, display: 'grid', placeItems: 'center', color: '#fff' }}><Icon id="cloud" /></span>
         <div className="t">
-          <b>{busy ? t('Открываю Google…') : EMAIL_ON || APPLE_ON ? t('Войти в аккаунт') : t('Войти через Google')}</b>
+          <b>{t('Войти в аккаунт')}</b>
           <span>{t('Прогресс сохранится в аккаунте: не потеряется при переустановке и будет на всех ваших устройствах')}</span>
         </div>
         <Icon id="right" />
@@ -50,8 +63,8 @@ export function AccountCard() {
   )
   return (
     <section className="pf-card acc-card">
-      <div className="pf-ch"><b>{t('Аккаунт')}</b><button onClick={() => { haptic.tap(); if (confirm(t('Выйти из аккаунта? Прогресс останется на этом устройстве и в аккаунте.'))) void signOut() }}>{t('Выйти')}</button></div>
-      <div className="pf-kv"><span>{t('Почта')}</span><b>{a.email}</b></div>
+      <div className="pf-ch"><b>{t('Аккаунт')}</b>{!inTelegram && <button onClick={() => { haptic.tap(); if (confirm(t('Выйти из аккаунта? Прогресс останется на этом устройстве и в аккаунте.'))) void signOut() }}>{t('Выйти')}</button>}</div>
+      <div className="pf-kv"><span>{a.email ? t('Почта') : t('Вход')}</span><b>{a.email ?? t('через Telegram')}</b></div>
       <div className="pf-kv">
         <span>{t('Прогресс')}</span>
         <b>{busy ? t('сохраняю…') : a.pending ? t('ждёт отправки') : a.last ? t('сохранён {ago}', { ago: ago(a.last) }) : t('сохраняется')}</b>
@@ -59,6 +72,10 @@ export function AccountCard() {
       <button className="pf-go" disabled={busy} onClick={async () => { haptic.tap(); setBusy(true); try { await syncNow() } finally { setBusy(false) } }}>
         <Icon id="repeat" />{t('Сохранить сейчас')}<Icon id="right" />
       </button>
+      {TG_LOGIN && <button className="pf-go" onClick={() => { haptic.tap(); setLink(true) }}>
+        <Icon id="link" />{inTelegram ? t('Связать с приложением на телефоне') : t('Связать с Telegram или другим устройством')}<Icon id="right" />
+      </button>}
+      {link && <LinkSheet onClose={() => setLink(false)} />}
       <button className="dl-link acc-del" disabled={busy} onClick={async () => {
         haptic.tap()
         if (!confirm(t('Удалить аккаунт? С сервера будут стёрты ваш аккаунт и сохранённый в нём прогресс. Это нельзя отменить. На этом устройстве прогресс останется.'))) return
@@ -77,6 +94,7 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  const [link, setLink] = useState(false)
 
   const run = async (f: () => Promise<void>, fail: string) => {
     setBusy(true); setErr('')
@@ -108,6 +126,8 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
             {EMAIL_ON && <div className="acc-or"><span>{t('или по почте')}</span></div>}
           </>
         )}
+        {TG_LOGIN && step === 'email' && <button className="dl-link" style={{ marginTop: 12 }} disabled={busy} onClick={() => setLink(true)}>{t('Войти по коду из Telegram или с другого устройства')}</button>}
+        {link && <LinkSheet onClose={() => { setLink(false); onClose() }} enterOnly />}
         {!EMAIL_ON ? null : step === 'email' ? (
           <>
             <div className="fld"><label>{t('Почта')}</label>
@@ -135,7 +155,7 @@ function SignInSheet({ onClose }: { onClose: () => void }) {
 }
 
 /** Можно ли войти здесь (в Telegram — только по почте, и то когда включена) */
-export const canSignIn = () => (GOOGLE_ON && !inTelegram) || APPLE_ON || EMAIL_ON
+export const canSignIn = () => (GOOGLE_ON && !inTelegram) || APPLE_ON || EMAIL_ON || (inTelegram && TG_LOGIN)
 
 /** Шаг анкеты: войти сразу, чтобы прогресс сохранялся (или вернуть прежний, если уже пользовались) */
 export function AccountStep() {
@@ -147,8 +167,13 @@ export function AccountStep() {
     haptic.tap(); setBusy(true); setErr('')
     try { await f(); haptic.success() } catch (e) { if (!isCancel(e)) setErr(errText(e)) } finally { setBusy(false) }
   }
+  const [link, setLink] = useState(false)
   if (a.signedIn) return (
-    <div className="acc-ob-done"><Icon id="check" /><div><b>{t('Вы вошли')}</b><span>{a.email}</span></div></div>
+    <>
+      <div className="acc-ob-done"><Icon id="check" /><div><b>{inTelegram ? t('Прогресс сохраняется в аккаунте Telegram') : t('Вы вошли')}</b><span>{a.email ?? t('через Telegram')}</span></div></div>
+      {inTelegram && TG_LOGIN && <button className="dl-link" style={{ marginTop: 12 }} onClick={() => setLink(true)}>{t('Уже пользуетесь приложением на телефоне? Связать по коду')}</button>}
+      {link && <LinkSheet onClose={() => setLink(false)} />}
+    </>
   )
   return (
     <div className="acc-ob">
@@ -161,9 +186,61 @@ export function AccountStep() {
       {APPLE_ON && (
         <button className="bigbtn acc-apple" disabled={busy} onClick={() => go(signInApple)}>{t('Войти через Apple')}</button>
       )}
+      {inTelegram && TG_LOGIN && (
+        <button className="bigbtn" disabled={busy} onClick={() => go(signInTelegram)}>{busy ? t('Вхожу…') : t('Сохранять прогресс через Telegram')}</button>
+      )}
       {EMAIL_ON && <button className="dl-link" style={{ marginTop: 10 }} onClick={() => setOpen(true)}>{t('Войти по почте')}</button>}
+      {TG_LOGIN && <button className="dl-link" style={{ marginTop: 12 }} onClick={() => setLink(true)}>{t('Уже пользуетесь приложением на другом устройстве? Войти по коду')}</button>}
+      {link && <LinkSheet onClose={() => setLink(false)} enterOnly />}
       {err && <p className="acc-err">{err}</p>}
       {open && <SignInSheet onClose={() => setOpen(false)} />}
     </div>
+  )
+}
+
+/** Связать устройства: показать код (здесь уже вошли) или ввести код с другого устройства */
+function LinkSheet({ onClose, enterOnly }: { onClose: () => void; enterOnly?: boolean }) {
+  const a = useAccount()
+  const [code, setCode] = useState('')
+  const [mine, setMine] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [left, setLeft] = useState(0)
+  useEffect(() => { if (!left) return; const id = setTimeout(() => setLeft((n) => Math.max(0, n - 1)), 1000); return () => clearTimeout(id) }, [left])
+  const show = async () => {
+    haptic.tap(); setBusy(true); setErr('')
+    try { setMine(await makeLinkCode()); setLeft(600) } catch (e) { setErr(errText(e)) } finally { setBusy(false) }
+  }
+  const enter = async () => {
+    haptic.tap(); setBusy(true); setErr('')
+    try { await redeemLinkCode(code); haptic.success(); alert(t('Готово! Устройства связаны: прогресс общий.')); onClose() } catch (e) { setErr(errText(e)); haptic.tap() } finally { setBusy(false) }
+  }
+  const canShow = a.signedIn && !enterOnly
+  return (
+    <Sheet onClose={onClose}>
+      <SheetHead title={t('Связать устройства')} sub={t('Один прогресс в Telegram и в приложении на телефоне')} onClose={onClose} />
+      <div className="body">
+        {canShow && (
+          <>
+            <p className="hz-how" style={{ margin: '0 0 12px' }}>{inTelegram
+              ? t('Откройте приложение на телефоне → Профиль → Аккаунт → «Связать» → «Ввести код» и введите этот код.')
+              : t('Откройте приложение в Telegram → Профиль → Аккаунт → «Связать с приложением на телефоне» → «Ввести код» и введите этот код.')}</p>
+            {mine && left > 0 ? (
+              <div className="acc-code"><b>{mine.slice(0, 3)} {mine.slice(3)}</b><span>{t('Действует ещё {m}:{s}', { m: Math.floor(left / 60), s: String(left % 60).padStart(2, '0') })}</span></div>
+            ) : (
+              <button className="bigbtn" disabled={busy} onClick={show}>{busy ? t('Создаю код…') : mine ? t('Показать новый код') : t('Показать код')}</button>
+            )}
+            <div className="acc-or"><span>{t('или')}</span></div>
+          </>
+        )}
+        <p className="hz-how" style={{ margin: '0 0 12px' }}>{t('Код есть на другом устройстве? Введите его здесь — войдёте в тот же аккаунт, прогресс с этого устройства добавится к нему.')}</p>
+        <div className="fld"><label>{t('Код из 6 цифр')}</label>
+          <input className="acc-in code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} placeholder="123 456"
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} onKeyDown={(e) => { if (e.key === 'Enter' && code.length === 6 && !busy) void enter() }} />
+        </div>
+        <button className={canShow ? 'bigbtn ghost' : 'bigbtn'} disabled={code.length !== 6 || busy} onClick={enter}>{busy ? t('Проверяю…') : t('Ввести код')}</button>
+        {err && <p className="acc-err">{err}</p>}
+      </div>
+    </Sheet>
   )
 }

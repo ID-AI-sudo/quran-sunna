@@ -1,16 +1,15 @@
 import { Fragment, useRef, type MouseEvent } from 'react'
-import { pageFont, pagePalette, useFontReady } from '../../../lib/fonts'
+import { pagePalette, usePageFont } from '../../../lib/fonts'
 import { haptic } from '../../../lib/telegram'
 import { useWordOf } from '../../../lib/wordSync'
-import { useUi } from '../../../store/ui'
 import { useWordSheet, WORD_PARSE } from '../../../store/wordSheet'
 
 // ---------- Текст глифами шрифта страницы мусхафа (пока шрифт грузится — не показываем «квадратики») ----------
+// Если шрифт долго не приходит, показываем text — тот же аят обычным шрифтом (он внутри приложения).
 // С ayahKey («сура:аят») каждое слово отдельное: звучащее подсвечивается, а двойное нажатие открывает разбор слова.
-export function QpcText({ page, glyphs, tajweed, className = '', ayahKey }: { page: number; glyphs: string; tajweed: boolean; className?: string; ayahKey?: string }) {
-  const theme = useUi((s) => s.theme)
-  const family = pageFont(page, tajweed, theme)
-  const ready = useFontReady(family)
+export function QpcText({ page, glyphs, text, tajweed, className = '', ayahKey }: { page: number; glyphs: string; text?: string; tajweed: boolean; className?: string; ayahKey?: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const { family, ready, late } = usePageFont(page, tajweed, box, !!ayahKey)
   const word = useWordOf(ayahKey) // звучащее слово этого аята (0 — нет)
   const tap = useRef<{ i: number; t: number } | null>(null)
   const split = !!ayahKey && (WORD_PARSE || word > 0)
@@ -30,8 +29,9 @@ export function QpcText({ page, glyphs, tajweed, className = '', ayahKey }: { pa
     } else tap.current = { i, t: now }
   }
 
+  if (late && text) return <div ref={box} className={className + ' qpc-plain'}>{text}</div>
   return (
-    <div className={className + ' qpc' + (ready ? '' : ' loading-font')} style={{ fontFamily: `'${family}'`, ['--pal' as string]: pagePalette(page) }} onClick={split ? onClick : undefined}>
+    <div ref={box} className={className + ' qpc' + (ready ? '' : ' loading-font')} style={{ fontFamily: `'${family}'`, ['--pal' as string]: pagePalette(page) }} onClick={split ? onClick : undefined}>
       {split
         ? glyphs.split(' ').map((g, i, all) => {
             const isWord = i < all.length - 1 // последнее — знак конца аята

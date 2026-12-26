@@ -5,6 +5,7 @@ import { Tour } from '../../components/Tour'
 import { TabBar } from '../../components/ui'
 import { useTajweedData } from '../../hooks/useTajweedData'
 import { haptic } from '../../lib/telegram'
+import { ACADEMY } from '../../lib/features'
 import { lettersToReview, useTajweed } from '../../store/tajweed'
 import { t } from '../../i18n'
 import { ModuleCard } from './ModuleCard'
@@ -40,7 +41,9 @@ export default function Course() {
 
   return (
     <div className="screen tj">
-      <div className="sticky-title tj-title"><h1>{t('Таджвид')}</h1><TajweedSettingsButton /></div>
+      <div className="sticky-title tj-title">
+        <button className="icon-btn" onClick={() => { haptic.tap(); nav(ACADEMY ? '/academy' : '/') }} aria-label={t('Назад')}><Icon id="back" /></button>
+        <h1 style={{ flex: 1 }}>{t('Таджвид')}</h1><TajweedSettingsButton /></div>
       {error && <div className="empty">{t('Не удалось загрузить курс. Проверьте интернет.')}</div>}
       {!data && !error && <div className="loading">{t('Загрузка…')}</div>}
       {data && (
@@ -52,7 +55,7 @@ export default function Course() {
               </button>
             ))}
           </div>
-          {lv && <div className="tj-lv-about">{lv.about}</div>}
+          {lv && <div className="tj-lv-about">{lv.about}{byBook && <span className="tj-lv-src">{t('Курс основан на книге')} <Icon id="down" /></span>}</div>}
           {byBook && <TeacherLine />}
           <div className="tj-hero">
             <div className="nm-ring">

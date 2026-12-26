@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { renderShareCard, sendCardImage, SHARE_STYLES, type ShareCard } from '../lib/shareImage'
-import { haptic } from '../lib/telegram'
+import { shareLink } from '../lib/shareLink'
+import { haptic, inTelegram, openInBrowser } from '../lib/telegram'
 import { Icon } from './Icon'
 import { Sheet, SheetHead } from './ui'
 import { t } from '../i18n'
@@ -50,7 +51,12 @@ export function ShareSheet({ card, caption, onClose }: { card: ShareCard; captio
     if (!ready) return
     haptic.tap()
     sendCardImage(ready.blob, card.kind, caption)
-      .then((r) => { if (r === 'sent') onClose(); else if (r === 'unavailable') setFailed(true) })
+      .then((r) => {
+        if (r === 'cancelled') return
+        // Telegram на Android: меню «Поделиться» есть только в браузере телефона — открываем картинку там
+        if (r === 'unavailable') { if (inTelegram) openInBrowser(shareLink(card, caption, idx)); else { setFailed(true); return } }
+        onClose()
+      })
       .catch(() => setFailed(true))
   }
 

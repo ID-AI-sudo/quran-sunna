@@ -1,4 +1,9 @@
 {
+ "Загружается шрифт мусхафа": "Loading the mushaf font",
+ "Скачано страниц: {n} из {all}": "Pages downloaded: {n} of {all}",
+ "Пока показан обычный текст. Можно читать": "Plain text is shown for now. You can read",
+ "Скачать все страницы · {mb} МБ": "Download all pages · {mb} MB",
+ "≈ {mb} МБ": "≈ {mb} MB",
  " (светлая тема)": " (light theme)",
  " (тёмная тема)": " (dark theme)",
  " (умер в {d} г. х.)": " (died {d} AH)",
@@ -2006,5 +2011,8 @@
  "Не нужны прописи — выключите их здесь, в настройках курса. Включить обратно можно в любой момент.": "If you don’t need tracing, turn it off here in the course settings. You can turn it back on any time.",
  "Канал автора книги": "Channel of the book’s author",
  "• Таджвид: правила объяснены по книге «Уроки таджвида» (д-р Айман Рушди Сувейд), русская версия — с разрешения составительницы; матны — «Тухфат аль-атфаль» и «аль-Джазарийя», разметка правил в тексте — Quran.com.": "• Tajweed: the rules follow the book “Lessons of Tajweed” (Dr. Ayman Rushdi Suwayd), Russian version with the compiler’s permission; the poems are “Tuhfat al-Atfal” and “al-Jazariyya”, rule markup in the text is from Quran.com.",
- "По книге «Уроки таджвида»": "Based on the book “Lessons of Tajweed”"
+ "По книге «Уроки таджвида»": "Based on the book “Lessons of Tajweed”",
+ "Хадис № {n}": "Hadith No. {n}",
+ "Хадиса с номером {n} нет в сборниках": "There is no hadith No. {n} in the collections",
+ "Поиск по хадисам, главам и номеру": "Search hadiths, chapters and numbers"
 }

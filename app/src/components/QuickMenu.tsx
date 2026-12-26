@@ -1,22 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { excludeRightEdge, haptic, isNative, openCommunity } from '../lib/telegram'
 import { useStore } from '../store/settings'
 import { WORD_PARSE } from '../store/wordSheet'
-import { TAJWEED } from '../lib/features'
+import { ACADEMY, PRAYER, TAJWEED } from '../lib/features'
 import { Icon } from './Icon'
 import { t as tx, isRtl } from '../i18n'
 
 // Боковая панель разделов: у правого края — тонкий язычок. Нажать или потянуть влево — выезжает панель с разделами.
 // Шестерёнка в панели — выбор, какие пункты показывать. Новые разделы добавлять в ITEMS.
 
-interface Item { to: string; icon: string; label: string; color: string; show?: boolean }
+interface Item { to: string; icon: string; label: string; color: string; show?: boolean; /** по умолчанию не показывается — человек включает сам */ extra?: boolean }
 
 const ITEMS: Item[] = [
+  { to: '/prayer', icon: 'kaaba', label: tx('Время намаза'), color: '#2B8A6E', show: PRAYER },
+  { to: '/academy', icon: 'brain', label: tx('Академия'), color: '#D9A441', show: ACADEMY },
   { to: '/meaning', icon: 'book', label: tx('Смысл Корана'), color: '#C9A24B', show: WORD_PARSE },
   { to: '/words', icon: 'words', label: tx('Слова Корана'), color: '#2F7FD8', show: WORD_PARSE },
   { to: '/hifz', icon: 'brain', label: tx('Заучивание'), color: '#13704B' },
-  { to: '/tajweed', icon: 'sound', label: tx('Таджвид'), color: '#2E8B7A', show: TAJWEED },
+  { to: '/tajweed', icon: 'sound', label: tx('Таджвид'), color: '#2E8B7A', show: TAJWEED, extra: ACADEMY },
   { to: '/names', icon: 'star', label: tx('Имена Аллаха'), color: '#C9A24B' },
   { to: '/plan', icon: 'compass', label: tx('Личный план'), color: '#D9A441' },
   { to: '/profile', icon: 'users', label: tx('Профиль'), color: '#9B59D0' },
@@ -24,7 +26,7 @@ const ITEMS: Item[] = [
 ]
 
 /** Все остальные известные разделы (там язычка нет). Любой другой адрес роутер показывает как главную — значит, язычок нужен */
-const INNER = /^\/(read|stories|glossary|sajda|settings|reminders|words|meaning|downloads|profile|plan|notifications|hifz|names\/|tajweed\/|azkar\/|hadith\/)/
+const INNER = /^\/(academy|read|stories|glossary|sajda|settings|reminders|words|meaning|downloads|profile|plan|notifications|hifz|prayer|names\/|tajweed\/|azkar\/|hadith\/)/
 /** Внутри «Хадисов» и «Азкаров» — экраны выбора (сборник, книги, главы, темы, группа азкаров): язычок есть.
  *  На самих карточках хадисов (адрес с ?i=), в «Энциклопедии» и на карточках азкаров — нет */
 const LISTS = /^\/(hadith\/c\/[^/]+(\/g\/[^/]+)?|hadith\/c\/[^/]+\/\d+|hadith\/t\/[^/]+|azkar\/cat\/[^/]+)\/?$/
@@ -34,6 +36,7 @@ export function QuickMenu() {
   const loc = useLocation()
   const nav = useNavigate()
   const hidden = useStore((s) => s.quickHidden)
+  const extra = useStore((s) => s.quickExtra)
   const set = useStore((s) => s.set)
   const [open, setOpen] = useState(false)
   const [edit, setEdit] = useState(false)
@@ -85,13 +88,41 @@ export function QuickMenu() {
     return () => { removeEventListener('resize', apply); excludeRightEdge(0, 0) }
   }, [shown, tabY, liveY])
 
+  // Панель стоит центром напротив язычка, но целиком помещается на экране: язычок опущен в самый низ (или в режиме
+  // «Что показывать» панель выше) — сдвигаем её вверх, иначе низ (или шестерёнка сверху) уходил за край
+  const panel = useRef<HTMLElement>(null)
+  const [ptop, setPtop] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const el = panel.current
+    if (!el) return
+    const fit = () => {
+      // отступы сверху/снизу (вырез, полоска жестов) — меряем пробником: в CSS они заданы через env() и var()
+      const pr = document.createElement('div')
+      pr.style.cssText = 'position:fixed;visibility:hidden;top:0;height:var(--content-top);width:0;padding-bottom:var(--safe-bottom)'
+      document.body.appendChild(pr)
+      const pcs = getComputedStyle(pr)
+      const st = parseFloat(pcs.height) || 0, sb = parseFloat(pcs.paddingBottom) || 0
+      pr.remove()
+      const h = el.offsetHeight, vh = innerHeight, m = 12
+      const want = vh * Math.min(70, Math.max(30, tabY)) / 100
+      setPtop(Math.max(st + m + h / 2, Math.min(vh - sb - m - h / 2, want)))
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    addEventListener('resize', fit)
+    return () => { ro.disconnect(); removeEventListener('resize', fit) }
+  }, [tabY, open, edit, shown])
+
   // Telegram при запуске дописывает в адрес свои параметры (#tgWebAppData=…): роутер видит это как «неизвестный путь» и показывает главную, а язычок раньше пропадал
   if (!shown) return null
   const avail = ITEMS.filter((i) => i.show !== false)
-  const items = avail.filter((i) => !hidden.includes(i.to) || i.to === '/settings')
+  const isOn = (i: Item) => i.to === '/settings' || (i.extra ? extra.includes(i.to) : !hidden.includes(i.to))
+  const items = avail.filter(isOn)
   const close = () => { setOpen(false); setEdit(false) }
   const go = (to: string) => { haptic.tap(); close(); nav(to) }
-  const toggle = (to: string) => set({ quickHidden: hidden.includes(to) ? hidden.filter((x) => x !== to) : [...hidden, to] })
+  const flip = (list: string[], to: string) => (list.includes(to) ? list.filter((x) => x !== to) : [...list, to])
+  const toggle = (i: Item) => set(i.extra ? { quickExtra: flip(extra, i.to) } : { quickHidden: flip(hidden, i.to) })
 
   // жест: на язычке — потянуть влево открывает; на панели — вправо закрывает
   const down = (e: React.TouchEvent) => { sx.current = e.touches[0].clientX; sy.current = e.touches[0].clientY; drag.current = false }
@@ -123,16 +154,16 @@ export function QuickMenu() {
     <>
       {!open && <button className={'qm-tab' + (isNative ? ' native' : '') + (moving ? ' away' : '')} style={{ top: `${liveY ?? tabY}%` }} onPointerDown={pdown} onPointerMove={pmove} onPointerUp={pup} onPointerCancel={() => { pid.current = null; setLiveY(null) }} onClick={(e) => { if (e.detail === 0) setOpen(true) }} aria-label={tx('Меню разделов')}><Icon id="back" /></button>}
       {open && <div className="qm-dim" onClick={close} />}
-      <aside className={'qm-panel' + (open ? ' open' : '') + (edit ? ' edit' : '')} style={{ top: `${Math.min(70, Math.max(30, tabY))}%` }} onTouchStart={down} onTouchEnd={(e) => up(e, 'close')} aria-hidden={!open}>
+      <aside ref={panel} className={'qm-panel' + (open ? ' open' : '') + (edit ? ' edit' : '')} style={{ top: ptop != null ? ptop + 'px' : `${Math.min(70, Math.max(30, tabY))}%` }} onTouchStart={down} onTouchEnd={(e) => up(e, 'close')} aria-hidden={!open}>
         <div className="qm-head">
           {edit && <b>{tx('Что показывать')}</b>}
           <button onClick={() => { haptic.tap(); setEdit((v) => !v) }} aria-label={tx('Настроить пункты')}><Icon id={edit ? 'check' : 'gear'} /></button>
         </div>
         {edit ? avail.filter((i) => i.to !== '/settings').map((it) => (
-          <button key={it.to} className="qm-row" onClick={() => toggle(it.to)}>
+          <button key={it.to} className="qm-row" onClick={() => toggle(it)}>
             <span className="qm-ic" style={{ background: it.color }}><Icon id={it.icon} /></span>
             <span className="qm-t">{it.label}</span>
-            <span className={'switch' + (hidden.includes(it.to) ? '' : ' on')} />
+            <span className={'switch' + (isOn(it) ? ' on' : '')} />
           </button>
         )) : [
           // всегда первой и заметной: через неё люди сообщают об ошибках (в списке «Что показывать» её нет)

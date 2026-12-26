@@ -93,8 +93,22 @@ function drawBackground(ctx: CanvasRenderingContext2D, w: number, h: number, sty
   }
 }
 
-function css(name: string, fallback: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+/** Цвета светлой темы: картинка всегда светлая, даже если приложение в тёмной */
+function lightColors() {
+  const el = document.createElement('i')
+  el.dataset.theme = 'light'
+  document.body.appendChild(el)
+  const st = getComputedStyle(el)
+  const names = ['--bg', '--surface', '--text', '--text-2', '--gold', '--gold-ink', '--emerald-bright']
+  const got = new Map(names.map((n) => [n, st.getPropertyValue(n).trim()]))
+  el.remove()
+  return (name: string, fallback: string) => got.get(name) || fallback
+}
+
+/** Включён ли на карточке цветной таджвид (видно по её шрифту) */
+export function cardTajweed(c: ShareCard) {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+  return !!c.page && c.arabicFont === pageFontFamily(c.page, true, theme)
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
@@ -120,6 +134,7 @@ function corner(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number,
 /** styleIdx: 0 — цвета темы, как на главной; 1… — фон из списка (см. SHARE_STYLES) */
 export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob> {
   const pal = styleIdx > 0 ? paletteOf(styleIdx) : null
+  const css = lightColors()
   const bg = css('--bg', '#F7F2E7')
   const surface = css('--surface', '#FFFFFF')
   const text = pal ? (pal.light ? '#1F2A24' : '#F7F3E8') : css('--text', '#1d2a24')
@@ -131,6 +146,10 @@ export async function renderShareCard(c: ShareCard, styleIdx = 0): Promise<Blob>
   const inner = W - PAD * 2
   // цветной таджвид рассчитан на фон темы приложения; на своих фонах цвет букв берём из палитры
   let af = c.arabicFont
+  if (!pal && c.page && af) { // у цветного таджвида на iPhone для светлой темы свой файл шрифта
+    const tj = cardTajweed(c)
+    af = await loadPageFont(c.page, tj, 'light').then(() => pageFontFamily(c.page!, tj, 'light'), () => undefined)
+  }
   if (pal && c.page) {
     await loadPageFont(c.page, false, 'dark').catch(() => {})
     af = pageFontFamily(c.page, false, 'dark')
@@ -222,10 +241,12 @@ const base64 = (blob: Blob) => new Promise<string>((res, rej) => {
   r.readAsDataURL(blob)
 })
 
+const fileName = (kind: ShareCard['kind']) => (kind === 'ayah' ? 'ayah.png' : 'hadis.png')
+
 /** Отправить готовую картинку системным меню «Поделиться»; в обычном браузере без него — скачать.
  *  'unavailable' — отправить файл здесь нечем (часть телефонов в Telegram) */
 export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption: string): Promise<'sent' | 'cancelled' | 'unavailable'> {
-  const name = kind === 'ayah' ? 'ayah.png' : 'hadis.png'
+  const name = fileName(kind)
   if (isNative) {
     // в приложении у встроенного браузера нет отправки файлов: кладём картинку во временную папку и отдаём системе
     try {
@@ -241,10 +262,15 @@ export async function sendCardImage(blob: Blob, kind: ShareCard['kind'], caption
     try { await navigator.share({ files: [file], text: caption }); return 'sent' } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled' }
   }
   if (inTelegram) return 'unavailable' // скачивание файла из памяти Telegram молча игнорирует
+  downloadCardImage(blob, kind)
+  return 'sent'
+}
+
+/** Скачать картинку (обычный браузер) */
+export function downloadCardImage(blob: Blob, kind: ShareCard['kind']) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
-  a.href = url; a.download = name
+  a.href = url; a.download = fileName(kind)
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
-  return 'sent'
 }

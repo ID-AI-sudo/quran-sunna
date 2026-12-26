@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { Icon } from '../../../components/Icon'
-import { hasAsbab, hasKuliev, isSajda } from '../../../lib/data'
+import { ayahText, hasAsbab, hasKuliev, isSajda } from '../../../lib/data'
 import type { Ayah } from '../../../types/quran'
 import { useAsbabIndex } from '../Asbab'
 import { useKulievIndex } from '../Kuliev'
@@ -35,7 +35,7 @@ export const AyahBlock = memo(function AyahBlock({ sid, a, opts, act, playing, h
       </div>
       {opts.wbw
         ? <WbwText sid={sid} a={a} tajweed={opts.tajweed} hidden={hidden} />
-        : <QpcText page={a.p} glyphs={a.g} tajweed={opts.tajweed} ayahKey={key} className={'a-ar' + (hidden ? ' hidden' : '')} />}
+        : <QpcText page={a.p} glyphs={a.g} text={ayahText(a)} tajweed={opts.tajweed} ayahKey={key} className={'a-ar' + (hidden ? ' hidden' : '')} />}
       <div className="a-tr" dir="auto">{a.tr}</div>
     </div>
   )

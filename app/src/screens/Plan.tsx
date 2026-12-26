@@ -4,10 +4,14 @@ import { buildPlan, perDay } from '../lib/plan'
 import { haptic } from '../lib/telegram'
 import { useStore } from '../store/settings'
 import { t } from '../i18n'
+import { useState } from 'react'
+import { ACADEMY } from '../lib/features'
+import { AcademySetup } from './academy/AcademySetup'
 
 /** Настройки → Личный план: ваши шаги по очереди и кнопка «Пройти опрос заново» */
 export default function Plan() {
   const nav = useNavigate()
+  const [setup, setSetup] = useState(false)
   const st = useStore()
   const plan = st.plan ? buildPlan(st.plan) : []
   const n = st.plan ? perDay(st.plan.minutes) : 0
@@ -28,7 +32,8 @@ export default function Plan() {
           </button>
         ))}
       </div>
-      <button className="bigbtn" style={{ marginTop: 18 }} onClick={() => { haptic.tap(); st.set({ obDone: false, obSeen: false }) }}>{st.plan ? t('Пройти опрос заново') : t('Пройти опрос')}</button>
+      <button className="bigbtn" style={{ marginTop: 18 }} onClick={() => { haptic.tap(); if (ACADEMY) setSetup(true); else st.set({ obDone: false, obSeen: false }) }}>{st.plan ? t('Пройти опрос заново') : t('Пройти опрос')}</button>
+      {setup && <AcademySetup onClose={() => setSetup(false)} />}
     </div>
   )
 }

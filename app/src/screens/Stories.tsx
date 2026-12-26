@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon'
 import { SurahBanner } from '../components/SurahBanner'
 import { plural } from '../lib/plural'
 import { useQuranMeta } from '../hooks/useQuranMeta'
-import { loadAsbabSurah, loadKulievSurah, loadSurah, type Ayah, type AsbabIndex, type AsbabStory, type KulievIndex, type KulievSurah, type Surah } from '../lib/data'
+import { ayahText, loadAsbabSurah, loadKulievSurah, loadSurah, type Ayah, type AsbabIndex, type AsbabStory, type KulievIndex, type KulievSurah, type Surah } from '../lib/data'
 import { setStoryMode, useStoryMode, type StoryMode } from '../lib/storyMode'
 import { haptic } from '../lib/telegram'
 import { useStore } from '../store/settings'
@@ -278,7 +278,7 @@ function Passage({ sid, ayahs }: { sid: number; ayahs: Ayah[] }) {
     <div className="st-passage">
       {shown.map((a) => (
         <div key={a.n} className="st-ayah">
-          <QpcText page={a.p} glyphs={a.g} tajweed={st.tajweed} className="a-ar" />
+          <QpcText page={a.p} glyphs={a.g} text={ayahText(a)} tajweed={st.tajweed} className="a-ar" />
           <div className="a-tr"><span className="st-n">{sid}:{a.n}</span> {a.tr}</div>
         </div>
       ))}

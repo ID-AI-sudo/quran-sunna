@@ -4,8 +4,20 @@ import { tjMarks } from './tajweed'
 import type { TjCard, TjCourse, TjIndex, TjLesson, TjQuestion, TjRule } from '../types/tajweed'
 
 /** Версия файлов курса: телефон хранит их у себя — после изменения курса или индекса увеличить, иначе останется старый */
-export const TJ_DATA_V = 95
+export const TJ_DATA_V = 109
 export const loadTjCourse = () => loadData<TjCourse>(`tajweed/course.json?v=${TJ_DATA_V}`)
+/** Разбор «Джазарии» для начинающих (Умния Али): блоки по бейтам b = [с, по], fa — «польза» (примечание) */
+export type JzSharh = { credit: string; items: { b: [number, number]; t: string; fa?: string }[] }
+export const loadJzSharh = () => loadData<JzSharh>(`tajweed/jazariyya-sharh.json?v=${TJ_DATA_V}`)
+/** Номера бейтов из подписи карточки: «…, бейты 27–29» / «…, бейт 9» */
+export function baytRange(src: string): [number, number] | null {
+  const m = /бейт[а-я]*\s+(\d+)(?:\s*[–-]\s*(\d+))?/.exec(src)
+  return m ? [+m[1], +(m[2] ?? m[1])] : null
+}
+/** Чтение матнов, два чтеца: чтец → «урок-карточка» → [начало, конец] в записи; файлы — tajweed/matn-audio/<чтец>/<ключ>.mp3 */
+export const MATN_VOICES = [{ id: 'swaid', name: 'Айман Сувейд' }, { id: 'salama', name: 'Ясир Салама' }] as const
+export type MatnVoice = (typeof MATN_VOICES)[number]['id']
+export const loadMatnAudio = () => loadData<Partial<Record<MatnVoice, Record<string, [number, number]>>>>(`tajweed/matn-audio/index.json?v=${TJ_DATA_V}`)
 export const loadTjIndex = () => loadData<TjIndex>(`tajweed/index.json?v=${TJ_DATA_V}`)
 
 export const allLessons = (c: TjCourse): TjLesson[] => c.modules.flatMap((m) => m.lessons)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../../../components/Icon'
-import { haptic } from '../../../lib/telegram'
+import { haptic, openUrl, TEACHER_URL } from '../../../lib/telegram'
 import { playWord, stopWord } from '../../../lib/tajweedWords'
 import type { TjCard } from '../../../types/tajweed'
 import { DATA_BASE } from '../../../lib/data'
@@ -45,6 +45,17 @@ export function TextCard({ card }: { card: Extract<TjCard, { t: 'text' }> }) {
       )}
       <div className="tj-body"><Rich text={card.body} /></div>
       {card.read?.map((b) => <ReadTiles key={(card.title ?? '') + b.title} block={b} />)}
+      {card.aside && (
+        <div className="tj-aside">
+          <Icon id="info" />
+          <div>
+            <p>{card.aside.text}</p>
+            {card.aside.links?.map((l) => (
+              <button key={l.url} onClick={() => { haptic.tap(); openUrl(l.url === 'teacher' ? TEACHER_URL : l.url) }}>{l.label}<Icon id="right" /></button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
