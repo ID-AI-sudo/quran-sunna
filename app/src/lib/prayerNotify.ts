@@ -43,6 +43,8 @@ export async function syncPrayerNotify() {
         const body = k === 'sunrise' ? t('Время фаджра закончилось.') : t('{name} — {time}, {city}', { name: PNAME[k], time, city: s.place!.name })
         list.push({
           id: BASE + i * 10 + j, title, body, schedule: { at: new Date(at), allowWhileIdle: true },
+          // без этого Android 12+ открывает «Будильники и напоминания», где приложения нет (как в reminders.ts)
+          isExactNotification: false,
           channelId: c.notify === 'sound' ? CH_SOUND : CH_QUIET, extra: { to: '/prayer' },
         } as LocalNotificationSchema)
       })
