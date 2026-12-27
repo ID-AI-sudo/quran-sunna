@@ -104,6 +104,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- до Android 12 WebView без этого права в геопозиции отказывает -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
-    <!-- напоминаниям точные будильники не нужны; право на них Google Play требует обосновывать -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- уведомления о намазе минута в минуту (пользователь включает сам). Google Play требует обосновывать право,
+         поэтому android-play.yml эту строку убирает -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 </manifest>

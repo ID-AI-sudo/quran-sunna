@@ -17,9 +17,11 @@ jobs:
       - name: Сборка сайта для приложения и синхронизация
         working-directory: app
         env:
+          VITE_NO_EXACT_ALARM: '1' # в Google Play без точных будильников (право надо обосновывать)
           VITE_BUNDLED_FONTS: v2 # цветные шрифты таджвида скачиваются в «Загрузках» — иначе .aab больше 200 МБ (предел Google Play)
         run: |
           npm ci
+          sed -i 's#\(android.permission.SCHEDULE_EXACT_ALARM"\)#\1 tools:node="remove"#' android/app/src/main/AndroidManifest.xml
           npm run build
           node scripts/apply-store-data.mjs
           rm -rf dist/data/tajweed dist/data/tafsirs/ru_qurtubi

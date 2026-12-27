@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { PICON, PKEYS, PNAME, usePrayer, type PKey, type PrayerCfg } from '../../lib/prayer'
-import { PRAYER_BOT, PRAYER_NOTIFY, askNotifyPermission, syncPrayerNotify } from '../../lib/prayerNotify'
+import { EXACT_ALARM, PRAYER_BOT, PRAYER_NOTIFY, askExact, askNotifyPermission, exactAllowed, syncPrayerNotify } from '../../lib/prayerNotify'
 import { haptic } from '../../lib/telegram'
 import { KHATM } from '../../lib/features'
 import { t } from '../../i18n'
@@ -20,6 +20,15 @@ export function PrayerNotifyBlock() {
   const [open, setOpen] = useState<PKey | null>(null)
   const [list, setList] = useState(false) // список намазов свёрнут, пока не нажали «Время намаза»
   const [denied, setDenied] = useState(false)
+  const [inexact, setInexact] = useState(false) // точные будильники есть, но ещё не разрешены
+  useEffect(() => {
+    if (!EXACT_ALARM) return
+    // вернулись из настроек телефона — проверяем заново
+    const check = () => { if (!document.hidden) void exactAllowed().then((ok) => setInexact(!ok)) }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [])
   if (!PRAYER_NOTIFY) return <p className="pr-note">{t('Уведомления о намазе работают в Telegram и в приложении для телефона.')}</p>
   const count = PKEYS.filter((k) => s.cfg[k].notify !== 'off').length
   const on = count > 0
@@ -54,6 +63,13 @@ export function PrayerNotifyBlock() {
           <span className="t">{on ? t('Уведомления включены') : t('Включить уведомления')}<small className="pr-sub">{PRAYER_BOT ? t('Сообщения от бота в Telegram, когда наступает время') : t('Уведомление на телефоне, когда наступает время')}</small></span>
           <span className={'switch' + (on ? ' on' : '')} />
         </button>
+        {on && inexact && (
+          <button className="sitem" onClick={() => { haptic.tap(); void askExact().then(() => exactAllowed()).then((ok) => setInexact(!ok)) }}>
+            <span className="si ps-si"><Icon id="bell" /></span>
+            <span className="t">{t('Разрешить точное время')}<small className="pr-sub">{t('Сейчас уведомление может опоздать на несколько минут. Нажмите и включите переключатель «Будильники и напоминания».')}</small></span>
+            <Icon id="right" className="icon chev ps-chev" />
+          </button>
+        )}
         {on && (
           <button className="sitem" aria-expanded={list} onClick={() => { haptic.tap(); setList(!list) }}>
             <span className="si ps-si"><Icon id="clock" /></span>
